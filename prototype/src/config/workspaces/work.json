@@ -1,0 +1,32 @@
+{
+  "id": "work",
+  "name": "Work",
+  "icon": "▣",
+  "lockType": "in",
+  "prereqs": ["claude", "github", "work-email"],
+  "allowNewTabs": false,
+  "drawer": false,
+  "layout": {
+    "type": "split", "id": "root", "dir": "row", "sizes": [55, 45],
+    "children": [
+      { "type": "split", "id": "left", "dir": "column", "sizes": [35, 65],
+        "children": [
+          { "type": "pane", "id": "agents", "pane": "agents" },
+          { "type": "pane", "id": "chat", "pane": "chat" }
+        ] },
+      { "type": "split", "id": "right", "dir": "column", "sizes": [60, 40],
+        "children": [
+          { "type": "pane", "id": "workTabs", "pane": "workTabs" },
+          { "type": "pane", "id": "email", "pane": "email" }
+        ] }
+    ]
+  },
+  "agents": [
+    { "id": "org", "name": "Org", "icon": "⌂", "effort": "medium", "memory": false,
+      "mock": { "bubbles": ["Searching the policy library", "Ready for questions", "Reading the procedures index"],
+                "replies": ["That policy is in the admin manual, section 4.", "I found two procedures that match."] } },
+    { "id": "projects", "name": "Projects", "icon": "⚙", "effort": "high", "memory": false,
+      "mock": { "bubbles": ["Refactoring the parser module", "Running the test suite", "Sketching the dashboard layout"],
+                "replies": ["The parser refactor is done. Tests pass.", "I pushed a draft of the dashboard."] } }
+  ]
+}

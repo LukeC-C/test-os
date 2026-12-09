@@ -1,0 +1,36 @@
+{
+  "id": "design",
+  "name": "Design",
+  "icon": "◆",
+  "lockType": "in",
+  "prereqs": ["claude", "github"],
+  "allowNewTabs": false,
+  "drawer": false,
+  "layout": {
+    "type": "split", "id": "root", "dir": "row", "sizes": [60, 40],
+    "children": [
+      { "type": "split", "id": "left", "dir": "column", "sizes": [35, 65],
+        "children": [
+          { "type": "pane", "id": "agents", "pane": "agents" },
+          { "type": "pane", "id": "chat", "pane": "chat" }
+        ] },
+      { "type": "split", "id": "right", "dir": "column", "sizes": [65, 35],
+        "children": [
+          { "type": "pane", "id": "ideas", "pane": "ideas" },
+          { "type": "pane", "id": "browser", "pane": "browser", "label": "GitHub" }
+        ] }
+    ]
+  },
+  "agents": [
+    { "id": "coder", "name": "Coder", "icon": "{}", "effort": "high", "memory": true,
+      "mock": { "bubbles": ["Writing the dial component", "Wiring up hot reload", "Reviewing the pull request"],
+                "replies": ["The dial component is on a branch. Want a look?", "Hot reload works for workspace files now."] } },
+    { "id": "designer", "name": "Designer", "icon": "◐", "effort": "high", "memory": true,
+      "mock": { "bubbles": ["Testing a darker accent", "Comparing three icon sets", "Tightening the spacing scale"],
+                "replies": ["I tried a darker accent. Contrast still passes.", "Option B reads best at small sizes."],
+                "ideaProposals": ["Animated glow on open orbs", "Compact top bar mode", "Monochrome icon set"] } },
+    { "id": "debugger", "name": "Debugger", "icon": "⌕", "effort": "high", "memory": true,
+      "mock": { "bubbles": ["Profiling the render loop", "Tracing a layout bug", "All tests green"],
+                "replies": ["The layout bug was a stale size key. Fixed.", "Render time is down to 4 ms."] } }
+  ]
+}

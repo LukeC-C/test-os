@@ -1,0 +1,30 @@
+{
+  "id": "shopping",
+  "name": "Shopping",
+  "icon": "◈",
+  "lockType": "out",
+  "prereqs": ["claude", "github"],
+  "allowNewTabs": true,
+  "drawer": false,
+  "layout": {
+    "type": "split", "id": "root", "dir": "row", "sizes": [55, 45],
+    "children": [
+      { "type": "split", "id": "left", "dir": "column", "sizes": [30, 70],
+        "children": [
+          { "type": "pane", "id": "agents", "pane": "agents" },
+          { "type": "pane", "id": "chat", "pane": "chat" }
+        ] },
+      { "type": "split", "id": "right", "dir": "column", "sizes": [60, 40],
+        "children": [
+          { "type": "pane", "id": "products", "pane": "products" },
+          { "type": "pane", "id": "wardrobe", "pane": "wardrobe" }
+        ] }
+    ]
+  },
+  "agents": [
+    { "id": "stylist", "name": "Stylist", "icon": "✂", "effort": "medium", "escalateOn": "find", "escalatesTo": "high", "memory": true,
+      "mock": { "bubbles": ["Matching jackets to your wardrobe", "Watching two price drops", "Comparing wool coats"],
+                "replies": ["That jacket pairs well with your grey trousers.", "The coat dropped 15% since last week."],
+                "notifications": ["Stylist: a saved jacket dropped in price"] } }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "superKey": "Alt",
+  "dialHoldMs": 200,
+  "tooltipDelayMs": 1000,
+  "notificationMax": 4,
+  "lockPresetsMin": [25, 50, 90],
+  "volumeStep": 5,
+  "workspaceOrder": ["school", "work", "personal", "design", "shopping", "calendar", "admin"],
+  "serviceLabels": {
+    "claude": "Claude",
+    "github": "GitHub",
+    "lms": "University LMS",
+    "records-portal": "Student records portal",
+    "uni-email": "University email",
+    "work-email": "Work email",
+    "discord": "Discord",
+    "steam": "Steam",
+    "google": "Google",
+    "xbox": "Xbox"
+  }
+}

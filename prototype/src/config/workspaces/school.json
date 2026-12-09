@@ -1,0 +1,54 @@
+{
+  "id": "school",
+  "name": "School",
+  "icon": "✎",
+  "lockType": "in",
+  "prereqs": ["claude", "github", "lms", "records-portal", "uni-email"],
+  "allowNewTabs": false,
+  "drawer": false,
+  "layout": {
+    "type": "split", "id": "root", "dir": "row", "sizes": [80, 20],
+    "children": [
+      { "type": "split", "id": "main", "dir": "column", "sizes": [35, 65],
+        "children": [
+          { "type": "pane", "id": "agents", "pane": "agents" },
+          { "type": "split", "id": "work", "dir": "row", "sizes": [50, 50],
+            "children": [
+              { "type": "pane", "id": "chat", "pane": "chat" },
+              { "type": "pane", "id": "browser", "pane": "browser", "label": "LMS" }
+            ] }
+        ] },
+      { "type": "split", "id": "side", "dir": "column", "sizes": [60, 40],
+        "children": [
+          { "type": "pane", "id": "todo", "pane": "todo" },
+          { "type": "pane", "id": "notes", "pane": "notes" }
+        ] }
+    ]
+  },
+  "agents": [
+    { "id": "calculus", "name": "Calculus", "icon": "∫", "effort": "medium", "escalateOn": "assignment", "escalatesTo": "high", "memory": true,
+      "mock": { "bubbles": ["Scanning the LMS stream", "Problem set 4 posted", "Updating lecture notes"],
+                "replies": ["Problem set 4 is due Friday. Want a study plan?", "Notes for chapter 6 are in your Calculus folder."],
+                "notifications": ["Calculus: problem set 4 posted"] } },
+    { "id": "physics", "name": "Physics", "icon": "⚛", "effort": "medium", "escalateOn": "assignment", "escalatesTo": "high", "memory": true,
+      "mock": { "bubbles": ["Reading the lab handout", "Lab 3 moved to Thursday", "Summarizing today's lecture"],
+                "replies": ["Lab 3 moved to Thursday. I updated the Todo list.", "The midterm covers units 1 to 4."],
+                "notifications": ["Physics: lab 3 moved to Thursday"] } },
+    { "id": "programming", "name": "Programming", "icon": "λ", "effort": "medium", "escalateOn": "assignment", "escalatesTo": "high", "memory": true,
+      "mock": { "bubbles": ["Checking the course repo", "Project 2 spec is out", "Nothing new today"],
+                "replies": ["Project 2 is a linked-list library. Starter code is on GitHub.", "Office hours are Wednesday at 3."] } },
+    { "id": "writing", "name": "Writing", "icon": "¶", "effort": "medium", "escalateOn": "assignment", "escalatesTo": "high", "memory": true,
+      "mock": { "bubbles": ["Reading the essay rubric", "Peer review opens Monday", "Collecting sources for essay"],
+                "replies": ["The essay needs 5 sources, MLA style.", "Peer review opens Monday at noon."] } },
+    { "id": "statistics", "name": "Statistics", "icon": "σ", "effort": "medium", "escalateOn": "assignment", "escalatesTo": "high", "memory": true,
+      "mock": { "bubbles": ["Scanning the LMS stream", "Quiz 5 opens tomorrow", "Class cancelled on Friday"],
+                "replies": ["Quiz 5 covers confidence intervals.", "Friday's class is cancelled."] } },
+    { "id": "records", "name": "Records", "icon": "§", "effort": "medium", "memory": true,
+      "mock": { "bubbles": ["Next check in 9 days", "No new payments due", "Exam schedule unchanged"],
+                "replies": ["Tuition is paid. Next check in 9 days.", "Your exam schedule hasn't changed."] } },
+    { "id": "email", "name": "Email", "icon": "✉", "effort": "medium", "memory": true,
+      "mock": { "bubbles": ["Watching the university inbox", "2 new messages, 0 important", "Filtering newsletters"],
+                "replies": ["Nothing important since this morning.", "The registrar sent the exam timetable."],
+                "popups": ["Registrar: final exam timetable posted", "Advisor: course selection opens Monday"] } }
+  ]
+}

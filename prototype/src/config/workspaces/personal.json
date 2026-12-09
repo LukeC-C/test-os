@@ -1,0 +1,11 @@
+{
+  "id": "personal",
+  "name": "Personal",
+  "icon": "◉",
+  "lockType": "out",
+  "prereqs": ["discord", "steam", "google", "xbox"],
+  "allowNewTabs": false,
+  "drawer": true,
+  "layout": { "type": "pane", "id": "appField", "pane": "appField" },
+  "agents": []
+}

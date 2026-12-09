@@ -1,0 +1,30 @@
+{
+  "id": "calendar",
+  "name": "Calendar",
+  "icon": "▦",
+  "lockType": null,
+  "prereqs": ["claude", "github", "google"],
+  "allowNewTabs": false,
+  "drawer": false,
+  "layout": {
+    "type": "split", "id": "root", "dir": "row", "sizes": [55, 45],
+    "children": [
+      { "type": "split", "id": "left", "dir": "column", "sizes": [30, 70],
+        "children": [
+          { "type": "pane", "id": "agents", "pane": "agents" },
+          { "type": "pane", "id": "chat", "pane": "chat" }
+        ] },
+      { "type": "split", "id": "right", "dir": "column", "sizes": [60, 40],
+        "children": [
+          { "type": "pane", "id": "calendar", "pane": "calendar" },
+          { "type": "pane", "id": "browser", "pane": "browser" }
+        ] }
+    ]
+  },
+  "agents": [
+    { "id": "planner", "name": "Planner", "icon": "◷", "effort": "low", "memory": true,
+      "mock": { "bubbles": ["Merging two duplicate events", "Week looks clear", "Adding exam dates"],
+                "replies": ["Your week has 3 deadlines and 1 exam.", "I merged the duplicate essay deadline."],
+                "notifications": ["Planner: 3 new dates added"] } }
+  ]
+}

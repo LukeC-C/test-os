@@ -1,0 +1,15 @@
+{
+  "id": "admin",
+  "name": "Admin",
+  "icon": "◎",
+  "lockType": null,
+  "prereqs": ["claude", "github"],
+  "allowNewTabs": false,
+  "drawer": false,
+  "layout": { "type": "pane", "id": "adminConsole", "pane": "adminConsole" },
+  "agents": [
+    { "id": "admin", "name": "Admin", "icon": "◎", "effort": "high", "memory": true,
+      "mock": { "bubbles": ["All agents healthy", "Syncing the state repo", "Sign-ins fresh for 6 days"],
+                "replies": ["All 12 agents are running. Usage is at 42%.", "State repo synced 4 minutes ago."] } }
+  ]
+}
