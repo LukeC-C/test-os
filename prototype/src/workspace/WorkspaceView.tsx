@@ -3,6 +3,7 @@ import type { WorkspaceId } from '../config/schema';
 import { useWorkspace } from '../config/configStore';
 import { useShellStore } from '../shell/store';
 import LayoutRenderer, { layoutKeyPrefix } from './LayoutRenderer';
+import PrereqGate from './PrereqGate';
 import { tabRegistry } from './registry';
 import TopBar from './TopBar';
 import './workspace.css';
@@ -33,7 +34,9 @@ export default function WorkspaceView({ id }: { id: WorkspaceId }) {
   return (
     <main className="workspace" data-testid={`workspace-${id}`}>
       <TopBar workspaceId={id} onResetLayout={resetLayout} />
-      <div className="workspace__body">{content}</div>
+      <div className="workspace__body">
+        <PrereqGate workspaceId={id}>{content}</PrereqGate>
+      </div>
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import { useAuthStore } from '../auth/authStore';
 import { useConfigStore } from '../config/configStore';
 import { useLockStore } from '../locks/lockStore';
 import { useShellStore } from '../shell/store';
@@ -16,7 +17,7 @@ interface Resettable {
   getInitialState(): unknown;
   setState(state: never, replace: true): void;
 }
-const stores: Resettable[] = [useConfigStore, useLockStore, useShellStore, useToastStore] as unknown as Resettable[];
+const stores: Resettable[] = [useAuthStore, useConfigStore, useLockStore, useShellStore, useToastStore] as unknown as Resettable[];
 
 beforeEach(() => {
   localStorage.clear();

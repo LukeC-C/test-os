@@ -29,3 +29,4 @@
   height: 100%; overflow: auto; background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); position: relative;
 }
+.prereq-gate { height: 100%; position: relative; }
