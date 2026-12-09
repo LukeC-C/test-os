@@ -8,3 +8,14 @@
   border-radius: var(--radius); padding: var(--space-2) var(--space-3); max-width: 60ch;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
 }
+.tooltip-anchor { position: relative; display: inline-flex; }
+.tooltip {
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 800;
+  white-space: nowrap; pointer-events: none; font-size: 11px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 2px var(--space-2); color: var(--text);
+}
+.pane-placeholder {
+  height: 100%; display: grid; place-items: center; color: var(--muted);
+  border: 1px dashed var(--border); border-radius: var(--radius);
+}

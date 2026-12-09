@@ -6,6 +6,7 @@ import { trackPointer } from '../input/pointer';
 import { useShortcuts } from '../input/useShortcuts';
 import Toasts from '../ui/Toasts';
 import { useToastStore } from '../ui/toastStore';
+import WorkspaceView from '../workspace/WorkspaceView';
 import { useShellStore } from './store';
 import VolumeHud from './VolumeHud';
 
@@ -22,7 +23,7 @@ export default function Shell() {
 
   return (
     <>
-      {view.kind === 'home' ? <HomeScreen /> : <main data-testid={`workspace-${view.id}`} />}
+      {view.kind === 'home' ? <HomeScreen /> : <WorkspaceView key={view.id} id={view.id} />}
       {view.kind === 'home' && dialOpen && <Dial />}
       <VolumeHud />
       <Toasts />
