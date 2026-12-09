@@ -23,7 +23,8 @@
   },
   "agents": [
     { "id": "stylist", "name": "Stylist", "icon": "✂", "effort": "medium", "escalateOn": "find", "escalatesTo": "high", "memory": true,
-      "mock": { "bubbles": ["Matching jackets to your wardrobe", "Watching two price drops", "Comparing wool coats"],
+      "mock": { "bubbles": ["Saved jacket dropped 15%", "Wool coat back in your size"],
+                "routine": ["Matching jackets to your wardrobe", "Watching two price drops", "Comparing wool coats"],
                 "replies": ["That jacket pairs well with your grey trousers.", "The coat dropped 15% since last week."],
                 "notifications": ["Stylist: a saved jacket dropped in price"] } }
   ]

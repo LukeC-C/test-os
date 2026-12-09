@@ -23,10 +23,12 @@
   },
   "agents": [
     { "id": "org", "name": "Org", "icon": "⌂", "effort": "medium", "memory": false,
-      "mock": { "bubbles": ["Searching the policy library", "Ready for questions", "Reading the procedures index"],
+      "mock": { "bubbles": ["New policy update published", "An answer to your question is ready"],
+                "routine": ["Searching the policy library", "Ready for questions", "Reading the procedures index"],
                 "replies": ["That policy is in the admin manual, section 4.", "I found two procedures that match."] } },
     { "id": "projects", "name": "Projects", "icon": "⚙", "effort": "high", "memory": false,
-      "mock": { "bubbles": ["Refactoring the parser module", "Running the test suite", "Sketching the dashboard layout"],
+      "mock": { "bubbles": ["Parser refactor is ready to merge", "Dashboard tests failed on main"],
+                "routine": ["Refactoring the parser module", "Running the test suite", "Sketching the dashboard layout"],
                 "replies": ["The parser refactor is done. Tests pass.", "I pushed a draft of the dashboard."] } }
   ]
 }

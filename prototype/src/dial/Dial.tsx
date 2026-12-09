@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useConfig } from '../config/configStore';
+import type { WorkspaceId } from '../config/schema';
 import { lastPointer } from '../input/pointer';
 import { isAccessible } from '../locks/locks';
 import { useLockStore } from '../locks/lockStore';
@@ -8,7 +9,16 @@ import { orbitPositions, pickTarget } from './geometry';
 import './dial.css';
 
 const RADIUS = 180;
-const DEADZONE = 24;
+const DEADZONE = 40;
+
+/**
+ * The screen is split into invisible rays from the dial's centre (the middle of the viewport),
+ * one per orb; the pointer's ray picks the orb, however far out it is. Near the centre cancels.
+ */
+function hoverAt(x: number, y: number, order: WorkspaceId[]): number | 'center' {
+  const t = pickTarget(x - window.innerWidth / 2, y - window.innerHeight / 2, order.length, DEADZONE);
+  return t === 'center' || isAccessible(order[t], useLockStore.getState().locks, Date.now()) ? t : 'center';
+}
 
 export default function Dial() {
   const { system, workspaces } = useConfig();
@@ -16,14 +26,10 @@ export default function Dial() {
   const open = useShellStore((s) => s.open);
   const hover = useShellStore((s) => s.dialHover);
   const locks = useLockStore((s) => s.locks);
-  const origin = useRef({ x: lastPointer.x, y: lastPointer.y });
-
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      const t = pickTarget(e.clientX - origin.current.x, e.clientY - origin.current.y, order.length, DEADZONE);
-      const ok = t === 'center' || isAccessible(order[t], useLockStore.getState().locks, Date.now());
-      useShellStore.getState().setDialHover(ok ? t : 'center');
-    };
+    // Hover from where the pointer already is, before it moves.
+    useShellStore.getState().setDialHover(hoverAt(lastPointer.x, lastPointer.y, order));
+    const onMove = (e: MouseEvent) => useShellStore.getState().setDialHover(hoverAt(e.clientX, e.clientY, order));
     window.addEventListener('mousemove', onMove);
     return () => window.removeEventListener('mousemove', onMove);
   }, [order]);

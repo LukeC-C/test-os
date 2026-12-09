@@ -23,14 +23,17 @@
   },
   "agents": [
     { "id": "coder", "name": "Coder", "icon": "{}", "effort": "high", "memory": true,
-      "mock": { "bubbles": ["Writing the dial component", "Wiring up hot reload", "Reviewing the pull request"],
+      "mock": { "bubbles": ["Dial branch is ready for review", "Hot reload broke, fixing now"],
+                "routine": ["Writing the dial component", "Wiring up hot reload", "Reviewing the pull request"],
                 "replies": ["The dial component is on a branch. Want a look?", "Hot reload works for workspace files now."] } },
     { "id": "designer", "name": "Designer", "icon": "◐", "effort": "high", "memory": true,
-      "mock": { "bubbles": ["Testing a darker accent", "Comparing three icon sets", "Tightening the spacing scale"],
+      "mock": { "bubbles": ["New accent option ready to compare", "Icon set B wins at small sizes"],
+                "routine": ["Testing a darker accent", "Comparing three icon sets", "Tightening the spacing scale"],
                 "replies": ["I tried a darker accent. Contrast still passes.", "Option B reads best at small sizes."],
                 "ideaProposals": ["Animated glow on open orbs", "Compact top bar mode", "Monochrome icon set"] } },
     { "id": "debugger", "name": "Debugger", "icon": "⌕", "effort": "high", "memory": true,
-      "mock": { "bubbles": ["Profiling the render loop", "Tracing a layout bug", "All tests green"],
+      "mock": { "bubbles": ["Found the layout bug", "Two tests started failing"],
+                "routine": ["Profiling the render loop", "Tracing a layout bug", "All tests green"],
                 "replies": ["The layout bug was a stale size key. Fixed.", "Render time is down to 4 ms."] } }
   ]
 }

@@ -31,6 +31,10 @@ export function nextOf<T>(key: string, list: T[]): T {
   return list[i % list.length];
 }
 
+export const BUBBLE_EVERY_MS = 15_000;
+export const BUBBLE_SHOW_MS = 8_000;
+export const ROUTINE_EVERY_MS = 20_000;
+
 const pick = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -76,18 +80,28 @@ function onUserMessage(ws: WorkspaceId, msg: ChatMessage, timers: Set<ReturnType
 
 /** Scripted agent behaviour for the prototype (spec §11: agents are mocked). Returns a stop function. */
 export function startMockRuntime(): () => void {
+  counters.clear(); // each run cycles every list from its first line
   const intervals: ReturnType<typeof setInterval>[] = [];
   const timers = new Set<ReturnType<typeof setTimeout>>();
   const every = (ms: number, fn: () => void) => intervals.push(setInterval(fn, ms));
 
-  // Bubbles: each agent moves to its next line every 5 s.
-  every(5000, () => {
-    for (const { ws, agent } of allAgents()) {
-      const list = agent.mock.bubbles;
-      const cur = useAgentStore.getState().bubbles[agent.id];
-      const i = list.indexOf(cur);
-      useAgentStore.getState().setBubble(agent.id, ws, list[(i + 1) % list.length]);
-    }
+  // Agents stay silent unless something notable happens: now and then one surfaces an event as a
+  // bubble, which clears after a few seconds. Routine work goes only to the Admin log stream.
+  every(BUBBLE_EVERY_MS, () => {
+    const { ws, agent } = pick(allAgents());
+    const text = nextOf(`bubble:${agent.id}`, agent.mock.bubbles);
+    useAgentStore.getState().setBubble(agent.id, ws, text);
+    const t = setTimeout(() => {
+      timers.delete(t);
+      useAgentStore.getState().clearBubble(agent.id, text);
+    }, BUBBLE_SHOW_MS);
+    timers.add(t);
+  });
+  every(ROUTINE_EVERY_MS, () => {
+    const withR = allAgents().filter((x) => x.agent.mock.routine?.length);
+    if (!withR.length) return;
+    const { ws, agent } = pick(withR);
+    useAgentStore.getState().log({ at: Date.now(), agentId: agent.id, workspaceId: ws, text: nextOf(`routine:${agent.id}`, agent.mock.routine!) });
   });
 
   // Home notifications: first at 8 s, then every 40 s.

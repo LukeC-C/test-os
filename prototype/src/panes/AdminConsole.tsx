@@ -11,7 +11,7 @@ const usage = mockUsage();
 /** Admin home (sketch 8): the admin agent front and centre, usage bottom left, files bottom right. */
 export default function AdminConsole({ workspaceId }: PaneProps) {
   const agent = useWorkspace(workspaceId).agents[0];
-  const bubble = useAgentStore((s) => (agent ? s.bubbles[agent.id] : undefined)) ?? agent?.mock.bubbles[0];
+  const bubble = useAgentStore((s) => (agent ? s.bubbles[agent.id] : undefined));
   const draft = useAgentStore((s) => s.drafts[workspaceId]) ?? '';
   const reply = useAgentStore((s) => s.chats[workspaceId]?.filter((m) => m.from !== 'user').at(-1));
   const { setDraft, postChat } = useAgentStore.getState();

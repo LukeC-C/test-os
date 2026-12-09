@@ -1,6 +1,6 @@
 # Workspace OS — Design
 
-**Status:** v0.2, **approved** 2026-12-09. Living document: new requirements are added here as they arrive (see [Changelog](#14-changelog)).
+**Status:** v0.3 (2026-12-09). v0.2 approved; v0.3 adds the owner's prototype feedback. Living document: new requirements are added here as they arrive (see [Changelog](#14-changelog)).
 **Working name:** "Workspace OS" (placeholder until the owner names it).
 
 This repository is public. Organization and service names are kept generic here; the real names live in a git-ignored local config file (§5.3).
@@ -148,7 +148,8 @@ Things that only run on Windows, including Game Pass games, go in a Windows VM. 
 - Layout: one orb per Workspace orbiting a center orb. Sizes: center smallest, unhovered orbit orbs medium, hovered orb large. **[owner]**
 - **Already-open Workspaces glow.** **[owner]**
 - Locked-out or unavailable Workspaces are dimmed and can't be chosen. **[call]**
-- Hover is picked by the pointer's direction from the center. Releasing Win opens or switches to the hovered Workspace. Releasing over the center cancels. **[call]**
+- Hover uses invisible sectors: rays from the screen center split the screen into one wedge per orb, and the orb whose wedge holds the pointer is hovered. A hover shows as soon as the dial opens, without moving the mouse. **[owner]**
+- A small zone round the center hovers the center. Releasing Win opens or switches to the hovered Workspace. Releasing over the center cancels. **[call]**
 
 One instance per Workspace. **[call]**
 
@@ -211,6 +212,7 @@ Windows-key note: inside a VM or a browser, Windows itself grabs the Win key (St
 - Type: a mix of serif and monospaced fonts per role (titles, subtitles, body, data). Specific fonts are to be decided once a visual direction emerges. **[owner]**
 - Everything is built on **design tokens** (color, type, radius, spacing) so themes can be added later. **[owner + call]**
 - No style guide derived from the sketches. **[owner]**
+- Personal, the music overlay and Admin get a visual makeover once prototyping ends. **[owner]**
 
 ---
 
@@ -218,7 +220,8 @@ Windows-key note: inside a VM or a browser, Windows itself grabs the Win key (St
 
 ### 8.1 Model
 - Every agent has: name, icon, Workspace, job, model, effort, escalation rule, plugins (skills / MCP servers), memory on/off, schedule, and permissions (which browser views, folders and tools it may use). All of this lives in config (§5.3).
-- **Speech bubble:** a short line on what the agent is doing right now, ≤ 8 words. Agents produce no other visible output. **[owner + call]**
+- **Agent icons:** large, loosely scattered across their pane (not on a grid), each with a gentle float. **[owner]**
+- **Speech bubble:** appears only when something notable happens (≤ 8 words), then clears after a few seconds. An idle agent, or one doing routine work, says nothing; routine work goes to Admin's logs. Agents produce no other visible output. **[owner]**
 - **Chatbox:** the only place agents speak in full, to the user and to each other. Agents can make plans together there and carry them out elsewhere. **[owner]**
 - **Notifications:** short items in the Home stack (§6.1), and the Workspace-level popups listed in §9.
 - **Addressing:** @mention, or click an agent's icon, which inserts `@name` and focuses the input. **[owner]**
@@ -405,7 +408,7 @@ The Workspace also works as an ordinary browser. **[owner]**
 
 **Real in the prototype:**
 - **Home screen:** clock, notification stack, open-workspaces indicator.
-- **Dial:** hold detection, direction-based hover, glow on open Workspaces, dimming of locked ones.
+- **Dial:** hold detection, sector hover from the screen center, glow on open Workspaces, dimming of locked ones.
 - **Workspace windows:** tabs, the Home tab dashboards from every sketch, resizable panes with saved layouts.
 - **Lock In / Lock Out:** lock menu, timers, enforcement, persistence across reloads.
 - Shortcut tooltips.
@@ -421,7 +424,7 @@ The Workspace also works as an ordinary browser. **[owner]**
 - **Config:** Workspace and agent definitions as config files that hot-reload, with a local override file.
 
 **Mocked:**
-- Agents: scripted bubbles and chat replies, @mentions, click-to-mention, notifications.
+- Agents: scripted notable-event bubbles, routine lines in the Admin logs, chat replies, @mentions, click-to-mention, notifications.
 - Sign-ins.
 - Browser panes: placeholders, because most sites refuse to load inside an iframe. Real web views arrive with Electron.
 - Spotify, calendar data and usage figures.
@@ -471,8 +474,18 @@ All calls in v0.1 were approved by the owner. New in v0.2, for review:
 - Personal clustering algorithm (§9.3).
 - Game Pass recency is tracked by the launcher.
 
+New in v0.3, for review:
+- Dial center zone: 40 px radius.
+- Bubbles stay up for 8 s. The prototype surfaces one notable event every 15 s across all agents.
+- Scattered agents keep their order left to right, each nudged within its own slot so icons never overlap. The layout is stable per Workspace.
+
 ## 14. Changelog
 
+- **v0.3 (2026-12-09):** owner's prototype feedback.
+  - Dial hover by invisible sectors from the screen center.
+  - Larger, scattered, floating agent icons.
+  - Bubbles only for notable events; routine work goes to the Admin logs.
+  - Personal, music overlay and Admin to get a visual makeover after prototyping.
 - **v0.2 (2026-12-09):**
   - The owner's answers to Q1–Q12.
   - Home screen elements, lock menu shortcut and no-override rule.

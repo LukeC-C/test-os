@@ -23,7 +23,8 @@
   },
   "agents": [
     { "id": "planner", "name": "Planner", "icon": "◷", "effort": "low", "memory": true,
-      "mock": { "bubbles": ["Merging two duplicate events", "Week looks clear", "Adding exam dates"],
+      "mock": { "bubbles": ["Found a clash on Thursday", "Merged a duplicate essay deadline"],
+                "routine": ["Checking for new dates", "Week looks clear"],
                 "replies": ["Your week has 3 deadlines and 1 exam.", "I merged the duplicate essay deadline."],
                 "notifications": ["Planner: 3 new dates added"] } }
   ]

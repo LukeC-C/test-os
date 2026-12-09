@@ -44,6 +44,8 @@ interface AgentState {
   notifications: AgentNotification[];
   popups: WorkspacePopup[];
   setBubble(agentId: string, ws: WorkspaceId, text: string): void;
+  /** Removes the agent's bubble, but only if it still shows `text` (a newer bubble stays). */
+  clearBubble(agentId: string, text: string): void;
   setEffort(agentId: string, e: Effort): void;
   postChat(ws: WorkspaceId, from: string, text: string, proposal?: Proposal): string;
   acceptProposal(ws: WorkspaceId, messageId: string): void;
@@ -71,13 +73,11 @@ function workspaceRemembers(ws: WorkspaceId): boolean {
 }
 
 function initialAgentFields() {
+  // No bubbles to start: an agent only speaks up when something notable happens.
   const bubbles: Record<string, string> = {};
   const effort: Record<string, Effort> = {};
   for (const ws of Object.values(getConfig().workspaces)) {
-    for (const a of ws.agents) {
-      bubbles[a.id] = a.mock.bubbles[0];
-      effort[a.id] = a.effort;
-    }
+    for (const a of ws.agents) effort[a.id] = a.effort;
   }
   return { bubbles, effort };
 }
@@ -96,6 +96,11 @@ export const useAgentStore = create<AgentState>()(
       setBubble(agentId, ws, text) {
         set({ bubbles: { ...get().bubbles, [agentId]: text } });
         get().log({ at: Date.now(), agentId, workspaceId: ws, text });
+      },
+      clearBubble(agentId, text) {
+        if (get().bubbles[agentId] !== text) return;
+        const { [agentId]: _gone, ...rest } = get().bubbles;
+        set({ bubbles: rest });
       },
       setEffort: (agentId, e) => set({ effort: { ...get().effort, [agentId]: e } }),
       postChat(ws, from, text, proposal) {

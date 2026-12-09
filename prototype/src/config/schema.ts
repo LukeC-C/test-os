@@ -57,7 +57,10 @@ const agentSchema = z.object({
   escalatesTo: effortSchema.optional(),
   memory: z.boolean(),
   mock: z.object({
+    /** Notable, non-routine events; shown briefly as a bubble. Agents are otherwise silent. */
     bubbles: z.array(bubble).min(1),
+    /** Routine work; goes to the Admin log stream only, never to a bubble. */
+    routine: z.array(z.string()).optional(),
     replies: z.array(z.string()).min(1),
     notifications: z.array(z.string()).optional(),
     popups: z.array(z.string()).optional(),

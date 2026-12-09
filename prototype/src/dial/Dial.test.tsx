@@ -9,7 +9,12 @@ const holdAlt = () => {
   act(() => { vi.advanceTimersByTime(250); });
 };
 
-beforeEach(() => vi.useFakeTimers());
+beforeEach(() => {
+  vi.useFakeTimers();
+  // The dial reads the last pointer position on open; start each test with it at the screen centre.
+  lastPointer.x = window.innerWidth / 2;
+  lastPointer.y = window.innerHeight / 2;
+});
 afterEach(() => vi.useRealTimers());
 
 it('hold, flick toward orb 1, release → opens work', () => {
@@ -56,4 +61,22 @@ it('no dial in a workspace', () => {
   render(<App />);
   holdAlt();
   expect(document.querySelector('[data-ws="center"]')).toBeNull();
+});
+
+it('rays run from the screen centre, and hover is set as soon as the dial opens', () => {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  lastPointer.x = cx - 300; // up-left of centre: orb 6's sector (admin)
+  lastPointer.y = cy - 200;
+  render(<App />);
+  holdAlt();
+  expect(document.querySelector('[data-ws="admin"]')).toHaveAttribute('data-size', 'large');
+  fireEvent.mouseMove(window, { clientX: cx, clientY: cy - 300 }); // straight up from centre
+  expect(document.querySelector('[data-ws="school"]')).toHaveAttribute('data-size', 'large');
+  fireEvent.mouseMove(window, { clientX: cx + 10, clientY: cy - 10 }); // inside the centre dead zone
+  expect(useShellStore.getState().dialHover).toBe('center');
+  expect(document.querySelector('.dial__label')).toHaveTextContent('Release to cancel');
+  fireEvent.mouseMove(window, { clientX: cx - 600, clientY: cy - 400 }); // far out, same ray as admin
+  fireEvent.keyUp(window, { key: 'Alt' });
+  expect(useShellStore.getState().view).toEqual({ kind: 'workspace', id: 'admin' });
 });

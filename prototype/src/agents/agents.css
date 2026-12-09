@@ -1,19 +1,31 @@
-.agent-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-3); align-content: flex-start; }
-.agent { display: flex; align-items: flex-start; gap: var(--space-2); min-width: 180px; max-width: 260px; }
+.agent-bar { position: relative; height: 100%; min-height: 160px; overflow: hidden; }
+.agent {
+  position: absolute; display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+  transform: translate(-50%, -50%); animation: agent-float 6s ease-in-out infinite;
+}
+@keyframes agent-float {
+  0%, 100% { translate: 0 0; }
+  30% { translate: 3px -6px; }
+  65% { translate: -2px -9px; }
+}
 .agent__icon {
-  position: relative; width: 40px; height: 40px; flex: none; padding: 0; display: grid; place-items: center;
-  border-radius: 50%; font-size: 16px; background: var(--surface-2);
+  position: relative; width: 64px; height: 64px; flex: none; padding: 0; display: grid; place-items: center;
+  border-radius: 50%; font-size: 26px; background: var(--surface-2);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
 }
 .agent__effort {
-  position: absolute; right: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 9px; background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+  position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--muted);
 }
 .agent__effort[data-effort='high'] { color: var(--accent); border-color: var(--accent); }
-.agent__name { font-size: 11px; color: var(--muted); }
+.agent__name { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .agent__bubble {
-  position: relative; margin-top: 2px; padding: 3px var(--space-2);
+  position: absolute; bottom: calc(100% + var(--space-1)); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 200px; padding: 3px var(--space-2); text-align: center;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); font-size: 12px;
 }
+.agent__bubble[data-side='start'] { left: 0; transform: none; text-align: left; }
+.agent__bubble[data-side='end'] { left: auto; right: 0; transform: none; text-align: right; }
 .chat { display: flex; flex-direction: column; height: 100%; }
 .chat__list { flex: 1; overflow: auto; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
 .chat__empty { color: var(--muted); margin: auto; text-align: center; }

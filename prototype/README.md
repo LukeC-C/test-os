@@ -78,7 +78,7 @@ That renames the Calculus agent and leaves its icon, effort and scripted lines a
 
 Nothing here talks to a real service. Phase 2 swaps these for real ones.
 
-- **Agents:** scripted bubbles, replies, notifications, popups, chatter, effort escalation, idea proposals, calendar finds and shopping finds, all on timers.
+- **Agents:** scripted bubbles for notable events only (routine work goes to the Admin logs), replies, notifications, popups, chatter, effort escalation, idea proposals, calendar finds and shopping finds, all on timers.
 - **Sign-ins:** every service starts signed in. Sign out from the Admin terminal (`signout lms`) to see a Workspace's sign-in check.
 - **Browsers, email, LMS and records:** placeholder panes and fixed inbox rows.
 - **Shopping:** the `+` tab opens made-up product pages. Prices are before shipping and tax.
