@@ -1,0 +1,13 @@
+.lock-backdrop { position: fixed; inset: 0; z-index: 600; display: grid; place-items: center; background: rgb(11 12 14 / 0.6); }
+.lock-menu {
+  width: 360px; display: grid; gap: var(--space-3); padding: var(--space-5);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.5);
+}
+.lock-menu h2 { font-size: 22px; }
+.lock-menu__desc { margin: 0; color: var(--muted); }
+.lock-menu__presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.lock-menu__presets button { padding: var(--space-3) 0; }
+.lock-menu__custom { display: flex; gap: var(--space-2); }
+.lock-menu__custom input { flex: 1; }
+.lock-menu__remaining { font-family: var(--font-serif); font-size: 40px; color: var(--accent); }

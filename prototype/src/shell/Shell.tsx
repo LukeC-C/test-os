@@ -3,6 +3,9 @@ import { useConfigStore } from '../config/configStore';
 import Dial from '../dial/Dial';
 import HomeScreen from '../home/HomeScreen';
 import { trackPointer } from '../input/pointer';
+import { isAccessible } from '../locks/locks';
+import LockMenu from '../locks/LockMenu';
+import { useLockStore } from '../locks/lockStore';
 import { useShortcuts } from '../input/useShortcuts';
 import Toasts from '../ui/Toasts';
 import { useToastStore } from '../ui/toastStore';
@@ -14,9 +17,21 @@ export default function Shell() {
   useShortcuts();
   const view = useShellStore((s) => s.view);
   const dialOpen = useShellStore((s) => s.dialOpen);
+  const lockMenuOpen = useShellStore((s) => s.lockMenuOpen);
   const configError = useConfigStore((s) => s.error);
 
   useEffect(() => trackPointer(), []);
+  // Expire locks and enforce them on whatever is on screen.
+  useEffect(() => {
+    const t = setInterval(() => {
+      useLockStore.getState().prune();
+      const v = useShellStore.getState().view;
+      if (v.kind === 'workspace' && !isAccessible(v.id, useLockStore.getState().locks, Date.now())) {
+        useShellStore.getState().closeWorkspace(v.id);
+      }
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
   useEffect(() => {
     if (configError) useToastStore.getState().push(`Config error, keeping the last good config: ${configError}`);
   }, [configError]);
@@ -25,6 +40,7 @@ export default function Shell() {
     <>
       {view.kind === 'home' ? <HomeScreen /> : <WorkspaceView key={view.id} id={view.id} />}
       {view.kind === 'home' && dialOpen && <Dial />}
+      {view.kind === 'workspace' && lockMenuOpen && <LockMenu />}
       <VolumeHud />
       <Toasts />
     </>
