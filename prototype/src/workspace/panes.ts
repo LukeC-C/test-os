@@ -1,7 +1,21 @@
 // Registers every pane and tab component with the workspace registry.
 import AgentBar from '../agents/AgentBar';
 import ChatBox from '../agents/ChatBox';
-import { paneRegistry } from './registry';
+import BrowserPane, { BrowserTab } from '../panes/BrowserPane';
+import EmailPane from '../panes/EmailPane';
+import NotesPane from '../panes/NotesPane';
+import TodoPane from '../panes/TodoPane';
+import WorkTabsPane from '../panes/WorkTabsPane';
+import NoteEditorTab from '../tabs/NoteEditorTab';
+import { paneRegistry, tabRegistry } from './registry';
 
 paneRegistry.agents = AgentBar;
 paneRegistry.chat = ChatBox;
+paneRegistry.todo = TodoPane;
+paneRegistry.notes = NotesPane;
+paneRegistry.browser = BrowserPane;
+paneRegistry.email = EmailPane;
+paneRegistry.workTabs = WorkTabsPane;
+
+tabRegistry.noteEditor = NoteEditorTab;
+tabRegistry.browser = BrowserTab;

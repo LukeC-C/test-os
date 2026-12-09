@@ -1,8 +1,11 @@
 import { useEffect } from 'react';
 import './config/load';
 import './workspace/panes';
-import { startMockRuntime } from './agents/runtime';
+import { registerReplyGuard, startMockRuntime } from './agents/runtime';
+import { aiGuard } from './school/todoStore';
 import Shell from './shell/Shell';
+
+registerReplyGuard(aiGuard);
 
 export default function App() {
   useEffect(() => startMockRuntime(), []);

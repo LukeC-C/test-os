@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../App';
 import { useShellStore } from '../shell/store';
@@ -20,7 +20,8 @@ afterEach(() => vi.useRealTimers());
 it('clicking an agent inserts its mention and focuses the chat input', async () => {
   openPassed('school');
   render(<App />);
-  await userEvent.click(screen.getByRole('button', { name: 'Calculus' }));
+  const agents = document.querySelector('[data-pane-kind="agents"]') as HTMLElement;
+  await userEvent.click(within(agents).getByRole('button', { name: 'Calculus' }));
   const input = screen.getByRole('textbox', { name: 'Message' });
   expect(input).toHaveValue('@calculus ');
   expect(input).toHaveFocus();

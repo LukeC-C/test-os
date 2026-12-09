@@ -6,6 +6,7 @@ import LayoutRenderer, { layoutKeyPrefix } from './LayoutRenderer';
 import PrereqGate from './PrereqGate';
 import { tabRegistry } from './registry';
 import TopBar from './TopBar';
+import WorkspacePopups from './WorkspacePopups';
 import './workspace.css';
 
 export default function WorkspaceView({ id }: { id: WorkspaceId }) {
@@ -37,6 +38,7 @@ export default function WorkspaceView({ id }: { id: WorkspaceId }) {
       <div className="workspace__body">
         <PrereqGate workspaceId={id}>{content}</PrereqGate>
       </div>
+      <WorkspacePopups workspaceId={id} />
     </main>
   );
 }
