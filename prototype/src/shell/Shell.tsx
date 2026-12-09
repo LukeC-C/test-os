@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useConfigStore } from '../config/configStore';
+import Dial from '../dial/Dial';
 import HomeScreen from '../home/HomeScreen';
 import { trackPointer } from '../input/pointer';
 import { useShortcuts } from '../input/useShortcuts';
@@ -11,6 +12,7 @@ import VolumeHud from './VolumeHud';
 export default function Shell() {
   useShortcuts();
   const view = useShellStore((s) => s.view);
+  const dialOpen = useShellStore((s) => s.dialOpen);
   const configError = useConfigStore((s) => s.error);
 
   useEffect(() => trackPointer(), []);
@@ -21,6 +23,7 @@ export default function Shell() {
   return (
     <>
       {view.kind === 'home' ? <HomeScreen /> : <main data-testid={`workspace-${view.id}`} />}
+      {view.kind === 'home' && dialOpen && <Dial />}
       <VolumeHud />
       <Toasts />
     </>

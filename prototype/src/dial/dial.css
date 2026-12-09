@@ -1,0 +1,24 @@
+.dial {
+  position: fixed; inset: 0; z-index: 500; display: grid; place-items: center;
+  background: radial-gradient(circle at center, rgb(11 12 14 / 0.55), rgb(11 12 14 / 0.85));
+  backdrop-filter: blur(6px);
+}
+.dial__ring { position: relative; width: 0; height: 0; }
+.dial__orb {
+  --size: 56px;
+  position: absolute; left: calc(var(--size) / -2); top: calc(var(--size) / -2);
+  width: var(--size); height: var(--size); border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  transition: width 120ms ease, height 120ms ease, left 120ms ease, top 120ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+.dial__orb[data-size='small'] { --size: 28px; background: var(--surface); }
+.dial__orb[data-size='large'] { --size: 84px; border-color: var(--accent); }
+.dial__orb[data-open='true'] { box-shadow: 0 0 0 1px var(--accent), 0 0 24px 2px rgb(212 178 106 / 0.45); }
+.dial__orb[data-disabled='true'] { opacity: 0.2; }
+.dial__icon { font-size: 18px; }
+.dial__orb[data-size='large'] .dial__icon { font-size: 26px; }
+.dial__label {
+  position: absolute; top: 240px; left: 0; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--font-serif); font-size: 20px; color: var(--text);
+}
