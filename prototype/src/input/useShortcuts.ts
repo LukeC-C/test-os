@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useConfig, getConfig } from '../config/configStore';
+import { useMusicStore } from '../music/musicStore';
 import { useShellStore } from '../shell/store';
 import { createShortcutEngine, type ShortcutAction, type Token } from './shortcutEngine';
 
@@ -37,8 +38,15 @@ function dispatch(a: ShortcutAction) {
       shell.setLockMenuOpen(true);
       return;
     }
-    default:
-      return; // music actions: Task 11
+    case 'playPause':
+      useMusicStore.getState().playPause();
+      return;
+    case 'prevTrack':
+      useMusicStore.getState().prev();
+      return;
+    case 'nextTrack':
+      useMusicStore.getState().next();
+      return;
   }
 }
 

@@ -5,6 +5,7 @@ import HomeScreen from '../home/HomeScreen';
 import { trackPointer } from '../input/pointer';
 import { isAccessible } from '../locks/locks';
 import LockMenu from '../locks/LockMenu';
+import MusicOverlay from '../music/MusicOverlay';
 import { useLockStore } from '../locks/lockStore';
 import { useShortcuts } from '../input/useShortcuts';
 import Toasts from '../ui/Toasts';
@@ -41,6 +42,7 @@ export default function Shell() {
       {view.kind === 'home' ? <HomeScreen /> : <WorkspaceView key={view.id} id={view.id} />}
       {view.kind === 'home' && dialOpen && <Dial />}
       {view.kind === 'workspace' && lockMenuOpen && <LockMenu />}
+      <MusicOverlay />
       <VolumeHud />
       <Toasts />
     </>
