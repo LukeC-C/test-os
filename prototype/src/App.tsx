@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import './config/load';
 import './workspace/panes';
 import { registerReplyGuard, startMockRuntime } from './agents/runtime';
+import './agents/scripted';
 import { aiGuard } from './school/todoStore';
 import Shell from './shell/Shell';
 

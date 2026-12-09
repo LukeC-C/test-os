@@ -1,0 +1,15 @@
+.ideas__add input { width: 100%; }
+.ideas__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: auto; }
+.ideas__row, .ideas__proposal { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; border-bottom: 1px solid var(--border); }
+.ideas__dot { width: 12px; height: 12px; padding: 0; border-radius: 50%; border: none; flex: none; cursor: pointer; }
+.ideas__row[data-color='red'] .ideas__dot { background: var(--status-light-red); }
+.ideas__row[data-color='yellow'] .ideas__dot { background: var(--status-yellow); }
+.ideas__row[data-color='orange'] .ideas__dot { background: var(--status-orange); }
+.ideas__row[data-color='green'] .ideas__dot { background: var(--status-green); }
+.ideas__text, .ideas__ask { flex: 1; min-width: 0; }
+.ideas__row[data-status='completed'] .ideas__text { color: var(--muted); }
+.ideas__remove { background: transparent; border-color: transparent; color: var(--muted); padding: 0 var(--space-1); }
+.ideas__heading { margin: var(--space-2) 0 0; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.ideas__proposal button { font-size: 11px; padding: 0 var(--space-2); }
+.ideas__standing { align-self: start; margin-top: auto; font-size: 11px; }
+.ideas__standing[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); }

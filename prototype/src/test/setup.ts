@@ -1,7 +1,9 @@
 import '@testing-library/jest-dom/vitest';
 import { useAgentStore } from '../agents/agentStore';
 import { useAuthStore } from '../auth/authStore';
+import { useCalendarStore } from '../calendar/calendarStore';
 import { useConfigStore } from '../config/configStore';
+import { useIdeasStore } from '../ideas/ideasStore';
 import { useLockStore } from '../locks/lockStore';
 import { useMusicStore } from '../music/musicStore';
 import { useAppTagStore } from '../personal/appTagStore';
@@ -22,7 +24,7 @@ interface Resettable {
   getInitialState(): unknown;
   setState(state: never, replace: true): void;
 }
-const stores: Resettable[] = [useAgentStore, useAppTagStore, useAuthStore, useConfigStore, useLockStore, useMusicStore, useNotesStore, useShellStore, useTodoStore, useToastStore] as unknown as Resettable[];
+const stores: Resettable[] = [useAgentStore, useAppTagStore, useAuthStore, useCalendarStore, useConfigStore, useIdeasStore, useLockStore, useMusicStore, useNotesStore, useShellStore, useTodoStore, useToastStore] as unknown as Resettable[];
 
 beforeEach(() => {
   localStorage.clear();

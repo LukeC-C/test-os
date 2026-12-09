@@ -3,7 +3,9 @@ import AgentBar from '../agents/AgentBar';
 import ChatBox from '../agents/ChatBox';
 import AppField from '../panes/AppField';
 import BrowserPane, { BrowserTab } from '../panes/BrowserPane';
+import CalendarPane from '../panes/CalendarPane';
 import EmailPane from '../panes/EmailPane';
+import IdeasPane from '../panes/IdeasPane';
 import NotesPane from '../panes/NotesPane';
 import TodoPane from '../panes/TodoPane';
 import WorkTabsPane from '../panes/WorkTabsPane';
@@ -18,6 +20,8 @@ paneRegistry.browser = BrowserPane;
 paneRegistry.email = EmailPane;
 paneRegistry.workTabs = WorkTabsPane;
 paneRegistry.appField = AppField;
+paneRegistry.ideas = IdeasPane;
+paneRegistry.calendar = CalendarPane;
 
 tabRegistry.noteEditor = NoteEditorTab;
 tabRegistry.browser = BrowserTab;
