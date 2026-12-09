@@ -55,3 +55,14 @@ it('keeps the dashboard rendered underneath the blur', () => {
   render(<App />);
   expect(document.querySelector('[data-pane-kind="todo"]')).toBeInTheDocument();
 });
+
+it('a Workspace that passed before is blocked again once one of its services is signed out', () => {
+  useShellStore.setState({ prereqPassed: ['school'] });
+  useShellStore.getState().openWorkspace('school');
+  render(<App />);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  act(() => useAuthStore.getState().signOut('lms'));
+  expect(screen.getByRole('dialog', { name: 'Sign in to University LMS' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

@@ -3,6 +3,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import { nextId } from '../agents/agentStore';
 
 export const STORAGE_FULL = 'Storage full. Remove some photos.';
+export const unreadable = (names: string[]) => `Couldn't read ${names.join(', ')}. Try a JPEG or PNG.`;
 
 // localStorage throws QuotaExceededError when full; record it instead of crashing the app.
 let lastWriteFailed = false;
@@ -29,6 +30,7 @@ interface WardrobeState {
   error: string | null;
   add(dataUrl: string): void;
   remove(id: string): void;
+  setError(error: string): void;
 }
 
 export const useWardrobeStore = create<WardrobeState>()(
@@ -43,6 +45,7 @@ export const useWardrobeStore = create<WardrobeState>()(
         if (lastWriteFailed) set({ photos: before, error: STORAGE_FULL });
       },
       remove: (id) => set({ photos: get().photos.filter((p) => p.id !== id), error: null }),
+      setError: (error) => set({ error }),
     }),
     { name: 'wos.wardrobe', storage: createJSONStorage(() => guarded), partialize: (s) => ({ photos: s.photos }) },
   ),

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { getConfig } from '../config/configStore';
 import type { Effort, WorkspaceId } from '../config/schema';
 import type { AgentNotification } from './notifications';
@@ -59,6 +59,33 @@ interface AgentState {
 }
 
 const LOG_CAP = 500;
+/**
+ * Only chats are saved, but the store changes on every keystroke, bubble and log line. This storage
+ * skips writes that would not change what is saved, and never throws when browser storage is full
+ * (the Wardrobe can fill it): chatting carries on, the newest messages just aren't saved.
+ */
+const lastWritten = new Map<string, string>();
+const chatStorage: StateStorage = {
+  getItem: (k) => localStorage.getItem(k),
+  setItem(k, v) {
+    if (lastWritten.get(k) === v) return;
+    try {
+      localStorage.setItem(k, v);
+      lastWritten.set(k, v);
+    } catch {
+      /* storage full */
+    }
+  },
+  removeItem(k) {
+    lastWritten.delete(k);
+    localStorage.removeItem(k);
+  },
+};
+
+/** Saved chat history per Workspace: the newest messages only. */
+export const CHAT_CAP = 200;
+/** Popups waiting per Workspace: a closed Workspace shows only the newest few when opened. */
+export const POPUP_CAP = 3;
 let seq = 0;
 export const nextId = (prefix: string) => `${prefix}${Date.now().toString(36)}${(seq++).toString(36)}`;
 
@@ -105,7 +132,7 @@ export const useAgentStore = create<AgentState>()(
       setEffort: (agentId, e) => set({ effort: { ...get().effort, [agentId]: e } }),
       postChat(ws, from, text, proposal) {
         const msg: ChatMessage = { id: nextId('m'), from, text, at: Date.now(), ...(proposal ? { proposal } : {}) };
-        set({ chats: { ...get().chats, [ws]: [...(get().chats[ws] ?? []), msg] } });
+        set({ chats: { ...get().chats, [ws]: [...(get().chats[ws] ?? []), msg].slice(-CHAT_CAP) } });
         if (from !== 'user') get().log({ at: msg.at, agentId: from, workspaceId: ws, text: `chat: ${text}` });
         return msg.id;
       },
@@ -136,12 +163,16 @@ export const useAgentStore = create<AgentState>()(
       },
       notify: (n) => set({ notifications: [...get().notifications, n] }),
       dismissNotification: (id) => set({ notifications: get().notifications.filter((n) => n.id !== id) }),
-      pushPopup: (p) => set({ popups: [...get().popups, p] }),
+      pushPopup(p) {
+        const all = [...get().popups, p];
+        const mine = all.filter((q) => q.workspaceId === p.workspaceId).slice(-POPUP_CAP);
+        set({ popups: all.filter((q) => q.workspaceId !== p.workspaceId || mine.includes(q)) });
+      },
       dismissPopup: (id) => set({ popups: get().popups.filter((p) => p.id !== id) }),
     }),
     {
       name: 'wos.agents',
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => chatStorage),
       partialize: (s) => ({
         chats: Object.fromEntries(
           Object.entries(s.chats).filter(([ws]) => workspaceRemembers(ws as WorkspaceId)),

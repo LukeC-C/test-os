@@ -52,7 +52,7 @@ Everything a Workspace shows comes from JSON in `src/config/`:
 - `system.json`: the Super key stand-in, dial hold time, tooltip delay, lock presets, Workspace order and service names.
 - `workspaces/<id>.json`: name, icon, lock type, sign-in prerequisites, pane layout and agents.
 
-With `npm run dev` running, save a file and the UI updates in place. If a file doesn't validate, a toast names the bad field and the last good config stays in use.
+With `npm run dev` running, save a file and the UI updates in place. If a file doesn't validate, a toast names the bad field and the last good config stays in use, even across a reload.
 
 ## Keep real names out of the repo
 

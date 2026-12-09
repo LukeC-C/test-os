@@ -28,11 +28,11 @@ registerRuntimeHook(() => {
   return () => clearInterval(t);
 });
 
-// Every 70 s the Shopping agent adds the next page not already on the list, and says so.
+// Every 70 s the Shopping agent adds the next page not already on the list (or removed by the user), and says so.
 registerRuntimeHook(() => {
   const t = setInterval(() => {
-    const { items, add } = useProductsStore.getState();
-    const page = productPages.find((p) => !items.some((i) => i.url === p.url));
+    const { items, dismissed, add } = useProductsStore.getState();
+    const page = productPages.find((p) => !items.some((i) => i.url === p.url) && !dismissed.includes(p.url));
     if (!page || !add(extractProduct(page, 'agent'))) return;
     useAgentStore.getState().postChat('shopping', shoppingAgent(), `Found ${page.productName} at ${page.store}.`);
   }, 70_000);

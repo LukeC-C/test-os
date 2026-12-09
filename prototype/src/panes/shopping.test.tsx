@@ -5,7 +5,14 @@ import { productPages } from '../mock/productPages';
 import { useProductsStore } from '../shopping/productsStore';
 import { useShellStore } from '../shell/store';
 
-vi.mock('../shopping/thumbnail', () => ({ makeThumbnail: async () => 'data:image/jpeg;base64,AAA', fitWithin: () => ({ w: 1, h: 1 }) }));
+vi.mock('../shopping/thumbnail', () => ({
+  // Like Chromium with an iPhone HEIC photo: some files can't be decoded.
+  makeThumbnail: async (f: File) => {
+    if (f.name.endsWith('.heic')) throw new Error('decode failed');
+    return 'data:image/jpeg;base64,AAA';
+  },
+  fitWithin: () => ({ w: 1, h: 1 }),
+}));
 
 const pane = (kind: string) => document.querySelector(`[data-pane-kind="${kind}"]`) as HTMLElement;
 const openShopping = () => {
@@ -67,4 +74,16 @@ it('wardrobe adds photos from files and removes them', async () => {
   expect(img).toHaveAttribute('src', 'data:image/jpeg;base64,AAA');
   fireEvent.click(within(pane('wardrobe')).getByRole('button', { name: 'Remove photo 1' }));
   expect(within(pane('wardrobe')).queryByRole('img')).toBeNull();
+});
+
+it('a photo that cannot be read is named in an alert, and the other photos are still added', async () => {
+  openShopping();
+  const input = within(pane('wardrobe')).getByLabelText('Add photos');
+  const bad = new File(['x'], 'IMG_0001.heic', { type: 'image/heic' });
+  const good = new File(['x'], 'shirt.jpg', { type: 'image/jpeg' });
+  await act(async () => {
+    fireEvent.change(input, { target: { files: [bad, good] } });
+  });
+  expect(await within(pane('wardrobe')).findByRole('img', { name: 'Wardrobe photo 1' })).toBeInTheDocument();
+  expect(within(pane('wardrobe')).getByRole('alert')).toHaveTextContent("Couldn't read IMG_0001.heic. Try a JPEG or PNG.");
 });

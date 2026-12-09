@@ -1,7 +1,8 @@
 // End-to-end smoke run in real Chromium (preinstalled Playwright; not a package dependency).
 //   node scripts/smoke.mjs         build must exist; serves dist/, walks every Workspace via the dial,
 //                                  saves screenshots to $SMOKE_OUT (default ./smoke-out)
-//   node scripts/smoke.mjs --hmr   dev server; edits school.json and waits for the UI to update live
+//   node scripts/smoke.mjs --hmr   dev server; edits school.json: a valid edit updates the UI live and keeps
+//                                  unsaved state, an invalid one shows a toast, and a reload still renders
 // Exits non-zero on any failure or any console error.
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -86,11 +87,28 @@ async function run() {
       const file = join(root, 'src/config/workspaces/school.json');
       const original = readFileSync(file);
       await openViaDial(page, 'school');
+      const chat = page.getByRole('textbox', { name: 'Message' });
+      const toast = page.getByText(/^Config error, keeping the last good config/).first();
       try {
         const json = JSON.parse(original.toString('utf8'));
+        // Unsaved state (a chat draft) must survive a config edit: no store is re-created, no reload.
+        await chat.fill('keep me');
         writeFileSync(file, JSON.stringify({ ...json, name: 'School HMR' }, null, 2));
         await page.getByText('School HMR').first().waitFor({ timeout: 5000 });
-        console.log('hmr: config edit reached the UI');
+        if ((await chat.inputValue()) !== 'keep me') throw new Error('hmr: a valid config edit wiped unsaved state');
+        console.log('hmr: config edit reached the UI, unsaved state kept');
+        // An invalid edit keeps the last good config and says so.
+        const bad = structuredClone(json);
+        bad.agents[0].mock.bubbles = ['one two three four five six seven eight nine'];
+        writeFileSync(file, JSON.stringify({ ...bad, name: 'School HMR' }, null, 2));
+        await toast.waitFor({ timeout: 5000 });
+        await page.getByText('School HMR').first().waitFor({ timeout: 1000 });
+        console.log('hmr: invalid edit shows a toast, last good config kept');
+        // A reload while the file is still invalid starts from the last good config instead of a blank page.
+        await page.reload();
+        await page.getByTestId('shell').waitFor({ timeout: 5000 });
+        await toast.waitFor({ timeout: 5000 });
+        console.log('hmr: reload with an invalid file starts from the last good config');
       } finally {
         writeFileSync(file, original);
       }

@@ -93,7 +93,7 @@ Things that only run on Windows, including Game Pass games, go in a Windows VM. 
 - **Rejected:**
   - Managed Agents: the sandbox is hosted by Anthropic, so agents couldn't reach the local sessions and files, and it bills the API rather than the plan.
   - The raw Messages API: it would rebuild what the Agent SDK already provides.
-- **Model:** Claude Opus 5.5 (`claude-opus-5-5`) for every agent. **[owner]** Each agent's Low / Medium / High maps to the API `effort` setting (`low` / `medium` / `high`). Effort is always set explicitly, because Opus 5.5 defaults to `medium`.
+- **Model:** the current top Claude Opus model for every agent; the exact model ID lives in config, not in this doc. **[owner]** Each agent's Low / Medium / High maps to the API `effort` setting (`low` / `medium` / `high`). Effort is always set explicitly rather than left to the model's default (`medium`).
 
 ### 5.3 Live reconfiguration and state
 
@@ -490,6 +490,7 @@ New in v0.4, for review:
 - **v0.4 (2026-12-09):** owner's prototype feedback, round 2.
   - Agents become air-hockey pucks: random spots, edge and puck collisions, drag and fling.
   - Sticky dial sectors so the highlight doesn't race ahead of the cursor.
+  - Agent model named generically; the exact model ID belongs in config.
 - **v0.3 (2026-12-09):** owner's prototype feedback.
   - Dial hover by invisible sectors from the screen center.
   - Larger, scattered, floating agent icons.

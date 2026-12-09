@@ -1,13 +1,22 @@
 import { makeThumbnail } from '../shopping/thumbnail';
-import { useWardrobeStore } from '../shopping/wardrobeStore';
+import { unreadable, useWardrobeStore } from '../shopping/wardrobeStore';
 import type { PaneProps } from '../workspace/registry';
 import './shopping.css';
 
 /** Wardrobe photos (spec §9.5): stored as small thumbnails so they fit in local storage. */
 export default function WardrobePane(_: PaneProps) {
-  const { photos, error, add, remove } = useWardrobeStore();
+  const { photos, error, add, remove, setError } = useWardrobeStore();
+  // One unreadable file (an iPhone HEIC photo, say) is named in the alert; the rest still go in.
   const onFiles = async (files: FileList | null) => {
-    for (const f of Array.from(files ?? [])) add(await makeThumbnail(f));
+    const failed: string[] = [];
+    for (const f of Array.from(files ?? [])) {
+      try {
+        add(await makeThumbnail(f));
+      } catch {
+        failed.push(f.name);
+      }
+    }
+    if (failed.length) setError(unreadable(failed));
   };
   return (
     <div className="pane-body">

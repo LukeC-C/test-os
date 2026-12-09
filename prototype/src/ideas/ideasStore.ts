@@ -14,6 +14,8 @@ interface IdeasState {
   ideas: Idea[];
   proposals: Proposal[];
   agentStanding: boolean;
+  /** Normalized texts the user rejected or removed: agents won't propose them again (the user can still add them). */
+  declined: string[];
   add(text: string, author?: string): void;
   remove(id: string): void;
   setStatus(id: string, s: IdeaStatus): void;
@@ -26,6 +28,10 @@ interface IdeasState {
 export const useIdeasStore = create<IdeasState>()(
   persist(
     (set, get) => {
+      const decline = (text: string) => {
+        const k = normalize(text);
+        if (k && !get().declined.includes(k)) set({ declined: [...get().declined, k] });
+      };
       const apply = (p: Omit<Proposal, 'id'>) => {
         if (p.op === 'add' && p.text) get().add(p.text, p.agentId);
         if (p.op === 'remove' && p.ideaId) get().remove(p.ideaId);
@@ -34,18 +40,24 @@ export const useIdeasStore = create<IdeasState>()(
         ideas: seed,
         proposals: [],
         agentStanding: false,
+        declined: [],
         add: (text, author = 'user') => {
           const t = text.trim();
           if (!t) return;
-          set({ ideas: [...get().ideas, { id: nextId('idea'), text: t, status: 'not-started', author }] });
+          const declined = author === 'user' ? get().declined.filter((k) => k !== normalize(t)) : get().declined;
+          set({ ideas: [...get().ideas, { id: nextId('idea'), text: t, status: 'not-started', author }], declined });
         },
-        remove: (id) => set({ ideas: get().ideas.filter((i) => i.id !== id) }),
+        remove: (id) => {
+          const gone = get().ideas.find((i) => i.id === id);
+          set({ ideas: get().ideas.filter((i) => i.id !== id) });
+          if (gone) decline(gone.text);
+        },
         setStatus: (id, status) => set({ ideas: get().ideas.map((i) => (i.id === id ? { ...i, status } : i)) }),
         propose: (p) => {
           const { ideas, proposals, agentStanding } = get();
           if (p.op === 'add') {
             const key = normalize(p.text ?? '');
-            if (!key) return;
+            if (!key || get().declined.includes(key)) return;
             const taken = [...ideas.map((i) => i.text), ...proposals.filter((q) => q.op === 'add').map((q) => q.text ?? '')];
             if (taken.some((t) => normalize(t) === key)) return;
           }
@@ -58,14 +70,18 @@ export const useIdeasStore = create<IdeasState>()(
           set({ proposals: get().proposals.filter((q) => q.id !== id) });
           apply(p);
         },
-        reject: (id) => set({ proposals: get().proposals.filter((q) => q.id !== id) }),
+        reject: (id) => {
+          const p = get().proposals.find((q) => q.id === id);
+          set({ proposals: get().proposals.filter((q) => q.id !== id) });
+          if (p?.op === 'add' && p.text) decline(p.text);
+        },
         setStanding: (agentStanding) => set({ agentStanding }),
       };
     },
     {
       name: 'wos.ideas',
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ ideas: s.ideas, proposals: s.proposals, agentStanding: s.agentStanding }),
+      partialize: (s) => ({ ideas: s.ideas, proposals: s.proposals, agentStanding: s.agentStanding, declined: s.declined }),
     },
   ),
 );

@@ -11,9 +11,12 @@ const CHECK_MS = 600;
 /** Spec §6.2: on open, check sign-ins; on a failure, blur the Workspace and open a small browser to fix it. */
 export default function PrereqGate({ workspaceId, children }: { workspaceId: WorkspaceId; children: ReactNode }) {
   const { system, workspaces } = useConfig();
-  const passed = useShellStore((s) => s.prereqPassed.includes(workspaceId));
+  const passedBefore = useShellStore((s) => s.prereqPassed.includes(workspaceId));
   const signedOut = useAuthStore((s) => s.signedOut);
-  const [checking, setChecking] = useState(!passed);
+  const missing = workspaces[workspaceId].prereqs.find((p) => signedOut.includes(p));
+  // Passing once is remembered, but a later sign-out of a required service blocks the Workspace again.
+  const passed = passedBefore && missing === undefined;
+  const [checking, setChecking] = useState(!passedBefore);
 
   useEffect(() => {
     if (!checking) return;
@@ -21,11 +24,9 @@ export default function PrereqGate({ workspaceId, children }: { workspaceId: Wor
     return () => clearTimeout(t);
   }, [checking]);
 
-  const missing = workspaces[workspaceId].prereqs.find((p) => signedOut.includes(p));
-
   useEffect(() => {
-    if (!passed && !checking && missing === undefined) useShellStore.getState().markPrereqPassed(workspaceId);
-  }, [passed, checking, missing, workspaceId]);
+    if (!passedBefore && !checking && missing === undefined) useShellStore.getState().markPrereqPassed(workspaceId);
+  }, [passedBefore, checking, missing, workspaceId]);
 
   let overlay: ReactNode = null;
   if (!passed && checking) {

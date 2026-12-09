@@ -9,6 +9,8 @@ export const READ_MS = 1200;
 
 interface ProductsState {
   items: Product[];
+  /** Urls the user removed: the agent won't add them again (the user still can). */
+  dismissed: string[];
   /** Title of the tab the agent is reading, while it reads. */
   reading: string | null;
   /** False (and nothing added) when the url is already on the list. */
@@ -24,13 +26,22 @@ export const useProductsStore = create<ProductsState>()(
   persist(
     (set, get) => ({
       items: [],
+      dismissed: [],
       reading: null,
       add: (p) => {
-        if (get().items.some((i) => i.url === p.url)) return false;
-        set({ items: [...get().items, p] });
+        const { items, dismissed } = get();
+        if (items.some((i) => i.url === p.url)) return false;
+        if (p.addedBy === 'agent' && dismissed.includes(p.url)) return false;
+        set({ items: [...items, p], dismissed: dismissed.filter((u) => u !== p.url) });
         return true;
       },
-      remove: (id) => set({ items: get().items.filter((i) => i.id !== id) }),
+      remove: (id) => {
+        const gone = get().items.find((i) => i.id === id);
+        set({
+          items: get().items.filter((i) => i.id !== id),
+          ...(gone && !get().dismissed.includes(gone.url) ? { dismissed: [...get().dismissed, gone.url] } : {}),
+        });
+      },
       sendToAgent: (tab) => {
         if (get().reading) return;
         set({ reading: tab.title });
@@ -45,6 +56,6 @@ export const useProductsStore = create<ProductsState>()(
         }, READ_MS);
       },
     }),
-    { name: 'wos.products', storage: createJSONStorage(() => localStorage), partialize: (s) => ({ items: s.items }) },
+    { name: 'wos.products', storage: createJSONStorage(() => localStorage), partialize: (s) => ({ items: s.items, dismissed: s.dismissed }) },
   ),
 );
