@@ -1,0 +1,28 @@
+:root {
+  /* Surfaces */
+  --bg: #0b0c0e;
+  --surface: #131519;
+  --surface-2: #1a1d22;
+  --border: #2a2e35;
+  /* Text */
+  --text: #e6e6e3;
+  --muted: #8a8f98;
+  --accent: #d4b26a;
+  /* Status */
+  --status-dark-red: #8b1a1a;
+  --status-light-red: #e5484d;
+  --status-yellow: #f5c542;
+  --status-green: #3fb950;
+  --status-orange: #f08c2e;
+  /* Shape */
+  --radius: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  /* Fonts */
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
