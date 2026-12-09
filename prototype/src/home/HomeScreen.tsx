@@ -1,4 +1,5 @@
 import Clock from './Clock';
+import NotificationStack from './NotificationStack';
 import OpenIndicator from './OpenIndicator';
 import './home.css';
 
@@ -10,7 +11,9 @@ export default function HomeScreen() {
         Full screen
       </button>
       <Clock />
-      <div className="home__notifications" />
+      <div className="home__notifications">
+        <NotificationStack />
+      </div>
     </div>
   );
 }
