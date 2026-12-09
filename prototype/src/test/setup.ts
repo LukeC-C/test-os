@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest';
+import { useConfigStore } from '../config/configStore';
+import { useLockStore } from '../locks/lockStore';
 
 class ResizeObserverStub {
   observe() {}
@@ -7,6 +9,15 @@ class ResizeObserverStub {
 }
 globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
 
+// zustand stores are module singletons: put every one back to its initial state per test.
+interface Resettable {
+  getInitialState(): unknown;
+  setState(state: never, replace: true): void;
+}
+const stores: Resettable[] = [useConfigStore, useLockStore] as unknown as Resettable[];
+
 beforeEach(() => {
+  localStorage.clear();
+  for (const s of stores) s.setState(s.getInitialState() as never, true);
   localStorage.clear();
 });
