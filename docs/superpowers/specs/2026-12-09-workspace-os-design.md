@@ -1,6 +1,6 @@
 # Workspace OS — Design
 
-**Status:** v0.3 (2026-12-09). v0.2 approved; v0.3 adds the owner's prototype feedback. Living document: new requirements are added here as they arrive (see [Changelog](#14-changelog)).
+**Status:** v0.4 (2026-12-09). v0.2 approved; v0.3 and v0.4 add the owner's prototype feedback. Living document: new requirements are added here as they arrive (see [Changelog](#14-changelog)).
 **Working name:** "Workspace OS" (placeholder until the owner names it).
 
 This repository is public. Organization and service names are kept generic here; the real names live in a git-ignored local config file (§5.3).
@@ -149,6 +149,7 @@ Things that only run on Windows, including Game Pass games, go in a Windows VM. 
 - **Already-open Workspaces glow.** **[owner]**
 - Locked-out or unavailable Workspaces are dimmed and can't be chosen. **[call]**
 - Hover uses invisible sectors: rays from the screen center split the screen into one wedge per orb, and the orb whose wedge holds the pointer is hovered. A hover shows as soon as the dial opens, without moving the mouse. **[owner]**
+- Sector edges are sticky: the highlight moves on only once the pointer is clearly into the next sector, so it never races ahead of the cursor. **[owner + call]**
 - A small zone round the center hovers the center. Releasing Win opens or switches to the hovered Workspace. Releasing over the center cancels. **[call]**
 
 One instance per Workspace. **[call]**
@@ -220,7 +221,7 @@ Windows-key note: inside a VM or a browser, Windows itself grabs the Win key (St
 
 ### 8.1 Model
 - Every agent has: name, icon, Workspace, job, model, effort, escalation rule, plugins (skills / MCP servers), memory on/off, schedule, and permissions (which browser views, folders and tools it may use). All of this lives in config (§5.3).
-- **Agent icons:** large, loosely scattered across their pane (not on a grid), each with a gentle float. **[owner]**
+- **Agent icons:** large pucks on an air-hockey table. They start at random spots in their pane, glide slowly, and bounce off the pane's edges and each other. Drag one to shove the others, or fling it. A click without a drag still addresses the agent. **[owner]**
 - **Speech bubble:** appears only when something notable happens (≤ 8 words), then clears after a few seconds. An idle agent, or one doing routine work, says nothing; routine work goes to Admin's logs. Agents produce no other visible output. **[owner]**
 - **Chatbox:** the only place agents speak in full, to the user and to each other. Agents can make plans together there and carry them out elsewhere. **[owner]**
 - **Notifications:** short items in the Home stack (§6.1), and the Workspace-level popups listed in §9.
@@ -477,10 +478,18 @@ All calls in v0.1 were approved by the owner. New in v0.2, for review:
 New in v0.3, for review:
 - Dial center zone: 40 px radius.
 - Bubbles stay up for 8 s. The prototype surfaces one notable event every 15 s across all agents.
-- Scattered agents keep their order left to right, each nudged within its own slot so icons never overlap. The layout is stable per Workspace.
+
+New in v0.4, for review:
+- Dial stickiness: 24 px past a sector edge before the highlight moves.
+- Pucks never fully stop: the table keeps them drifting at about 10 px/s (none with reduced motion). This replaces the v0.3 float.
+- Puck feel: low air friction, slightly soft bounces, fling speed capped. Start spots are random on every open.
+- Windowed browser: the owner saw dial misbehaviour outside full screen; not reproducible in Chromium, and the OS always runs full screen, so it is parked.
 
 ## 14. Changelog
 
+- **v0.4 (2026-12-09):** owner's prototype feedback, round 2.
+  - Agents become air-hockey pucks: random spots, edge and puck collisions, drag and fling.
+  - Sticky dial sectors so the highlight doesn't race ahead of the cursor.
 - **v0.3 (2026-12-09):** owner's prototype feedback.
   - Dial hover by invisible sectors from the screen center.
   - Larger, scattered, floating agent icons.

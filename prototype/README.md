@@ -43,7 +43,7 @@ Browsers keep the Windows key for themselves, so **Alt stands in for Win**. Clic
 | Alt + [ and Alt + ] | Anywhere | Previous and next track |
 | Escape | Menus, lock menu | Close |
 
-Mouse: scroll on the album cover to change shuffle mode, middle-click it to open the library grid. Right-click an app in Personal to tag it to another Workspace. Right-click a Shopping tab to send it to the agent.
+Mouse: click an agent to address it in the chat, or drag it to shove the others around and let go to fling it. Scroll on the album cover to change shuffle mode, middle-click it to open the library grid. Right-click an app in Personal to tag it to another Workspace. Right-click a Shopping tab to send it to the agent.
 
 ## Change the config live
 
