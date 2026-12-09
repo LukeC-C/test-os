@@ -1,0 +1,47 @@
+import { makeThumbnail } from '../shopping/thumbnail';
+import { useWardrobeStore } from '../shopping/wardrobeStore';
+import type { PaneProps } from '../workspace/registry';
+import './shopping.css';
+
+/** Wardrobe photos (spec §9.5): stored as small thumbnails so they fit in local storage. */
+export default function WardrobePane(_: PaneProps) {
+  const { photos, error, add, remove } = useWardrobeStore();
+  const onFiles = async (files: FileList | null) => {
+    for (const f of Array.from(files ?? [])) add(await makeThumbnail(f));
+  };
+  return (
+    <div className="pane-body">
+      <h3 className="pane-title">
+        Wardrobe
+        <label className="wardrobe__add">
+          Add photos
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            aria-label="Add photos"
+            onChange={(e) => {
+              void onFiles(e.target.files);
+              e.target.value = '';
+            }}
+          />
+        </label>
+      </h3>
+      {error && (
+        <p className="wardrobe__error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="wardrobe__grid">
+        {photos.map((p, i) => (
+          <figure key={p.id} className="wardrobe__item">
+            <img src={p.dataUrl} alt={`Wardrobe photo ${i + 1}`} />
+            <button className="wardrobe__remove" aria-label={`Remove photo ${i + 1}`} onClick={() => remove(p.id)}>
+              ×
+            </button>
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
+}

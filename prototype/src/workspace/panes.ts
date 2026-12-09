@@ -7,7 +7,9 @@ import CalendarPane from '../panes/CalendarPane';
 import EmailPane from '../panes/EmailPane';
 import IdeasPane from '../panes/IdeasPane';
 import NotesPane from '../panes/NotesPane';
+import ProductsPane from '../panes/ProductsPane';
 import TodoPane from '../panes/TodoPane';
+import WardrobePane from '../panes/WardrobePane';
 import WorkTabsPane from '../panes/WorkTabsPane';
 import NoteEditorTab from '../tabs/NoteEditorTab';
 import { paneRegistry, tabRegistry } from './registry';
@@ -22,6 +24,8 @@ paneRegistry.workTabs = WorkTabsPane;
 paneRegistry.appField = AppField;
 paneRegistry.ideas = IdeasPane;
 paneRegistry.calendar = CalendarPane;
+paneRegistry.products = ProductsPane;
+paneRegistry.wardrobe = WardrobePane;
 
 tabRegistry.noteEditor = NoteEditorTab;
 tabRegistry.browser = BrowserTab;

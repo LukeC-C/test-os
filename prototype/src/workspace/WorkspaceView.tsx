@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { WorkspaceId } from '../config/schema';
 import { useWorkspace } from '../config/configStore';
 import SideDrawer from '../personal/SideDrawer';
+import ReadingOverlay from '../shopping/ReadingOverlay';
 import { useShellStore } from '../shell/store';
 import LayoutRenderer, { layoutKeyPrefix } from './LayoutRenderer';
 import PrereqGate from './PrereqGate';
@@ -41,6 +42,7 @@ export default function WorkspaceView({ id }: { id: WorkspaceId }) {
           {content}
           {ws.drawer && !tab && <SideDrawer />}
         </PrereqGate>
+        {id === 'shopping' && <ReadingOverlay />}
       </div>
       <WorkspacePopups workspaceId={id} />
     </main>

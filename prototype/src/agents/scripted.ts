@@ -1,8 +1,12 @@
-// Scripted behaviour for Design and Calendar, started and stopped with the mock runtime.
+// Scripted behaviour for Design, Calendar and Shopping, started and stopped with the mock runtime.
 import { useCalendarStore } from '../calendar/calendarStore';
 import { getConfig } from '../config/configStore';
 import { useIdeasStore } from '../ideas/ideasStore';
 import { dateFacts } from '../mock/events';
+import { productPages } from '../mock/productPages';
+import { extractProduct } from '../shopping/extract';
+import { shoppingAgent, useProductsStore } from '../shopping/productsStore';
+import { useAgentStore } from './agentStore';
 import { nextOf, registerRuntimeHook } from './runtime';
 
 // Every 45 s each agent with idea lines proposes its next one for the Design board.
@@ -21,5 +25,16 @@ registerRuntimeHook(() => {
 registerRuntimeHook(() => {
   const facts = dateFacts(new Date());
   const t = setInterval(() => useCalendarStore.getState().ingest([nextOf('calendarFact', facts)]), 55_000);
+  return () => clearInterval(t);
+});
+
+// Every 70 s the Shopping agent adds the next page not already on the list, and says so.
+registerRuntimeHook(() => {
+  const t = setInterval(() => {
+    const { items, add } = useProductsStore.getState();
+    const page = productPages.find((p) => !items.some((i) => i.url === p.url));
+    if (!page || !add(extractProduct(page, 'agent'))) return;
+    useAgentStore.getState().postChat('shopping', shoppingAgent(), `Found ${page.productName} at ${page.store}.`);
+  }, 70_000);
   return () => clearInterval(t);
 });

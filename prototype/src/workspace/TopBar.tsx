@@ -1,7 +1,11 @@
+import { useState } from 'react';
 import type { WorkspaceId } from '../config/schema';
 import { useConfig } from '../config/configStore';
 import { formatShortcut } from '../input/labels';
-import { useShellStore } from '../shell/store';
+import { productPages } from '../mock/productPages';
+import { useShellStore, type Tab } from '../shell/store';
+import { useProductsStore } from '../shopping/productsStore';
+import ContextMenu from '../ui/ContextMenu';
 import Tooltip from '../ui/Tooltip';
 
 export default function TopBar({ workspaceId, onResetLayout }: { workspaceId: WorkspaceId; onResetLayout: () => void }) {
@@ -10,6 +14,15 @@ export default function TopBar({ workspaceId, onResetLayout }: { workspaceId: Wo
   const tabs = useShellStore((s) => s.tabs[workspaceId]) ?? [];
   const active = useShellStore((s) => s.activeTab[workspaceId]) ?? 'home';
   const { setActiveTab, openTab, closeTab, setLockMenuOpen } = useShellStore.getState();
+  const [menu, setMenu] = useState<{ x: number; y: number; tab: Tab } | null>(null);
+  const shopping = workspaceId === 'shopping';
+
+  // Shopping's + opens the next mock product page that isn't already open, cycling once all are.
+  const newTab = () => {
+    if (!shopping) return openTab(workspaceId, { kind: 'browser', title: 'New tab' });
+    const page = productPages.find((p) => !tabs.some((t) => t.params?.url === p.url)) ?? productPages[tabs.length % productPages.length];
+    openTab(workspaceId, { kind: 'browser', title: page.title, params: { url: page.url } });
+  };
 
   const openTerminal = () => {
     const existing = tabs.find((t) => t.kind === 'terminal');
@@ -42,6 +55,11 @@ export default function TopBar({ workspaceId, onResetLayout }: { workspaceId: Wo
               className="topbar__tab"
               data-tab-id={t.id}
               onClick={() => setActiveTab(workspaceId, t.id)}
+              onContextMenu={(e) => {
+                if (!shopping || t.kind !== 'browser') return;
+                e.preventDefault();
+                setMenu({ x: e.clientX, y: e.clientY, tab: t });
+              }}
             >
               {t.title}
             </button>
@@ -54,12 +72,25 @@ export default function TopBar({ workspaceId, onResetLayout }: { workspaceId: Wo
           <button
             className="topbar__new"
             aria-label="New tab"
-            onClick={() => openTab(workspaceId, { kind: 'browser', title: 'New tab' })}
+            onClick={newTab}
           >
             +
           </button>
         )}
       </div>
+      {menu && (
+        <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)}>
+          <button
+            role="menuitem"
+            onClick={() => {
+              useProductsStore.getState().sendToAgent({ title: menu.tab.title, url: menu.tab.params?.url });
+              setMenu(null);
+            }}
+          >
+            Send to agent
+          </button>
+        </ContextMenu>
+      )}
       <div className="topbar__title">{ws.name}</div>
       <div className="topbar__actions">
         <button className="topbar__action" onClick={onResetLayout}>

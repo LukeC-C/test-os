@@ -10,6 +10,8 @@ import { useAppTagStore } from '../personal/appTagStore';
 import { useNotesStore } from '../school/notesStore';
 import { useTodoStore } from '../school/todoStore';
 import { useShellStore } from '../shell/store';
+import { useProductsStore } from '../shopping/productsStore';
+import { useWardrobeStore } from '../shopping/wardrobeStore';
 import { useToastStore } from '../ui/toastStore';
 
 class ResizeObserverStub {
@@ -24,7 +26,7 @@ interface Resettable {
   getInitialState(): unknown;
   setState(state: never, replace: true): void;
 }
-const stores: Resettable[] = [useAgentStore, useAppTagStore, useAuthStore, useCalendarStore, useConfigStore, useIdeasStore, useLockStore, useMusicStore, useNotesStore, useShellStore, useTodoStore, useToastStore] as unknown as Resettable[];
+const stores: Resettable[] = [useAgentStore, useAppTagStore, useAuthStore, useCalendarStore, useConfigStore, useIdeasStore, useLockStore, useMusicStore, useNotesStore, useProductsStore, useShellStore, useTodoStore, useToastStore, useWardrobeStore] as unknown as Resettable[];
 
 beforeEach(() => {
   localStorage.clear();
