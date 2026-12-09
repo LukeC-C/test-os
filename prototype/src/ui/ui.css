@@ -1,0 +1,10 @@
+.toasts {
+  position: fixed; top: var(--space-4); left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: var(--space-2); z-index: 900; pointer-events: none;
+}
+.toast {
+  pointer-events: auto; cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--border); border-left: 2px solid var(--accent);
+  border-radius: var(--radius); padding: var(--space-2) var(--space-3); max-width: 60ch;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
