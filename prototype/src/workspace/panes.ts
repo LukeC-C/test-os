@@ -1,6 +1,7 @@
 // Registers every pane and tab component with the workspace registry.
 import AgentBar from '../agents/AgentBar';
 import ChatBox from '../agents/ChatBox';
+import AppField from '../panes/AppField';
 import BrowserPane, { BrowserTab } from '../panes/BrowserPane';
 import EmailPane from '../panes/EmailPane';
 import NotesPane from '../panes/NotesPane';
@@ -16,6 +17,7 @@ paneRegistry.notes = NotesPane;
 paneRegistry.browser = BrowserPane;
 paneRegistry.email = EmailPane;
 paneRegistry.workTabs = WorkTabsPane;
+paneRegistry.appField = AppField;
 
 tabRegistry.noteEditor = NoteEditorTab;
 tabRegistry.browser = BrowserTab;
