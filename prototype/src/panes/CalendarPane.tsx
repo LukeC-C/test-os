@@ -65,6 +65,9 @@ export default function CalendarPane(_: PaneProps) {
             </div>
           );
         })}
+        {Array.from({ length: (7 - ((first.getDay() + days) % 7)) % 7 }, (_, i) => (
+          <span key={`tail${i}`} className="cal__pad" aria-hidden="true" />
+        ))}
       </div>
       <div className="cal__legend">
         {sources.map((s) => (

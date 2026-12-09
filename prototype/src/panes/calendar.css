@@ -5,10 +5,10 @@
 .cal [data-ws='shopping'] { --ev: var(--status-orange); }
 .cal [data-ws='calendar'] { --ev: var(--accent); }
 .cal [data-ws='admin'] { --ev: var(--muted); }
-.cal__grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); overflow: auto; }
-.cal__weekday { background: var(--surface); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: var(--space-1); }
+.cal__grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto; grid-auto-rows: minmax(56px, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); overflow: auto; }
+.cal__weekday { background: var(--surface); font-size: 10px; color: var(--muted); padding: var(--space-1); }
 .cal__pad { background: var(--bg); }
-.cal__day { background: var(--surface); padding: 2px 0; display: flex; flex-direction: column; gap: 2px; min-height: 56px; overflow: hidden; }
+.cal__day { background: var(--surface); padding: 2px 0; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
 .cal__day[data-today] .cal__num { color: var(--bg); background: var(--accent); border-radius: var(--radius); }
 .cal__num { align-self: start; font-size: 11px; color: var(--muted); padding: 0 var(--space-1); margin-left: 2px; }
 .cal__bar { font-size: 10px; line-height: 14px; height: 14px; background: color-mix(in srgb, var(--ev) 35%, transparent); color: var(--text); white-space: nowrap; overflow: hidden; padding: 0 var(--space-1); }

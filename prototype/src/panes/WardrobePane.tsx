@@ -11,10 +11,16 @@ export default function WardrobePane(_: PaneProps) {
   };
   return (
     <div className="pane-body">
-      <h3 className="pane-title">
-        Wardrobe
+      <h3 className="pane-title">Wardrobe</h3>
+      {error && (
+        <p className="wardrobe__error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="wardrobe__grid">
         <label className="wardrobe__add">
-          Add photos
+          <span aria-hidden="true">+</span>
+          <span className="wardrobe__add-text">Add photos</span>
           <input
             type="file"
             accept="image/*"
@@ -26,13 +32,6 @@ export default function WardrobePane(_: PaneProps) {
             }}
           />
         </label>
-      </h3>
-      {error && (
-        <p className="wardrobe__error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="wardrobe__grid">
         {photos.map((p, i) => (
           <figure key={p.id} className="wardrobe__item">
             <img src={p.dataUrl} alt={`Wardrobe photo ${i + 1}`} />

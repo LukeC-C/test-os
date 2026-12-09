@@ -17,6 +17,9 @@ export default function ProductsPane({ workspaceId }: PaneProps) {
       <ul className="products">
         {items.map((p) => (
           <li key={p.id} className="products__row" data-added-by={p.addedBy}>
+            <span className="products__thumb" aria-hidden="true">
+              {p.name.charAt(0)}
+            </span>
             <span className="products__main">
               <span className="products__name">{p.name}</span>
               <span className="products__meta">

@@ -33,10 +33,12 @@ export default function AdminConsole({ workspaceId }: PaneProps) {
   return (
     <div className="admin">
       <div className="admin__center">
-        <div className="admin__avatar" aria-hidden="true">
-          {agent?.icon}
+        <div className="admin__head">
+          <div className="admin__avatar" aria-hidden="true">
+            {agent?.icon}
+          </div>
+          {bubble && <div className="admin__bubble">{bubble}</div>}
         </div>
-        {bubble && <div className="admin__bubble">{bubble}</div>}
         <input
           className="admin__input"
           aria-label="Message admin"
@@ -48,7 +50,10 @@ export default function AdminConsole({ workspaceId }: PaneProps) {
           }}
         />
         <section className="admin__reply" aria-label="Latest reply">
-          {reply ? reply.text : <span className="admin__hint">Replies show up here. Full logs live under ★.</span>}
+          <span className="admin__reply-icon" aria-hidden="true">
+            {agent?.icon}
+          </span>
+          {reply ? <p>{reply.text}</p> : <p className="admin__hint">Replies show up here. Full logs live under ★.</p>}
         </section>
       </div>
       <div className="admin__usage">

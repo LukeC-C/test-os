@@ -5,3 +5,4 @@ config/local.json
 prototype/src/config/local.json
 .DS_Store
 *.log
+prototype/smoke-out/
