@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# Personal names/overrides stay local (repo is public)
+config/local.json
+prototype/src/config/local.json
+.DS_Store
+*.log
