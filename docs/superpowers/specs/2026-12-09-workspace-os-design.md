@@ -1,6 +1,6 @@
 # Workspace OS — Design
 
-**Status:** v0.4 (2026-12-09). v0.2 approved; v0.3 and v0.4 add the owner's prototype feedback. Living document: new requirements are added here as they arrive (see [Changelog](#14-changelog)).
+**Status:** v0.5 (2026-12-10). v0.2 approved; v0.3 and v0.4 add the owner's prototype feedback; v0.5 adds the Phase 2 decisions. Living document: new requirements are added here as they arrive (see [Changelog](#14-changelog)).
 **Working name:** "Workspace OS" (placeholder until the owner names it).
 
 This repository is public. Organization and service names are kept generic here; the real names live in a git-ignored local config file (§5.3).
@@ -61,7 +61,7 @@ Things that only run on Windows, including Game Pass games, go in a Windows VM. 
 |---|---|---|
 | 0 | Design | This document. ✅ |
 | 1 | **Web prototype** | The UI and interaction model in a browser, with mocked data and mocked agents. Scope in [§11](#11-phase-1-web-prototype-scope). |
-| 2 | VM build | Linux plus the real shell and real agents, in a VM on the current Windows 11. Rebuildable from scripts. |
+| 2 | VM build | Linux plus the real shell and real agents, in a VM on the current Windows 11. Rebuildable from scripts. The owner **lives in it day to day**. **[owner]** Built in five steps: base, real browser panes, config in git, real agents, real data. Steps 1–2: [design](2026-12-10-phase2-base-and-panes-design.md). |
 | 3 | Bare metal | Linux on the second drive (Windows stays bootable as a safety net). Windows 11 runs in a VM with the AMD card passed through for Game Pass, and Linux uses the integrated graphics. Full backup first. |
 | 4 | Devices | Laptop, Tailscale, Syncthing, LocalSend, Tether (iPhone). |
 
@@ -71,8 +71,8 @@ Things that only run on Windows, including Game Pass games, go in a Windows VM. 
 
 ### 5.1 Shell: Approach A, a web-tech shell (chosen) [owner]
 
-- The shell is a full-screen Electron app running on a Wayland compositor (Hyprland or KWin).
-- Each Workspace is a window of that app. Its panes and tabs are web views (`WebContentsView`).
+- The shell is a full-screen Electron app running on KWin (Plasma 6, Wayland) on NixOS, in a VMware VM for Phase 2. **[owner + call]** Hyprland can be revisited on bare metal.
+- The app is one full-screen window. Each Workspace is a set of views in it, shown while that Workspace is active. Its panes and tabs are web views (`WebContentsView`). **[owner + call]**
 - Each Workspace gets its **own browser session partition**, so logins, cookies and storage are separate per Workspace.
 - Agents drive the browser views through the Chrome DevTools Protocol (Playwright).
 - The compositor handles native apps (Steam, Discord, terminal), the Windows VM window, global hotkeys and overlay layers.
@@ -485,8 +485,15 @@ New in v0.4, for review:
 - Puck feel: low air friction, slightly soft bounces, fling speed capped. Start spots are random on every open.
 - Windowed browser: the owner saw dial misbehaviour outside full screen; not reproducible in Chromium, and the OS always runs full screen, so it is parked.
 
+New in v0.5: the Phase 2 steps 1–2 calls are listed in [that design's §13](2026-12-10-phase2-base-and-panes-design.md#13-calls-made-for-the-owners-review).
+
 ## 14. Changelog
 
+- **v0.5 (2026-12-10):** Phase 2 decisions.
+  - The owner will live in the Phase 2 VM day to day.
+  - Phase 2 split into five steps; steps 1–2 (base, real browser panes) come first.
+  - NixOS, KWin and VMware Workstation chosen; web panes are `WebContentsView`s.
+  - One full-screen shell window; Workspaces are sets of views in it.
 - **v0.4 (2026-12-09):** owner's prototype feedback, round 2.
   - Agents become air-hockey pucks: random spots, edge and puck collisions, drag and fling.
   - Sticky dial sectors so the highlight doesn't race ahead of the cursor.
