@@ -3,3 +3,26 @@
 .web-pane { position: relative; overflow: hidden; }
 .web-pane__snapshot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; user-select: none; }
 .web-pane__snapshot--blur { filter: blur(8px); }
+
+/* A web view's own controls (design §7.2), above the slot. */
+.web { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; width: 100%; height: 100%; }
+.web-controls { position: relative; display: flex; align-items: center; gap: 4px; padding: 4px 6px; }
+.web-controls__btn { min-width: 26px; height: 26px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+.web-controls__btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
+.web-controls__btn:disabled { opacity: 0.35; cursor: default; }
+.web-controls__address { flex: 1; min-width: 0; height: 26px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 13px; background: rgba(0, 0, 0, 0.25); color: inherit; font: inherit; }
+.web-controls__loading { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, currentColor, transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: web-loading 1s linear infinite; opacity: 0.6; }
+@keyframes web-loading { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+.web-find { display: flex; align-items: center; gap: 4px; padding: 0 6px 4px; }
+.web-find__box { flex: 0 1 280px; height: 24px; padding: 0 8px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; background: rgba(0, 0, 0, 0.25); color: inherit; font: inherit; }
+
+/* A site's permission request, top centre in the overlay. */
+.permission-prompt {
+  position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 950;
+  display: flex; flex-direction: column; gap: 10px; min-width: 320px; max-width: 60ch; padding: 12px 14px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+.permission-prompt__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.permission-prompt__btn { padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: inherit; cursor: pointer; }
+.permission-prompt__btn--allow { border-color: var(--accent); }

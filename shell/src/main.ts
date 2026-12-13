@@ -5,6 +5,7 @@ import type { NavCommand, Rect, ViewSpec } from '../../prototype/src/host/bridge
 import { OVERLAY_NAME, overlayShapes, overlayWindowOptions, setRegions } from './overlay';
 import path from 'node:path';
 import { configDir, readLocal, watchLocal } from './config';
+import { PagePolicies } from './pagePolicies';
 import { registerAppProtocol, registerAppScheme } from './protocol';
 import { exposeTestHooks } from './testHooks';
 import { ViewManager } from './views';
@@ -13,6 +14,8 @@ const uiDir = process.env.WOS_UI_DIR ?? path.resolve(__dirname, '../../prototype
 const uiUrl = process.env.WOS_UI_URL ?? 'app://shell/index.html';
 
 registerAppScheme();
+// Screen share through Plasma's portal (PipeWire) when the session is Wayland; X11 capture otherwise.
+app.commandLine.appendSwitch('enable-features', 'WebRTCPipeWireCapturer');
 
 const consoleErrors: string[] = [];
 
@@ -69,18 +72,29 @@ function createShell(): void {
   });
   app.on('will-quit', stopWatch);
   // Web views. Only the shell UI may drive them: web pages have no bridge, but check the sender anyway.
-  const views = new ViewManager(win, (ev) => {
-    if (!ui.webContents.isDestroyed()) ui.webContents.send('wos:views:event', ev);
+  const toUi = (channel: string, payload: unknown) => {
+    if (!ui.webContents.isDestroyed()) ui.webContents.send(channel, payload);
+  };
+  const policies = new PagePolicies(path.join(app.getPath('userData'), 'permissions.json'), toUi, (wc) => views.idOf(wc));
+  const views = new ViewManager(win, (ev) => toUi('wos:views:event', ev), {
+    prepareSession: (ses, ws) => policies.prepare(ses, ws),
+    focusUi: () => ui.webContents.focus(),
   });
   const fromUi = <A extends unknown[]>(fn: (...a: A) => void) => (e: Electron.IpcMainEvent, ...a: A) => {
     if (e.sender === ui.webContents) fn(...a);
   };
-  ui.webContents.on('did-navigate', () => views.hideAll()); // a reloaded UI starts with nothing on screen
+  // A reloaded UI starts with nothing on screen and no prompts.
+  ui.webContents.on('did-navigate', () => {
+    views.hideAll();
+    policies.dropPending();
+  });
   ipcMain.on('wos:views:show', fromUi((spec: ViewSpec) => views.show(spec)));
   ipcMain.on('wos:views:hide', fromUi((id: string) => views.hide(id)));
   ipcMain.on('wos:views:close', fromUi((prefix: string) => views.close(prefix)));
   ipcMain.on('wos:views:nav', fromUi((id: string, cmd: NavCommand) => views.nav(id, cmd)));
   ipcMain.on('wos:views:freeze', fromUi((on: boolean) => void views.freeze(on)));
+  ipcMain.on('wos:permissions:answer', fromUi((id: number, allow: boolean) => policies.answer(id, allow === true)));
+  ipcMain.on('wos:downloads:show', fromUi((file: string) => policies.showInFolder(file)));
 
   // The overlay window: the UI opens it itself (window.open, same origin) and renders into it. Nothing
   // else may open a window from the shell UI.
@@ -133,7 +147,7 @@ function createShell(): void {
   for (const ch of [
     'system:setVolume', 'system:raise',
     'apps:launch', 'apps:openInChrome', 'apps:setLocked',
-    'overlay:setFocusable', 'permissions:answer', 'downloads:show',
+    'overlay:setFocusable',
   ]) stub(`wos:${ch}`);
 
   exposeTestHooks({ consoleErrors, win, ui, views, overlayShapes });

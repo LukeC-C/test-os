@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useWorkspace } from '../config/configStore';
 import { getHost } from '../host/useHost';
 import { viewIdFor } from '../host/viewIds';
 import WebPane from '../host/WebPane';
 import { useWebStore, type PaneTabs } from '../host/webStore';
+import { useShellStore } from '../shell/store';
 import type { PaneProps, TabProps } from '../workspace/registry';
 import './panes.css';
 
@@ -14,6 +15,15 @@ interface MockTab {
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+/** A first title for a page opened from another page, until its own title arrives. */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname || 'New tab';
+  } catch {
+    return 'New tab';
+  }
+}
 
 /** Placeholder browser: most sites refuse iframes, so real web views arrive with Electron (spec §11). */
 export function BrowserView({ label, url, strip }: { label?: string; url?: string; strip: boolean }) {
@@ -60,16 +70,27 @@ function PaneBrowser({ workspaceId, paneId, label, url, keepAwake }: PaneProps) 
   const key = viewIdFor(workspaceId, paneId);
   const stored = useWebStore((s) => s.paneTabs[key]);
   const titles = useWebStore((s) => s.titles);
-  const value: PaneTabs = stored ?? { tabs: [{ id: 't1', url: url ?? '', title: label ?? 'New tab' }], active: 't1' };
+  const first: PaneTabs = { tabs: [{ id: 't1', url: url ?? '', title: label ?? 'New tab' }], active: 't1' };
+  const value: PaneTabs = stored ?? first;
   const active = value.tabs.find((t) => t.id === value.active) ?? value.tabs[0];
   const save = (v: PaneTabs) => useWebStore.getState().setPaneTabs(key, v);
   const titleOf = (id: string, fallback: string) => titles[viewIdFor(workspaceId, paneId, id)] || fallback;
 
-  const add = () => {
-    const n = Math.max(0, ...value.tabs.map((t) => Number(t.id.slice(1)) || 0)) + 1;
+  // Reads the store, not this render's `value`: it's also called from the event listener below.
+  const add = (to = '') => {
+    const cur = useWebStore.getState().paneTabs[key] ?? first;
+    const n = Math.max(0, ...cur.tabs.map((t) => Number(t.id.slice(1)) || 0)) + 1;
     const id = `t${n}`;
-    save({ tabs: [...value.tabs, { id, url: '', title: 'New tab' }], active: id });
+    save({ tabs: [...cur.tabs, { id, url: to, title: to ? hostOf(to) : 'New tab' }], active: id });
   };
+  // A page in any of this pane's tabs opening a new tab (target=_blank): it opens here, in front.
+  useEffect(
+    () =>
+      getHost()?.views.onEvent((e) => {
+        if (e.type === 'newTab' && e.from.startsWith(`${key}:`)) add(e.url);
+      }),
+    [key], // `add` reads the store, so the listener needn't change with each render
+  );
   const close = (id: string) => {
     const viewId = viewIdFor(workspaceId, paneId, id);
     getHost()?.views.close(viewId);
@@ -97,7 +118,7 @@ function PaneBrowser({ workspaceId, paneId, label, url, keepAwake }: PaneProps) 
             </span>
           );
         })}
-        <button className="browser__tab" aria-label="New browser tab" onClick={add}>
+        <button className="browser__tab" aria-label="New browser tab" onClick={() => add()}>
           +
         </button>
       </div>
@@ -119,12 +140,23 @@ export default function BrowserPane(props: PaneProps) {
 
 export function BrowserTab({ workspaceId, tab }: TabProps) {
   const allowNewTabs = useWorkspace(workspaceId).allowNewTabs;
+  const viewId = viewIdFor(workspaceId, 'tab', tab.id);
+  // With new tabs allowed, a page's new-tab link becomes a Workspace browser tab (main only sends it then).
+  useEffect(
+    () =>
+      getHost()?.views.onEvent((e) => {
+        if (e.type === 'newTab' && e.from === viewId) {
+          useShellStore.getState().openTab(workspaceId, { kind: 'browser', title: hostOf(e.url), params: { url: e.url } });
+        }
+      }),
+    [viewId, workspaceId],
+  );
   if (!getHost()) return <BrowserView key={tab.id} label={tab.title} url={tab.params?.url} strip={false} />;
   return (
     <div className="browser">
       <WebPane
         key={tab.id}
-        viewId={viewIdFor(workspaceId, 'tab', tab.id)}
+        viewId={viewId}
         workspace={workspaceId}
         url={tab.params?.url ?? ''}
         keepAwake={false}

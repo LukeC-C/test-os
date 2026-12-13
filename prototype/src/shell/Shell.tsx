@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useConfigStore } from '../config/configStore';
 import Dial from '../dial/Dial';
 import OverlayPortal from '../host/OverlayPortal';
+import PermissionPrompt from '../host/PermissionPrompt';
+import { getHost } from '../host/useHost';
 import HomeScreen from '../home/HomeScreen';
 import { trackPointer } from '../input/pointer';
 import { isAccessible } from '../locks/locks';
@@ -34,6 +36,14 @@ export default function Shell() {
     }, 1000);
     return () => clearInterval(t);
   }, []);
+  // A finished download says so, with a way to its folder.
+  useEffect(
+    () =>
+      getHost()?.downloads.onDone(({ name, path }) =>
+        useToastStore.getState().push(`Downloaded ${name}`, { action: { label: 'Show in folder', run: () => getHost()?.downloads.show(path) } }),
+      ),
+    [],
+  );
   useEffect(() => {
     if (configError) useToastStore.getState().push(`Config error, keeping the last good config: ${configError}`);
   }, [configError]);
@@ -47,6 +57,7 @@ export default function Shell() {
         <MusicOverlay />
         <VolumeHud />
         <Toasts />
+        <PermissionPrompt />
       </OverlayPortal>
     </>
   );

@@ -5,13 +5,27 @@ import './ui.css';
 
 function ToastItem({ toast }: { toast: Toast }) {
   const dismiss = useToastStore((s) => s.dismiss);
+  // One with a button stays long enough to reach it.
+  const ms = toast.action ? 8000 : 4000;
   useEffect(() => {
-    const t = setTimeout(() => dismiss(toast.id), 4000);
+    const t = setTimeout(() => dismiss(toast.id), ms);
     return () => clearTimeout(t);
-  }, [toast.id, dismiss]);
+  }, [toast.id, dismiss, ms]);
   return (
     <div className="toast" role="status" onClick={() => dismiss(toast.id)}>
       {toast.text}
+      {toast.action && (
+        <button
+          className="toast__action"
+          onClick={(e) => {
+            e.stopPropagation();
+            toast.action!.run();
+            dismiss(toast.id);
+          }}
+        >
+          {toast.action.label}
+        </button>
+      )}
     </div>
   );
 }

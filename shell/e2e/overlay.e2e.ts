@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { startFixture, type Fixture } from './fixtures/server';
-import { launchShell, tempHome, type Shell } from './launch';
+import { launchShell, overlayPage, tempHome, type Shell } from './launch';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -80,6 +80,16 @@ it('opens one always-on-top overlay window that takes no input until something s
   expect(o.onTop).toBe(true);
   expect(near(o.bounds, await display(shell))).toBe(true); // ±1 px: Xvfb without a window manager
   expect(o.shape).toEqual([]);
+});
+
+it('the overlay still draws after the shell UI reloads', async () => {
+  shell = await launchShell();
+  await overlayPage(shell);
+  await shell.ui.reload();
+  await shell.ui.waitForSelector('[data-testid="shell"]');
+  const o = await overlayPage(shell);
+  expect(await o.locator('.toasts').count()).toBe(1);
+  expect((await overlay(shell)).count).toBe(1);
 });
 
 it('music shows as one input region at the bottom right', async () => {

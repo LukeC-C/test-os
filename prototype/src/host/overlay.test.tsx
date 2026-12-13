@@ -89,7 +89,7 @@ describe('with a host', () => {
     openSchool();
     render(<App />);
     expect(window.open).toHaveBeenCalledTimes(1);
-    expect(window.open).toHaveBeenCalledWith('about:blank', 'wos-overlay');
+    expect(window.open).toHaveBeenCalledWith('', 'wos-overlay');
     expect(overlayDoc.title).toBe('wos-overlay');
     const o = within(overlayDoc.body);
     expect(o.getByTestId('music-overlay')).toBeInTheDocument();
@@ -98,6 +98,19 @@ describe('with a host', () => {
     expect(screen.queryByTestId('music-overlay')).toBeNull();
     act(() => useShellStore.getState().setVolume(70));
     expect(o.getByText('Volume 70')).toBeInTheDocument();
+  });
+
+  it('takes over an overlay a previous load left open, without reloading it', () => {
+    // After the shell UI reloads, the named window is still there with the old page's leftovers.
+    overlayDoc.title = '';
+    overlayDoc.head.innerHTML = '<style id="old-style">.x {}</style>';
+    overlayDoc.body.innerHTML = '<div id="old">left over</div>';
+    render(music());
+    expect(window.open).toHaveBeenCalledWith('', 'wos-overlay');
+    expect(overlayDoc.title).toBe('wos-overlay');
+    expect(overlayDoc.getElementById('old')).toBeNull();
+    expect(overlayDoc.getElementById('old-style')).toBeNull();
+    expect(within(overlayDoc.body).getByTestId('music-overlay')).toBeInTheDocument();
   });
 
   it("copies the shell UI's styles into the overlay", () => {

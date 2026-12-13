@@ -39,7 +39,7 @@ export async function uiPage(app: Any): Promise<Any> {
   throw new Error('shell UI page never appeared');
 }
 
-export async function launchShell(opts: { home?: string; env?: Record<string, string> } = {}): Promise<Shell> {
+export async function launchShell(opts: { home?: string; env?: Record<string, string>; args?: string[] } = {}): Promise<Shell> {
   const home = opts.home ?? tempHome();
   const configDir = path.join(home, '.config', 'workspace-os');
   const env: Record<string, string> = { ...(process.env as Record<string, string>) };
@@ -47,7 +47,7 @@ export async function launchShell(opts: { home?: string; env?: Record<string, st
   Object.assign(env, { HOME: home, WOS_TEST: '1', WOS_CONFIG_DIR: configDir, WOS_UI_DIR: uiDir }, opts.env);
   const app = await _electron.launch({
     executablePath: electronPath,
-    args: ['--no-sandbox', '--ozone-platform=x11', path.join(shellDir, 'dist', 'main.js')],
+    args: ['--no-sandbox', '--ozone-platform=x11', ...(opts.args ?? []), path.join(shellDir, 'dist', 'main.js')],
     env,
   });
   const ui = await uiPage(app);
@@ -67,4 +67,31 @@ export async function overlayPage(shell: Shell): Promise<Any> {
     await new Promise((r) => setTimeout(r, 100));
   }
   throw new Error('overlay page never appeared');
+}
+
+export const until = async <T>(fn: () => Promise<T>, ok: (v: T) => boolean, what: string, ms = 10_000): Promise<T> => {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await fn();
+    if (ok(v)) return v;
+    if (Date.now() > end) throw new Error(`timed out waiting for ${what}: ${JSON.stringify(v)}`);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+};
+
+/** Opens `ws` from Home with every listed Workspace already open and signed in. */
+export async function openSeeded(s: Shell, ws: string, open: string[]): Promise<void> {
+  const state = { open, lastUsed: ws, tabs: {}, activeTab: {}, volume: 50, prereqPassed: open };
+  await s.ui.evaluate((st: unknown) => localStorage.setItem('wos.shell', JSON.stringify({ state: st, version: 0 })), state);
+  await s.ui.reload();
+  await s.ui.waitForSelector('[data-testid="shell"]');
+  await s.ui.locator(`nav[aria-label="Open workspaces"] button[aria-label="${ws[0].toUpperCase()}${ws.slice(1)}"]`).click();
+}
+
+/** Runs `code` in a web view's page, as if from a click (so pop-ups and screen share are allowed). */
+export function inView(s: Shell, id: string, code: string): Promise<Any> {
+  return s.app.evaluate(
+    (_e: Any, a: { id: string; code: string }) => (globalThis as Any).__wos.views.contentsOf(a.id).executeJavaScript(a.code, true),
+    { id, code },
+  );
 }

@@ -14,7 +14,14 @@ export async function startFixture(): Promise<Fixture> {
     const path = (req.url ?? '/').split('?')[0];
     const headers: Record<string, string> = { 'content-type': 'text/html; charset=utf-8' };
     if (path === '/a') headers['set-cookie'] = 'k=1; Max-Age=86400; Path=/';
+    if (path === '/file.txt') {
+      res.writeHead(200, { 'content-type': 'text/plain', 'content-disposition': 'attachment; filename="file.txt"' });
+      return void res.end('fixture download');
+    }
     res.writeHead(200, headers);
+    if (path === '/links') {
+      return void res.end(page('links', '<a id="blank" href="/b" target="_blank">new tab</a> <a id="dl" href="/file.txt">download</a>'));
+    }
     res.end(page(`page ${path}`));
   });
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));

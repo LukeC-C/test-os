@@ -1,5 +1,6 @@
 // Pure rules for web views, kept apart from Electron so they're unit-tested.
 import type { WorkspaceId } from '../../prototype/src/config/schema';
+import type { NavCommand, TabsIn } from '../../prototype/src/host/bridge';
 
 export { viewIdFor } from '../../prototype/src/host/viewIds';
 
@@ -26,4 +27,41 @@ export function isShellUrl(url: string): boolean {
 export function matchesPrefix(id: string, prefix: string): boolean {
   if (prefix.endsWith(':')) return id.startsWith(prefix);
   return id === prefix || id.startsWith(`${prefix}:`);
+}
+
+/**
+ * What a page's request for a new window becomes (design §7.2): sized window.open calls are sign-in
+ * pop-ups and get real windows; ordinary new-tab links open a tab where the pane allows, else in place.
+ */
+export function newWindowAction(d: { url: string; disposition: string; features: string }, tabsIn: TabsIn): 'popup' | 'tab' | 'same' {
+  if (/(^|,)\s*(width|height)\s*=/i.test(d.features) || d.disposition === 'new-window') return 'popup';
+  return tabsIn === 'none' ? 'same' : 'tab';
+}
+
+/** The browser keys a pane handles itself (design §7.2). Anything else goes to the page. */
+export function paneKey(input: { key: string; control: boolean; alt: boolean; shift: boolean }): NavCommand | 'focusAddress' | 'find' | null {
+  const { control, alt, shift } = input;
+  const key = input.key.length === 1 ? input.key.toLowerCase() : input.key;
+  if (alt && !control && !shift) {
+    if (key === 'ArrowLeft') return { type: 'back' };
+    if (key === 'ArrowRight') return { type: 'forward' };
+    return null;
+  }
+  if (!control || alt) return null;
+  if (key === '+' || (key === '=' && !shift)) return { type: 'zoom', step: 1 };
+  if (shift) return null;
+  switch (key) {
+    case 'l':
+      return 'focusAddress';
+    case 'r':
+      return { type: 'reload' };
+    case 'f':
+      return 'find';
+    case '-':
+      return { type: 'zoom', step: -1 };
+    case '0':
+      return { type: 'zoom', step: 0 };
+    default:
+      return null;
+  }
 }
