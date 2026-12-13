@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [ { "Name": "Workspace OS" } ],
+        "Category": "",
+        "Description": "Breeze without panels, on a plain dark desktop",
+        "Id": "org.wos.desktop",
+        "License": "GPLv2+",
+        "Name": "Workspace OS"
+    },
+    "X-Plasma-APIVersion": "2"
+}

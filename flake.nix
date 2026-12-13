@@ -10,15 +10,31 @@
       lib = nixpkgs.lib;
       unfree = { lib, ... }: {
         nixpkgs.config.allowUnfreePredicate = pkg:
-          builtins.elem (lib.getName pkg) [ "google-chrome" "discord" "steam" "steam-unwrapped" "steam-original" ];
+          builtins.elem (lib.getName pkg) [ "google-chrome" "discord" "discord-unwrapped" "steam" "steam-unwrapped" "steam-original" ];
       };
       mkHost = modules: lib.nixosSystem {
         inherit system;
         specialArgs = { inherit self; };
         modules = [ ./os/hosts/vm unfree ] ++ modules;
       };
+      wos = nixpkgs.legacyPackages.${system}.callPackage ./os/pkgs/wos.nix { };
     in
     {
+      packages.${system} = {
+        inherit (wos) wos-ui wos-shell;
+        default = wos.wos-shell;
+      };
+
+      # The full system: Plasma set up for the shell, the shell and keys daemon, the apps.
+      nixosConfigurations.wos-vm = mkHost [
+        ./os/modules/base.nix
+        ./os/modules/desktop.nix
+        ./os/modules/vmware.nix
+        ./os/modules/shell.nix
+        ./os/modules/apps.nix
+        ./os/modules/update.nix
+      ];
+
       nixosConfigurations.wos-riskcheck = mkHost [
         ./os/modules/base.nix
         ./os/modules/desktop.nix

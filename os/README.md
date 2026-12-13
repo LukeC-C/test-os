@@ -50,15 +50,29 @@ Use VMware's full screen (Ctrl+Alt+Enter) so the Win key goes to the VM. Work th
 
 ## Switch to the full system
 
-Once the shell lands (`wos-vm`):
+From the risk-check build, in a terminal (Ctrl+Alt+T):
 
 ```
 cd ~/workspace-os && git pull && sudo nixos-rebuild switch --flake .#wos-vm
 ```
 
-After that, `wos-update` pulls and rebuilds.
+Then, once, to drop Plasma's panel and switch to the Workspace OS desktop (a fresh install gets this on its own):
+
+```
+plasma-apply-lookandfeel --apply org.wos.desktop --resetLayout
+```
+
+Sign out and back in. The shell starts with the session. If it crashes 3 times in a minute it stays down and a notification says so; Ctrl+Alt+T still opens a terminal.
+
+After that, `wos-update` pulls, rebuilds and restarts the shell. It pulls `claude/cool-brahmagupta-7tem7g` unless `~/.config/workspace-os/branch` names another branch.
+
+What changes in Plasma (the risk-check build gets these too once updated):
+- no panels, a plain dark desktop;
+- the Win key alone does nothing, and Meta+wheel doesn't zoom;
+- KRunner (Alt+Space), Meta+P and Meta+L are freed for the shell. They're rewritten into `~/.config/kglobalshortcutsrc` at each sign-in, so changing them in System Settings doesn't stick.
 
 ## For developers
 
 - `bash os/tests/eval.sh` checks the configurations' key settings (run from the repo root; `git add` new files first, flakes only see tracked files).
-- `nix build .#nixosConfigurations.wos-riskcheck.config.system.build.toplevel` builds the whole system without a VM.
+- `nix build .#nixosConfigurations.wos-vm.config.system.build.toplevel` builds the whole system without a VM (same for `wos-riskcheck`).
+- `nix build .#wos-shell .#wos-ui` builds just the shell and its UI. After changing either `package-lock.json`, update its `npmDepsHash` in `os/pkgs/wos.nix` (`prefetch-npm-deps <lockfile>` prints it).
