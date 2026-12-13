@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { iconUrl, listApps, resolveIcon } from './apps';
+import { iconUrl, launchApp, listApps, resolveIcon } from './apps';
 
 const entry = (name: string, extra = '') => `[Desktop Entry]\nType=Application\nName=${name}\nExec=${name.toLowerCase()}\n${extra}`;
 function share(files: Record<string, string>): string {
@@ -47,4 +47,29 @@ it('takes an absolute icon path as it is, if it exists', () => {
 it('lists apps with their icons resolved', () => {
   const root = share({ 'applications/vlc.desktop': entry('VLC', 'Icon=vlc\n'), 'icons/hicolor/64x64/apps/vlc.png': '' });
   expect(listApps([path.join(root, 'applications')], [root])[0].icon).toBe(iconUrl(path.join(root, 'icons/hicolor/64x64/apps/vlc.png')));
+});
+
+describe('launchApp', () => {
+  const known = () => [{ id: 'vlc', name: 'VLC', icon: null, wmClass: null }, { id: 'discord', name: 'Discord', icon: null, wmClass: null }];
+  function fakeSpawn() {
+    const calls: string[][] = [];
+    const run = ((cmd: string, args: string[]) => {
+      calls.push([cmd, ...args]);
+      return { on() {}, unref() {} };
+    }) as unknown as typeof import('node:child_process').spawn;
+    return { calls, run };
+  }
+
+  it('starts a listed app through kstart', () => {
+    const { calls, run } = fakeSpawn();
+    expect(launchApp('vlc', known, run)).toBe(true);
+    expect(calls).toEqual([['kstart', '--application', 'vlc']]);
+  });
+
+  it('ignores ids it never listed and apps a lock shuts (design §6.8: they won\'t launch)', () => {
+    const { calls, run } = fakeSpawn();
+    expect(launchApp('rm -rf', known, run)).toBe(false);
+    expect(launchApp('discord', known, run, (id) => id === 'discord')).toBe(false);
+    expect(calls).toEqual([]);
+  });
 });

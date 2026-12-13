@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useConfigStore } from './config/configStore';
 import { clearSeedsOnce, useDemo } from './config/demo';
+import { useNativeLocks } from './host/locks';
 import { getHost } from './host/useHost';
 import { useWebStore } from './host/webStore';
 import './config/load';
@@ -21,6 +22,8 @@ export default function App() {
   useEffect(() => getHost()?.system.setSleepAfterMin(sleepAfterMin), [sleepAfterMin]);
   // Titles, last pages and sleep follow every view, also those whose pane isn't on screen.
   useEffect(() => getHost()?.views.onEvent((e) => e.type === 'state' && useWebStore.getState().applyState(e.state)), []);
+  // Locks reach native apps: the shell hides the windows of locked Workspaces (design §6.8).
+  useNativeLocks();
   // Demo on: the scripted agents run. Off (the shell): no fake agent output, and the sample seeds go once.
   useEffect(() => {
     if (demo) return startMockRuntime();

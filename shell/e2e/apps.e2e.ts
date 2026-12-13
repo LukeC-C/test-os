@@ -37,14 +37,16 @@ function write(file: string, data: string | Buffer, mode?: number): void {
   if (mode) chmodSync(file, mode);
 }
 
-/** Stand-ins for kstart and Chrome that log their arguments. */
-function stubBin(): { dir: string; kstart: string; chrome: string } {
+/** Stand-ins for kstart, Chrome and busctl (KWin over D-Bus) that log their arguments. */
+function stubBin(): { dir: string; kstart: string; chrome: string; busctl: string } {
   const dir = mkdtempSync(path.join(tmpdir(), 'wos-bin-'));
   const kstart = path.join(dir, 'kstart.log');
   const chrome = path.join(dir, 'chrome.log');
+  const busctl = path.join(dir, 'busctl.log');
   write(path.join(dir, 'kstart'), `#!/bin/sh\necho "$@" >> "${kstart}"\n`, 0o755);
   write(path.join(dir, 'google-chrome-stable'), `#!/bin/sh\necho "$@" >> "${chrome}"\n`, 0o755);
-  return { dir, kstart, chrome };
+  write(path.join(dir, 'busctl'), `#!/bin/sh\necho "$@" >> "${busctl}"\ncase "$*" in *loadScript*) echo "i 3" ;; esac\n`, 0o755);
+  return { dir, kstart, chrome, busctl };
 }
 
 const logOf = (file: string) => async () => {
@@ -55,7 +57,7 @@ const logOf = (file: string) => async () => {
   }
 };
 
-async function start(): Promise<{ s: Shell; bin: ReturnType<typeof stubBin> }> {
+async function start(): Promise<{ s: Shell; bin: ReturnType<typeof stubBin>; runtime: string }> {
   const home = tempHome();
   const data = path.join(home, '.local/share');
   write(path.join(data, 'applications/vlc.desktop'), '[Desktop Entry]\nType=Application\nName=VLC media player\nIcon=vlc\nExec=vlc %U\n');
@@ -71,6 +73,7 @@ async function start(): Promise<{ s: Shell; bin: ReturnType<typeof stubBin> }> {
   server = net.createServer((c) => clients.push(c));
   await new Promise<void>((r) => server!.listen(sock, () => r()));
   const bin = stubBin();
+  const runtime = mkdtempSync(path.join(tmpdir(), 'wos-runtime-'));
   const s = await launchShell({
     home,
     env: {
@@ -78,10 +81,11 @@ async function start(): Promise<{ s: Shell; bin: ReturnType<typeof stubBin> }> {
       PATH: `${bin.dir}:${process.env.PATH}`,
       XDG_DATA_HOME: data,
       XDG_DATA_DIRS: mkdtempSync(path.join(tmpdir(), 'wos-nodata-')), // no system apps: the list is only ours
+      XDG_RUNTIME_DIR: runtime,
     },
   });
   await until(async () => clients.length, (n) => n > 0, 'feed connection');
-  return { s, bin };
+  return { s, bin, runtime };
 }
 
 const send = (...events: object[]) => {
@@ -145,4 +149,24 @@ it("Open in Chrome runs Chrome in the Workspace's own profile and window class",
   expect(line.trim()).toBe(
     `--ozone-platform=x11 --class=wos-chrome-school --user-data-dir=${s.home}/.local/share/workspace-os/chrome/school ${fx.url}/a`,
   );
+});
+
+it("a running lock hides other Workspaces' apps through KWin, and they won't launch", async () => {
+  const { s, bin, runtime } = await start();
+  shell = s;
+  const lock = { locks: [{ workspaceId: 'school', type: 'in', endsAt: Date.now() + 600_000 }] };
+  await s.ui.evaluate((l: unknown) => localStorage.setItem('wos.locks', JSON.stringify({ state: l, version: 0 })), lock);
+  await s.ui.reload();
+  await s.ui.waitForSelector('[data-testid="shell"]');
+  const script = path.join(runtime, 'wos-locks.js');
+  await until(logOf(bin.busctl), (l) => /Script3 org\.kde\.kwin\.Script run/.test(l) && readFileSync(script, 'utf8').includes('"desktop":["vlc"]'), 'lock script run');
+  expect(readFileSync(script, 'utf8')).toContain('"wos-chrome-personal"');
+  expect(readFileSync(script, 'utf8')).not.toContain('"wos-chrome-school"');
+  // VLC is Personal's (shut); Konsole is Admin's (always open).
+  await s.ui.evaluate(() => {
+    const wos = (window as unknown as { wos: { apps: { launch(id: string): void } } }).wos;
+    wos.apps.launch('vlc');
+    wos.apps.launch('org.kde.konsole');
+  });
+  expect(await until(logOf(bin.kstart), (l) => l.length > 0, 'kstart')).toBe('--application org.kde.konsole\n');
 });

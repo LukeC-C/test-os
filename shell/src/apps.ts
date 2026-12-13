@@ -71,9 +71,12 @@ export function listApps(dirs = appDirs(), iconDirs = dataDirs()): DesktopApp[] 
   return [...seen.values()].filter((a): a is DesktopApp => a !== null).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Launches a listed app through KDE, so it gets startup feedback and its own scope. Unknown ids are ignored. */
-export function launchApp(id: unknown, known: () => DesktopApp[] = listApps, run = spawn): boolean {
-  if (typeof id !== 'string' || !known().some((a) => a.id === id)) return false;
+/**
+ * Launches a listed app through KDE, so it gets startup feedback and its own scope. Unknown ids are
+ * ignored, and so are apps a lock shuts (design §6.8).
+ */
+export function launchApp(id: unknown, known: () => DesktopApp[] = listApps, run = spawn, locked: (id: string) => boolean = () => false): boolean {
+  if (typeof id !== 'string' || locked(id) || !known().some((a) => a.id === id)) return false;
   const child = run('kstart', ['--application', id], { detached: true, stdio: 'ignore' });
   child.on('error', () => {});
   child.unref();

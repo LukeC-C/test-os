@@ -1,7 +1,7 @@
 import { z } from 'zod';
+import { workspaceIds, type WorkspaceId } from './workspaceIds';
 
-export const workspaceIds = ['school', 'work', 'personal', 'design', 'shopping', 'calendar', 'admin'] as const;
-export type WorkspaceId = (typeof workspaceIds)[number];
+export { workspaceIds, type WorkspaceId };
 
 export const paneKinds = [
   'agents', 'chat', 'todo', 'notes', 'browser', 'email', 'workTabs', 'ideas',

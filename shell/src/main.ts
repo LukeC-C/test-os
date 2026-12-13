@@ -1,15 +1,18 @@
 // The Workspace OS shell: one full-screen window whose content is the prototype UI.
 // Start it with --ozone-platform=x11 (VMware's clipboard bridge only speaks X11).
 import { app, BaseWindow, ipcMain, screen, WebContentsView, type BrowserWindow, type WebContents } from 'electron';
-import type { KeyFeedEvent, NavCommand, Rect, ViewSpec } from '../../prototype/src/host/bridge';
+import type { KeyFeedEvent, LockedSet, NavCommand, Rect, ViewSpec } from '../../prototype/src/host/bridge';
+import { workspaceIds } from '../../prototype/src/config/workspaceIds';
 import { LAUNCHER_NAME, launcherWindowOptions, OVERLAY_NAME, overlayShapes, overlayWindowOptions, setRegions } from './overlay';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { launchApp, listApps } from './apps';
 import { openInChrome } from './chrome';
 import { configDir, readLocal, watchLocal } from './config';
 import { connectKeysFeed, keysSocketPath } from './keysFeed';
 import { PagePolicies } from './pagePolicies';
 import { registerAppProtocol, registerAppScheme } from './protocol';
+import { busctl, isLockedSet, lockApplier } from './kwinLocks';
 import { exposeTestHooks } from './testHooks';
 import { ViewManager } from './views';
 import { startVolume } from './volume';
@@ -27,15 +30,6 @@ function watchConsole(wc: WebContents): void {
   wc.on('console-message', (e) => {
     const ev = e as unknown as { level: string; message: string };
     if (ev.level === 'error') consoleErrors.push(ev.message);
-  });
-}
-
-/** Main-side handlers that later tasks fill in: each logs once so gaps are visible. */
-function stub(channel: string): void {
-  let logged = false;
-  ipcMain.on(channel, () => {
-    if (!logged) console.log(`wos: ${channel} not implemented yet`);
-    logged = true;
   });
 }
 
@@ -252,10 +246,31 @@ function createShell(): void {
   }));
 
   // Native apps and the Chrome fallback (design §6.2, §6.4).
+  let lockedNow: LockedSet = { desktop: [], wmClass: [] };
   ipcMain.handle('wos:apps:list', (e) => (e.sender === ui.webContents ? listApps() : []));
-  ipcMain.on('wos:apps:launch', fromUi((id: string) => void launchApp(id)));
+  ipcMain.on('wos:apps:launch', fromUi((id: string) => void launchApp(id, listApps, spawn, (x) => lockedNow.desktop.includes(x))));
   ipcMain.on('wos:apps:openInChrome', fromUi((ws: string, url: string) => void openInChrome(ws, url)));
-  stub('wos:apps:setLocked');
+
+  // Locks on native apps (design §6.8): KWin hides locked Workspaces' windows. The first set after start
+  // also brings back anything a lock that ended while the shell was down left hidden.
+  const applyLocks = lockApplier({
+    run: busctl,
+    dir: process.env.XDG_RUNTIME_DIR || app.getPath('temp'),
+    known: () => {
+      const apps = listApps();
+      const classes = [...workspaceIds.map((ws) => `wos-chrome-${ws}`), ...apps.flatMap((a) => (a.wmClass ? [a.wmClass] : []))];
+      return { desktop: apps.map((a) => a.id), wmClass: classes };
+    },
+  });
+  let lockWarned = false;
+  ipcMain.on('wos:apps:setLocked', fromUi((set: unknown) => {
+    if (!isLockedSet(set)) return;
+    lockedNow = set;
+    applyLocks(set).catch((err: Error) => {
+      if (!lockWarned) console.log(`wos: could not apply locks to native apps: ${err.message}`);
+      lockWarned = true;
+    });
+  }));
 
   exposeTestHooks({ consoleErrors, win, ui, views, overlayShapes, get raiseCount() { return raiseCount; } });
 }
