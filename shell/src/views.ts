@@ -2,11 +2,12 @@
 import { session, WebContentsView, type BaseWindow, type BrowserWindow, type NavigationEntry, type Session, type WebContents } from 'electron';
 import os from 'node:os';
 import type { WorkspaceId } from '../../prototype/src/config/schema';
-import type { NavCommand, Rect, ViewEvent, ViewSpec, ViewState } from '../../prototype/src/host/bridge';
+import type { KeyFeedEvent, NavCommand, Rect, ViewEvent, ViewSpec, ViewState } from '../../prototype/src/host/bridge';
 import { scaleRect } from './overlay';
 import { isCapturing, setCapturing } from './permissions';
 import { pickSleepers, type ViewInfo as SleepInfo } from './sleep';
 import { chromeUserAgent, isShellUrl, matchesPrefix, newWindowAction, paneKey, partitionFor } from './viewPolicy';
+import { viewKeyToken } from './viewKeys';
 
 interface Entry {
   /** Null while asleep: the page is closed, and `saved` says where it was. */
@@ -32,6 +33,11 @@ export interface ViewHooks {
   prepareSession?(ses: Session, ws: WorkspaceId): void;
   /** Gives keyboard focus back to the shell UI, for Ctrl+L and Ctrl+F. */
   focusUi?(): void;
+  /** A shortcut key pressed in a page (Win, Ctrl, Alt, or anything while Win is held): main passes it to
+   *  the UI while the keys daemon is down. */
+  viewKey?(e: KeyFeedEvent): void;
+  /** Whether Win is held (from the keys feed): Ctrl+wheel is then the volume, not page zoom. */
+  winHeld?(): boolean;
   /** The sleep check's clock, memory test and timer; tests replace them. */
   now?(): number;
   memoryLow?(): boolean;
@@ -290,7 +296,15 @@ export class ViewManager {
 
     // Browser keys the pane handles itself; the page never sees them. Super combinations are the shell's.
     wc.on('before-input-event', (ev, input) => {
-      if (input.type !== 'keyDown' || input.meta) return;
+      if (input.type !== 'keyDown' && input.type !== 'keyUp') return;
+      // Pages never see Win combos (design §6.4): Win itself, or any key while it's held.
+      const token = viewKeyToken(input.code);
+      const win = token === 'Super' || input.meta;
+      if ((win || token === 'Control' || token === 'Alt') && !input.isAutoRepeat) {
+        this.hooks.viewKey?.({ kind: input.type === 'keyDown' ? 'down' : 'up', token });
+      }
+      if (win) return void ev.preventDefault();
+      if (input.type !== 'keyDown') return;
       const k = paneKey(input);
       if (!k) return;
       ev.preventDefault();
@@ -300,6 +314,10 @@ export class ViewManager {
       } else {
         this.nav(id, k);
       }
+    });
+    // Ctrl+wheel zooms the page as in a browser, except under Win, where it's the volume.
+    wc.on('zoom-changed', (_ev, direction) => {
+      if (!this.hooks.winHeld?.()) this.nav(id, { type: 'zoom', step: direction === 'in' ? 1 : -1 });
     });
     // A new page doesn't hold the old one's camera or screen.
     wc.on('did-navigate', () => setCapturing(id, false));

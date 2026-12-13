@@ -35,6 +35,8 @@ interface ShellState {
   closeTab(ws: WorkspaceId, tabId: string): void;
   setActiveTab(ws: WorkspaceId, tabId: string): void;
   setVolume(v: number): void;
+  /** The system's volume as the shell reports it (no echo back to the shell). */
+  syncVolume(v: number): void;
   toggleMusic(): void;
   setDialOpen(b: boolean): void;
   setDialHover(h: number | 'center'): void;
@@ -108,7 +110,12 @@ export const useShellStore = create<ShellState>()(
       },
 
       setActiveTab: (ws, tabId) => set({ activeTab: { ...get().activeTab, [ws]: tabId } }),
-      setVolume: (v) => set({ volume: Math.max(0, Math.min(100, Math.round(v))) }),
+      setVolume: (v) => {
+        const volume = Math.max(0, Math.min(100, Math.round(v)));
+        set({ volume });
+        getHost()?.system.setVolume(volume);
+      },
+      syncVolume: (v) => set({ volume: Math.max(0, Math.min(100, Math.round(v))) }),
       toggleMusic: () => set({ musicVisible: !get().musicVisible }),
       setDialOpen: (b) => set({ dialOpen: b, ...(b ? {} : { dialHover: 'center' as const }) }),
       setDialHover: (h) => set({ dialHover: h }),

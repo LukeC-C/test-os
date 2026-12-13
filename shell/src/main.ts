@@ -1,14 +1,16 @@
 // The Workspace OS shell: one full-screen window whose content is the prototype UI.
 // Start it with --ozone-platform=x11 (VMware's clipboard bridge only speaks X11).
 import { app, BaseWindow, ipcMain, screen, WebContentsView, type BrowserWindow, type WebContents } from 'electron';
-import type { NavCommand, Rect, ViewSpec } from '../../prototype/src/host/bridge';
+import type { KeyFeedEvent, NavCommand, Rect, ViewSpec } from '../../prototype/src/host/bridge';
 import { OVERLAY_NAME, overlayShapes, overlayWindowOptions, setRegions } from './overlay';
 import path from 'node:path';
 import { configDir, readLocal, watchLocal } from './config';
+import { connectKeysFeed, keysSocketPath } from './keysFeed';
 import { PagePolicies } from './pagePolicies';
 import { registerAppProtocol, registerAppScheme } from './protocol';
 import { exposeTestHooks } from './testHooks';
 import { ViewManager } from './views';
+import { startVolume } from './volume';
 
 const uiDir = process.env.WOS_UI_DIR ?? path.resolve(__dirname, '../../prototype/dist');
 const uiUrl = process.env.WOS_UI_URL ?? 'app://shell/index.html';
@@ -75,10 +77,34 @@ function createShell(): void {
   const toUi = (channel: string, payload: unknown) => {
     if (!ui.webContents.isDestroyed()) ui.webContents.send(channel, payload);
   };
+  // Keys (design §6.4): the daemon's feed goes to the UI. While it's down, main passes on the shortcut keys
+  // pressed in web views instead (the UI's own DOM handling covers the shell UI).
+  let keysUp = false;
+  let winHeld = false;
+  const feed = (e: KeyFeedEvent) => {
+    if (e.kind === 'status') {
+      keysUp = e.connected;
+      winHeld = false;
+    } else if (e.kind !== 'wheel' && e.token === 'Super') {
+      winHeld = e.kind === 'down';
+    }
+    toUi('wos:keys:event', e);
+  };
+  const stopKeys = connectKeysFeed(keysSocketPath(), feed);
+  app.on('will-quit', stopKeys);
+
   const policies = new PagePolicies(path.join(app.getPath('userData'), 'permissions.json'), toUi, (wc) => views.idOf(wc));
   const views = new ViewManager(win, (ev) => toUi('wos:views:event', ev), {
     prepareSession: (ses, ws) => policies.prepare(ses, ws),
     focusUi: () => ui.webContents.focus(),
+    viewKey: (e) => {
+      if (keysUp) return;
+      feed(e);
+      // Chromium drops a page's key events after one we block until the next press, so Win's release
+      // would never arrive: give the keyboard to the shell UI, whose own handling sees the rest.
+      if (e.kind === 'down' && e.token === 'Super') ui.webContents.focus();
+    },
+    winHeld: () => winHeld,
     // Tests drive the sleep check themselves (__wos.views.tick), with their own clock.
     ...(process.env.WOS_TEST === '1' ? { every: () => {} } : {}),
   });
@@ -148,14 +174,38 @@ function createShell(): void {
     if (overlay && !overlay.isDestroyed()) overlay.setBounds(b);
   });
 
+  // Real volume through wpctl; changes made elsewhere come back to the HUD.
+  const volume = startVolume((pct) => toUi('wos:system:volume', pct));
+  ipcMain.on('wos:system:setVolume', fromUi((pct: number) => {
+    if (typeof pct === 'number' && Number.isFinite(pct)) void volume.set(pct);
+  }));
+  app.on('will-quit', () => volume.stop());
+
+  // A (re)loaded UI hears where the keys feed and the volume stand; the preload keeps both for the UI's
+  // listeners, which subscribe later.
+  ui.webContents.on('dom-ready', () => {
+    toUi('wos:keys:event', { kind: 'status', connected: keysUp });
+    const v = volume.current();
+    if (v !== null) toUi('wos:system:volume', v);
+  });
+
+  // Going Home brings the shell in front of native apps (design §6.3); KWin's rule lets it take focus.
+  let raiseCount = 0;
+  ipcMain.on('wos:system:raise', fromUi(() => {
+    win.show();
+    win.moveTop();
+    win.focus();
+    ui.webContents.focus();
+    raiseCount++;
+  }));
+
   ipcMain.handle('wos:apps:list', () => []);
   for (const ch of [
-    'system:setVolume', 'system:raise',
     'apps:launch', 'apps:openInChrome', 'apps:setLocked',
     'overlay:setFocusable',
   ]) stub(`wos:${ch}`);
 
-  exposeTestHooks({ consoleErrors, win, ui, views, overlayShapes });
+  exposeTestHooks({ consoleErrors, win, ui, views, overlayShapes, get raiseCount() { return raiseCount; } });
 }
 
 app.whenReady().then(createShell);

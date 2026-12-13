@@ -1,7 +1,7 @@
 // Exposes window.wos to the shell UI (and only the shell UI): every bridge method is an IPC
 // message on a wos:<area>:<method> channel; events from main arrive on wos:<area>:<event>.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
-import type { WosBridge } from '../../prototype/src/host/bridge';
+import type { KeyFeedEvent, WosBridge } from '../../prototype/src/host/bridge';
 
 const send = (channel: string) => (...args: unknown[]) => ipcRenderer.send(channel, ...args);
 
@@ -10,6 +10,20 @@ function listen<T extends unknown[]>(channel: string, cb: (...args: T) => void):
   ipcRenderer.on(channel, handler);
   return () => void ipcRenderer.removeListener(channel, handler);
 }
+
+// Main says where the keys feed and the volume stand as the page loads, before the UI subscribes: keep
+// the latest of each and replay it to a new listener.
+let keyStatus: KeyFeedEvent | null = null;
+let volumeNow: number | null = null;
+ipcRenderer.on('wos:keys:event', (_e, ev: KeyFeedEvent) => {
+  if (ev?.kind === 'status') keyStatus = ev;
+});
+ipcRenderer.on('wos:system:volume', (_e, v: number) => {
+  volumeNow = v;
+});
+const replay = <T>(value: T | null, cb: (v: T) => void) => {
+  if (value !== null) queueMicrotask(() => cb(value));
+};
 
 const bridge: WosBridge = {
   config: {
@@ -24,10 +38,21 @@ const bridge: WosBridge = {
     freeze: send('wos:views:freeze'),
     onEvent: (cb) => listen('wos:views:event', cb),
   },
-  keys: { onEvent: (cb) => listen('wos:keys:event', cb) },
+  keys: {
+    // The UI subscribes after main has said where the feed stands: replay that.
+    onEvent: (cb) => {
+      const off = listen('wos:keys:event', cb);
+      replay(keyStatus, cb);
+      return off;
+    },
+  },
   system: {
     setVolume: send('wos:system:setVolume'),
-    onVolume: (cb) => listen('wos:system:volume', cb),
+    onVolume: (cb) => {
+      const off = listen('wos:system:volume', cb);
+      replay(volumeNow, cb);
+      return off;
+    },
     raise: send('wos:system:raise'),
     setUiScale: send('wos:system:setUiScale'),
     setSleepAfterMin: send('wos:system:setSleepAfterMin'),

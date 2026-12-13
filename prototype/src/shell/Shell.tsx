@@ -36,6 +36,8 @@ export default function Shell() {
     }, 1000);
     return () => clearInterval(t);
   }, []);
+  // The real volume, as the shell reads it.
+  useEffect(() => getHost()?.system.onVolume((v) => useShellStore.getState().syncVolume(v)), []);
   // A finished download says so, with a way to its folder.
   useEffect(
     () =>

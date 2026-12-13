@@ -100,3 +100,18 @@ it('reset clears a held Super (Review Focus 2)', () => {
   expect(e.tick(500)).toEqual([]);
   expect(e.keyUp('Super', 600)).toEqual([]);
 });
+
+it('Alt+Space opens the launcher', () => {
+  const e = mk();
+  e.keyDown('Alt', 0);
+  expect(e.keyDown('Space', 5)).toEqual([{ type: 'launcher' }]);
+});
+
+it('Space alone, or with Super, is not the launcher', () => {
+  const e = mk();
+  expect(e.keyDown('Space', 0)).toEqual([]);
+  e.keyUp('Space', 1);
+  e.keyDown('Super', 2);
+  e.keyDown('Alt', 3);
+  expect(e.keyDown('Space', 4)).toEqual([]);
+});

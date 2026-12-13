@@ -2,7 +2,7 @@
  * Pure keyboard state machine for the global shortcuts (spec §6.1, §6.4).
  * Tokens: 'Control', 'Super', or a KeyboardEvent.code for anything else.
  */
-export type Token = 'Control' | 'Super' | (string & {});
+export type Token = 'Control' | 'Super' | 'Alt' | (string & {});
 
 export type ShortcutAction =
   | { type: 'goHome' }
@@ -14,7 +14,8 @@ export type ShortcutAction =
   | { type: 'playPause' }
   | { type: 'prevTrack' }
   | { type: 'nextTrack' }
-  | { type: 'volume'; delta: number };
+  | { type: 'volume'; delta: number }
+  | { type: 'launcher' };
 
 export interface ShortcutEngine {
   keyDown(t: Token, now: number): ShortcutAction[];
@@ -74,6 +75,7 @@ export function createShortcutEngine(opts: {
       return out;
     }
 
+    if (t === 'Space' && held.has('Alt') && !held.has('Super') && !held.has('Control')) return [{ type: 'launcher' }];
     if (both()) {
       chordArmed = false;
       return t === 'KeyL' ? [{ type: 'lockMenu' }] : [];
