@@ -608,13 +608,164 @@ function ppp(){
  [E,PE,PC].forEach(x=>x.addEventListener('input',draw));draw();
 }
 
+/* ---------- page tabs & past exams ---------- */
+let tabGo=()=>{};
+function tabFor(el){const t=el&&el.closest('[data-tab]');if(t&&t.hidden)tabGo(t.dataset.tab,true)}
+function exams(){
+ const tabs=$('#tabs');if(!tabs)return;
+ const L='ABCDE',SK='econ-exam-',pos={},keys=new Map();let cur='guide';
+ const top=y=>scrollTo({top:y,behavior:'instant'});
+ function go(t,keep){
+  if(!$('[data-tab="'+t+'"]'))t='guide';
+  if(t!==cur){pos[cur]=scrollY;$$('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);cur=t;if(!keep)top(pos[t]||0)}
+  $$('a',tabs).forEach(a=>a.dataset.t===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const h=location.hash;
+  if(t!=='guide'?h!=='#exam-'+t:h.startsWith('#exam-'))try{history.replaceState(null,'',t==='guide'?'#guide':'#exam-'+t)}catch(e){}
+  hide();
+ }
+ tabGo=go;
+ function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('exam-')||h==='guide'){const t=h==='guide'?h:h.slice(5);if(t===cur)top(0);return go(t)}
+  const el=h&&document.getElementById(h),t=el&&el.closest('[data-tab]');
+  if(t&&t.hidden){go(t.dataset.tab,true);el.scrollIntoView()}
+ }
+ addEventListener('hashchange',route);
+ tabs.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.dataset.t===cur&&location.hash===a.getAttribute('href')){e.preventDefault();top(0)}});
+
+ const unpack=x=>{
+  if(!keys.has(x.id)){const k='econ112:'+x.id,b=atob(x.k),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^k.charCodeAt(i%k.length);keys.set(x.id,JSON.parse(new TextDecoder().decode(u)))}
+  return keys.get(x.id);
+ };
+ const mk=(n,s)=>n+(n===1?' mark':' marks');
+ const fmt=v=>(Math.round(v*10)/10).toString();
+
+ for(const x of window.EXAMS||[]){
+  const sec=document.getElementById('exam-'+x.id);if(!sec)continue;
+  const id=x.id,N=x.mc.length;
+  let st={a:Array(N).fill(null),w:{},m:{},s:false};
+  try{const o=JSON.parse(localStorage.getItem(SK+id));if(o&&Array.isArray(o.a)&&o.a.length===N)st=Object.assign(st,o)}catch(e){}
+  const save=()=>{try{localStorage.setItem(SK+id,JSON.stringify(st))}catch(e){}};
+
+  let h=`<div class="wrap xw"><p class="xk">ECON 112 · Final exam</p><h2>${x.t}</h2>
+<p class="lede">Part A: 40 multiple choice, 1.5 marks each (60). Part B: true, false or uncertain, answer any 4 of 6 (20). Part C: problem solving (20). The answer key stays hidden until you submit. Part A is marked for you; for B and C you compare with the model answers and mark yourself.</p>
+<div class="xbar nx"><output class="xc"></output><button type="button" class="b go xsub">Submit</button></div>
+<div class="res nx" hidden></div>
+<h3>Part A · Multiple choice</h3><ol class="xq">`;
+  x.mc.forEach((q,i)=>{
+   h+=`<li id="${id}-q${i+1}"><div class="qh"><span class="qn">${i+1}</span><span class="qm">1.5 marks</span></div>${q.q}<ul class="op">`
+    +q.o.map((o,j)=>`<li><label><input type="radio" name="${id}-${i}" value="${j}"><b>${L[j]}</b><span>${o}</span></label></li>`).join('')
+    +`</ul><div class="xp nx" hidden></div></li>`;
+  });
+  h+=`</ol><h3>Part B · True, false or uncertain</h3><p class="ex">Explain why each statement is true, false or uncertain. Use diagrams or numbers where they help; the explanation earns the marks. Answer any four (5 marks each); your best four count.</p>`;
+  x.b.forEach((q,i)=>{h+=`<div class="wq" id="${id}-b${i+1}"><p class="wqh"><b>B${i+1}</b> <span class="qm">· 5 marks</span></p>${q}<textarea data-k="b${i}" rows="4" placeholder="Your answer (optional, saved in this browser)" aria-label="Your answer to B${i+1}"></textarea><div class="ma nx" hidden></div></div>`});
+  h+=`<h3>Part C · Problem solving</h3><p class="ex">Answer every part and show your steps. 20 marks.</p>`;
+  let let_=0;
+  x.c.forEach((q,i)=>{
+   if(q.h){let_=0;h+=`<div class="wch">${q.h}</div>`}
+   const lab=q.h||!/^<b>C\d/.test(q.q)?'('+'abcdefgh'[let_++]+') ':'';
+   h+=`<div class="wq" id="${id}-c${i+1}"><p class="wqh">${lab?'<b>'+lab+'</b>':''}<span class="qm">${lab?'· ':''}${mk(q.m)}</span></p>${q.q.startsWith('<')&&!q.q.startsWith('<b>')?q.q:'<p>'+q.q+'</p>'}<textarea data-k="c${i}" rows="4" placeholder="Your answer (optional, saved in this browser)" aria-label="Your answer"></textarea><div class="ma nx" hidden></div></div>`;
+  });
+  h+=`<div class="xend nx"><button type="button" class="b go xsub">Submit</button><output class="xc"></output></div></div>`;
+  sec.innerHTML=h;
+  $$('.ximg',sec).forEach(m=>m.style.setProperty('--w',m.getAttribute('width')));
+
+  const radios=$$('input[type=radio]',sec),subs=$$('.xsub',sec),outs=$$('.xc',sec),res=$('.res',sec);
+  const qli=i=>document.getElementById(id+'-q'+(i+1));
+  let armT=0;
+  function bar(){
+   const n=st.a.filter(v=>v!=null).length;
+   if(!st.s)outs.forEach(o=>o.innerHTML=`<b>${n}</b> of ${N} answered`);
+   else{const s=score();outs.forEach(o=>o.innerHTML=`<b>${s.right}/${N}</b> right · <b>${fmt(s.tot)}</b> / 100 so far`)}
+   subs.forEach(b=>{b.classList.remove('arm');b.textContent=st.s?'Retake':'Submit';b.classList.toggle('go',!st.s)});
+  }
+  function score(){
+   const K=unpack(x);let right=0;st.a.forEach((v,i)=>{if(v===K.a[i])right++});
+   const num=k=>{const v=st.m[k];return v===''||v==null?null:+v};
+   const bm=x.b.map((_,i)=>num('b'+i)).filter(v=>v!=null).sort((a,b)=>b-a).slice(0,4);
+   const cm=x.c.map((_,i)=>num('c'+i));
+   const B=bm.reduce((a,b)=>a+b,0),C=cm.reduce((a,b)=>a+(b||0),0);
+   return{right,mc:right*60/N,B,bn:bm.length,C,cn:cm.filter(v=>v!=null).length,tot:right*60/N+B+C};
+  }
+  function card(){
+   const s=score(),K=unpack(x);
+   const left=(4-s.bn>0?1:0)+(s.cn<x.c.length?1:0);
+   res.innerHTML=`<p class="rk">Your score</p><p class="big">${fmt(s.tot)}<small> / 100</small></p>
+<div class="rrow"><div><b>Multiple choice</b>${s.right} of ${N} right → ${fmt(s.mc)} / 60</div><div><b>Part B</b>${s.bn?fmt(s.B)+' / 20 (best '+Math.min(4,s.bn)+')':'Not marked yet'}</div><div><b>Part C</b>${s.cn?fmt(s.C)+' / 20 ('+s.cn+' of '+x.c.length+' parts marked)':'Not marked yet'}</div></div>
+<div class="qgrid">${st.a.map((v,i)=>`<a href="#${id}-q${i+1}" class="${v==null?'na':v===K.a[i]?'ok':'no'}" aria-label="Question ${i+1}: ${v==null?'blank':v===K.a[i]?'right':'wrong'}">${i+1}</a>`).join('')}</div>
+<p class="ex">${left?'Parts B and C count once you mark them yourself: read each model answer and pick your mark under it. ':''}Tap a number to jump to that question.</p>
+<div class="bar"><a class="b sm" href="#${id}-b1">Go to Part B</a><a class="b sm" href="#${id}-c1">Go to Part C</a></div>`;
+   res.hidden=false;
+  }
+  function reveal(){
+   const K=unpack(x);
+   sec.classList.add('done');
+   x.mc.forEach((q,i)=>{
+    const li=qli(i),a=K.a[i],u=st.a[i],ok=u===a;
+    $$('.op label',li).forEach((l,j)=>{
+     l.classList.toggle('ok',j===a);l.classList.toggle('no',j===u&&!ok);
+     const t=$('.tg',l);if(t)t.remove();
+     if(j===a||j===u){const e=document.createElement('em');e.className='tg';e.textContent=j===a?(ok?'Your answer ✓':'Correct'):'Your answer';$('span',l).append(e)}
+    });
+    const xp=$('.xp',li);xp.classList.toggle('no',!ok);
+    xp.innerHTML=(ok?'<b class="r">Right.</b> ':u==null?`<b class="w">Left blank. Answer: ${L[a]}.</b> `:`<b class="w">Answer: ${L[a]}.</b> `)+K.x[i];xp.hidden=false;
+   });
+   radios.forEach(r=>r.disabled=true);
+   const wq=(k,html,max)=>{
+    const box=$(`textarea[data-k="${k}"]`,sec).nextElementSibling;
+    box.innerHTML=`<h5>Model answer</h5>${html}<label class="smk">Your mark <select data-k="${k}"><option value="">–</option>${Array.from({length:max+1},(_,v)=>`<option${st.m[k]!=null&&+st.m[k]===v&&st.m[k]!==''?' selected':''}>${v}</option>`).join('')}</select> / ${max}</label>`;
+    box.hidden=false;
+   };
+   x.b.forEach((_,i)=>wq('b'+i,K.b[i],5));
+   x.c.forEach((q,i)=>wq('c'+i,K.c[i],q.m));
+   card();bar();
+  }
+  function reset(){
+   st={a:Array(N).fill(null),w:{},m:{},s:false};save();
+   sec.classList.remove('done');
+   radios.forEach(r=>{r.disabled=false;r.checked=false});
+   $$('.op label',sec).forEach(l=>{l.classList.remove('ok','no','sel');const t=$('.tg',l);if(t)t.remove()});
+   $$('.xp,.ma',sec).forEach(d=>{d.hidden=true;d.replaceChildren()});
+   $$('textarea',sec).forEach(t=>t.value='');
+   res.hidden=true;res.replaceChildren();bar();
+  }
+  sec.addEventListener('change',e=>{
+   const r=e.target;
+   if(r.type==='radio'&&!st.s){const i=+r.name.split('-')[1];st.a[i]=+r.value;$$(`input[name="${r.name}"]`,sec).forEach(o=>o.closest('label').classList.toggle('sel',o.checked));save();bar()}
+   else if(r.tagName==='SELECT'){st.m[r.dataset.k]=r.value;save();card();bar()}
+  });
+  let wT=0;
+  sec.addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTAREA'){st.w[t.dataset.k]=t.value;clearTimeout(wT);wT=setTimeout(save,300)}});
+  subs.forEach(b=>b.onclick=()=>{
+   const blank=st.a.filter(v=>v==null).length;
+   if(b.dataset.arm!=='1'&&(st.s||blank)){
+    subs.forEach(o=>{o.dataset.arm='';o.classList.remove('arm')});
+    b.dataset.arm='1';b.classList.add('arm');b.textContent=st.s?'Clear all and retake?':`${blank} blank. Submit?`;
+    clearTimeout(armT);armT=setTimeout(()=>{b.dataset.arm='';bar()},4000);return;
+   }
+   clearTimeout(armT);b.dataset.arm='';
+   if(st.s){reset();top(sec.offsetTop)}
+   else{st.s=true;save();reveal();res.scrollIntoView({block:'start'})}
+  });
+  // restore
+  st.a.forEach((v,i)=>{if(v==null)return;const r=$(`input[name="${id}-${i}"][value="${v}"]`,sec);if(r){r.checked=true;r.closest('label').classList.add('sel')}});
+  $$('textarea',sec).forEach(t=>{const v=st.w[t.dataset.k];if(v)t.value=v});
+  if(st.s)reveal();else bar();
+ }
+ route();
+}
+function acrF(){
+ const f=$('#acr-f');if(!f)return;const it=$$('#acr .acr>div'),none=$('#acr-none');
+ f.addEventListener('input',()=>{const q=f.value.trim().toLowerCase();let n=0;it.forEach(d=>{const m=!q||d.textContent.toLowerCase().includes(q);d.hidden=!m;if(m)n++});$$('#acr .acr').forEach(l=>{l.hidden=!$$(':scope>div:not([hidden])',l).length;l.previousElementSibling.hidden=l.hidden});none.hidden=n>0});
+}
+
 /* ---------- marker, highlighter & notes ---------- */
 function marker(){
  const HEX={y:'#ffe066',g:'#93eba9',p:'#ffa3c4',b:'#a6dcff',o:'#ffbf7a',r:'#ff6b6b',v:'#c9a2ff',w:'#ffffff'};
  const SIZE={s:3,m:6,l:12},NS='http://www.w3.org/2000/svg';
- const EX='figure,svg,button,input,select,textarea,output,label,.mk-ui';
+ const EX='figure,svg,button,input,select,textarea,output,label,.mk-ui,.nx',TX='article.ch,section.exam';
  const BLK=/^(UL|OL|TABLE|TBODY|THEAD|TFOOT|TR|DL|DETAILS|SECTION|ARTICLE|DIV|ASIDE|FIGURE|NAV|MAIN)$/;
- const SCOPE='article.ch[id],main>section[id],header.hero,footer',CAND='h1,h2,h3,h4,h5,p,li,figure,table,summary,dl,.steps,.chips';
+ const SCOPE='article.ch[id],main>section[id],header.hero,footer,section.exam[id]',CAND='h1,h2,h3,h4,h5,p,li,figure,table,summary,dl,.steps,.chips';
  const LK='econ-marks-v1',PK='econ-marker-prefs';
  const H=new Map(),els=new Map(),ink=new Map(),geo=new Map(),lost=new Set(),pend=new Set(),fingers=new Map(),undo=[];
  const tg=$('#mk-t'),pan=$('#mk-p'),cnt=$('#mk-n'),hint=$('#mk-h'),st=$('#mk-st'),un=$('#mk-un'),cap=$('#mk-cap'),svg=$('#mk-ink'),szr=$('#mk-sz');
@@ -650,7 +801,7 @@ function marker(){
  function off(root,ns,c,o){const r=document.createRange();r.setStart(c,o);let a=0;for(const t of ns){if(t===c)return a+o;if(r.comparePoint(t,0)>=0)return a;a+=t.length}return a}
  function nearest(full,t,s){let best=-1,i=full.indexOf(t);while(i>=0){if(best<0||Math.abs(i-s)<Math.abs(best-s))best=i;i=full.indexOf(t,i+1)}return best}
  function wrap(h){
-  const root=document.getElementById(h.a);if(!root||!root.matches('article.ch'))return false;
+  const root=document.getElementById(h.a);if(!root||!root.matches(TX))return false;
   const ns=tnodes(root),full=ns.map(t=>t.data).join('');let s=h.s,e=h.e;
   if(full.slice(s,e).slice(0,h.t.length)!==h.t||(h.t.length<3000&&e-s!==h.t.length)){if(!h.t)return false;const i=nearest(full,h.t,s);if(i<0)return false;s=h.s=i;e=h.e=i+h.t.length}
   const out=[];let a=0;
@@ -672,23 +823,24 @@ function marker(){
  function bbox(p){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);c=Math.max(c,p[i]);b=Math.min(b,p[i+1]);d=Math.max(d,p[i+1])}return[a,b,c,d]}
  const scopeKey=sc=>sc.id||sc.tagName.toLowerCase();
  function scopeOf(k){const sc=k==='header'?$('header.hero'):k==='footer'?$('footer'):document.getElementById(k);return sc&&sc.matches(SCOPE)?sc:null}
- function anchorEl(a){const i=a.lastIndexOf(':'),sc=scopeOf(a.slice(0,i)),n=+a.slice(i+1);return!sc?null:n<0?sc:sc.querySelectorAll(CAND)[n]||null}
+ function anchorEl(a){const i=a.lastIndexOf(':'),sc=scopeOf(a.slice(0,i)),n=+a.slice(i+1);return!sc?null:n<0?sc:cands(sc)[n]||null}
+ const cands=sc=>$$(CAND,sc).filter(e=>!e.closest('.nx'));
  function pickAnchor(cx,cy){
   let best=null,bd=Infinity,ba=Infinity;
   for(const el of $$(CAND)){
-   if(!el.closest(SCOPE)||el.closest('.mk-ui'))continue;
+   if(!el.closest(SCOPE)||el.closest('.mk-ui,.nx'))continue;
    const r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
    const dx=Math.max(r.left-cx,0,cx-r.right),dy=Math.max(r.top-cy,0,cy-r.bottom),d=dx*dx+dy*dy,ar=r.width*r.height;
    if(d<bd||(d===bd&&ar<ba)){best=el;bd=d;ba=ar}
   }
   if(!best)return null;const sc=best.closest(SCOPE);
-  return{el:best,a:scopeKey(sc)+':'+[...sc.querySelectorAll(CAND)].indexOf(best)};
+  return{el:best,a:scopeKey(sc)+':'+cands(sc).indexOf(best)};
  }
  /* a stroke over text is pinned to the letter under its middle, so it follows the word when lines re-wrap */
  function textOf(ta,cache){
   let c=cache.get(ta);if(c!==undefined)return c;
   const root=document.getElementById(ta);c=null;
-  if(root&&root.matches('article.ch')){const ns=tnodes(root),st=[];let a=0;for(const t of ns){st.push(a);a+=t.length}c={ns,st,full:ns.map(t=>t.data).join('')}}
+  if(root&&root.matches(TX)){const ns=tnodes(root),st=[];let a=0;for(const t of ns){st.push(a);a+=t.length}c={ns,st,full:ns.map(t=>t.data).join('')}}
   cache.set(ta,c);return c;
  }
  function charAt(ta,o,cache){
@@ -706,7 +858,7 @@ function marker(){
   try{if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(cx,cy);if(r)pos=[r.startContainer,r.startOffset]}else if(document.caretPositionFromPoint){const q=document.caretPositionFromPoint(cx,cy);if(q)pos=[q.offsetNode,q.offset]}}catch(e){}
   cap.style.display='';
   if(!pos||!pos[0]||pos[0].nodeType!==3)return null;
-  const n=pos[0],root=n.parentElement.closest('article.ch');if(!root||!root.id||n.parentElement.closest(EX))return null;
+  const n=pos[0],root=n.parentElement.closest(TX);if(!root||!root.id||n.parentElement.closest(EX))return null;
   const cache=new Map(),c=textOf(root.id,cache);if(!c)return null;
   let o=off(root,c.ns,n,pos[1]);const L=c.full.length;
   let f=o;while(f<L&&/\s/.test(c.full[f]))f++;
@@ -808,7 +960,7 @@ function marker(){
   if(tool!=='hl')return;
   const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return;
   const r=sel.getRangeAt(0),el=n=>n.nodeType===1?n:n.parentElement;
-  const root=el(r.startContainer).closest('article.ch')||el(r.endContainer).closest('article.ch');if(!root)return;
+  const root=el(r.startContainer).closest(TX)||el(r.endContainer).closest(TX);if(!root)return;
   const ns=tnodes(root),full=ns.map(t=>t.data).join('');
   let s=root.contains(r.startContainer)?off(root,ns,r.startContainer,r.startOffset):0;
   let e=root.contains(r.endContainer)?off(root,ns,r.endContainer,r.endOffset):full.length;
@@ -893,7 +1045,7 @@ function marker(){
  /* clicking a highlight opens its note */
  document.addEventListener('click',e=>{
   const t=e.target;if(!(t instanceof Element))return;
-  if(Date.now()-just<450&&t.closest('article.ch')){e.preventDefault();e.stopPropagation();return}
+  if(Date.now()-just<450&&t.closest(TX)){e.preventDefault();e.stopPropagation();return}
   const m=t.closest('mark.hl');
   if(!m){if(!pop.hidden&&!t.closest('#mk-pop'))closePop(true);return}
   e.preventDefault();e.stopPropagation();openPop(m.dataset.id);
@@ -953,7 +1105,13 @@ function marker(){
    const el=anchorEl(e.hs[0].a),bs=e.ids.map(id=>geo.get(id)).filter(Boolean);
    e.el=el;e.sc=el?el.closest(SCOPE):null;e.top=bs.length?Math.min(...bs.map(o=>o.bb[1])):el?posTop(el):Infinity;
   }
-  return out.sort((a,b)=>a.top-b.top);
+  const all=$$(CAND),tl=$$('#tabs a').map(a=>a.dataset.t);
+  for(const e of out){
+   const el=e.k==='h'?(els.get(e.ids[0])||[])[0]:e.el,t=el&&el.closest('[data-tab]');
+   e.tb=e.top===Infinity?99:t?Math.max(0,tl.indexOf(t.dataset.tab)):0;
+   if(t&&t.hidden&&e.top!==Infinity){const c=el.closest(CAND);e.top=c?all.indexOf(c):0}
+  }
+  return out.sort((a,b)=>a.tb-b.tb||a.top-b.top);
  }
  function thumb(hs){
   const s=document.createElementNS(NS,'svg'),ps=[];let B=[Infinity,Infinity,-Infinity,-Infinity];s.setAttribute('aria-hidden','true');
@@ -972,7 +1130,7 @@ function marker(){
   }
   if(!el||!el.matches(CAND))return'';
   if(el.matches('figure')){const l=el.querySelector('[aria-label]');return l?'On the graph: '+l.getAttribute('aria-label').split('.')[0]:'On a graph'}
-  const t=el.textContent.replace(/\s+/g,' ').trim();return t?'Near “'+(t.length>70?t.slice(0,67)+'…':t)+'”':'';
+  const t=(el.innerText||el.textContent).replace(/\s+/g,' ').trim();return t?'Near “'+(t.length>70?t.slice(0,67)+'…':t)+'”':'';
  }
  function item(e){
   const row=document.createElement('div'),go=document.createElement('button'),x=document.createElement('button'),tx=document.createElement('span');
@@ -1001,12 +1159,13 @@ function marker(){
  function flash(nodes){$$('.fl').forEach(n=>n.classList.remove('fl'));nodes.forEach(n=>n.classList.add('fl'));clearTimeout(flT);flT=setTimeout(()=>nodes.forEach(n=>n.classList.remove('fl')),1600)}
  function jumpH(id){
   const ms=els.get(id);if(!ms||!ms.length)return;
-  const d=ms[0].closest('details:not([open])');if(d)d.open=true;
+  tabFor(ms[0]);const d=ms[0].closest('details:not([open])');if(d)d.open=true;
   if(innerWidth<900)ls.hidden=true;
   ms[0].scrollIntoView({block:'center'});flash(ms);
   setTimeout(()=>openPop(id),innerWidth<900?350:0);
  }
  function jumpD(e){
+  tabFor(anchorEl(e.hs[0].a));
   for(const h of e.hs){const el=anchorEl(h.a),d=el&&el.closest('details:not([open])');if(d)d.open=true}
   layAll();const bs=e.ids.map(id=>geo.get(id)).filter(Boolean);if(!bs.length)return;
   if(innerWidth<900)ls.hidden=true;
@@ -1024,7 +1183,7 @@ function marker(){
 
 /* ---------- boot ---------- */
 let adSet=()=>{},caLoad=()=>{},fxGo=()=>{};
-[()=>sd('sdh'),()=>sd('sd'),ppb,cflow,sorter,slope,mc,bond,mm,()=>{adSet=adas()},ib,lm,dt,bf,cr,sc,()=>{caLoad=ca()},()=>{fxGo=fxw()},bop,ppp,marker].forEach(f=>{try{f()}catch(e){console.error(e)}});
+[()=>sd('sdh'),()=>sd('sd'),ppb,cflow,sorter,slope,mc,bond,mm,()=>{adSet=adas()},ib,lm,dt,bf,cr,sc,()=>{caLoad=ca()},()=>{fxGo=fxw()},bop,ppp,exams,acrF,marker].forEach(f=>{try{f()}catch(e){console.error(e)}});
 $$('[data-go-ad]').forEach(b=>b.onclick=()=>{adSet(b.dataset.goAd);$('#ad').scrollIntoView({block:'center'})});
 $$('[data-ca]').forEach(b=>b.onclick=()=>{caLoad(b.dataset.ca);$('#ca-o').scrollIntoView({block:'center'})});
 $$('[data-fx]').forEach(b=>b.onclick=()=>fxGo(b.dataset.fx));

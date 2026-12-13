@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Econ modules study guide</title>
-<meta name="claude:search" content="An interactive study guide for an introductory economics course, covering scarcity and the PPB, money and banking, interest rates, inflation, unemployment, government debt, supply and demand, comparative advantage, exchange rates and the balance of payments. Readers drag and slide live graphs, tap dotted terms for plain-English definitions, reveal practice answers, draw on the page with a freehand marker, and highlight text with notes attached. Near-black pages with sky-blue and pink curves, like an illustrated textbook or revision notes.">
+<meta name="claude:search" content="An interactive study guide for an introductory economics course, covering scarcity and the PPB, money and banking, interest rates, inflation, unemployment, government debt, supply and demand, comparative advantage, exchange rates and the balance of payments. Readers drag and slide live graphs, tap dotted terms for plain-English definitions, reveal practice answers, take three past final exams (Fall 2023, 2024 and 2025) with hidden answers and a score on submit, look up acronyms in a bank, draw on the page with a freehand marker, and highlight text with notes attached. Near-black pages with sky-blue and pink curves, like an illustrated textbook or revision notes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -162,6 +162,103 @@ footer p{max-width:60em}
 .k4>div{background:var(--p);border-radius:10px;padding:12px 14px;font-size:15px}
 .k4 b{display:block;font-size:17px;color:var(--sky);margin-bottom:2px}
 
+/* page tabs */
+[data-tab][hidden]{display:none!important}
+.tabs{position:sticky;top:0;z-index:22;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:#000;border-bottom:1px solid var(--ln);scrollbar-width:none}
+.tabs a{flex:none;padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--mut);font-size:15px;font-weight:500;min-height:40px;display:flex;align-items:center}
+.tabs a:hover{background:var(--p2);color:#fff}
+.tabs .tsh{display:none}
+@media(max-width:600px){.tabs .tl{display:none}.tabs .tsh{display:inline}.tabs a{padding:8px 16px}}
+.tabs a[aria-current=page]{background:var(--sky);color:var(--bg);font-weight:600}
+html{scroll-padding-top:76px}
+@media(min-width:900px){.mods{top:53px}html{scroll-padding-top:124px}}
+
+/* acronym bank */
+#acr [hidden]{display:none!important}
+@media(max-width:899px){.exam .xq>li,.exam .wq,.exam .res{scroll-margin-top:46px}}
+.acr-f{display:flex;align-items:center;gap:10px;max-width:420px;color:var(--mut);font-size:15px;margin-bottom:8px}
+#acr h4{margin:26px 0 12px}
+.acr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin:0}
+.acr>div{background:var(--p);border-radius:10px;padding:12px 14px}
+.acr dt{font-size:21px;font-weight:700;color:var(--sky);letter-spacing:.02em;line-height:1.2}
+.acr dd{margin:4px 0 0;font-size:15px;color:var(--mut)}
+.acr dd b{display:block;color:#fff;font-weight:600;font-size:15.5px;margin-bottom:2px}
+
+/* past exams */
+.exam{padding-top:clamp(24px,4vw,48px)}
+.xw{max-width:880px}
+.xk{color:var(--pink);font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+.exam h2{color:#fff}
+.exam .lede{max-width:none}
+.exam h3{margin-top:36px}
+.xw>h3:first-of-type{border-top:0;padding-top:8px;margin-top:18px}
+.xbar{position:sticky;top:53px;z-index:19;display:flex;flex-wrap:nowrap;align-items:center;gap:10px 14px;padding:10px 0;background:rgba(5,9,15,.94);border-bottom:1px solid var(--ln);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.xbar output{flex:1 1 auto;color:var(--mut);font-size:15px}
+.xbar .b{flex:none}
+.xbar output b{color:#fff}
+.b.go{background:var(--sky);color:var(--bg);border-color:var(--sky);font-weight:600}
+.b.go:hover{background:#b5e3ff}
+.b.arm{background:var(--pink);border-color:var(--pink);color:#fff}
+.xq{list-style:none;padding:0;margin:0}
+.xq>li{margin:0;padding:22px 0;border-bottom:1px solid var(--ln)}
+.qh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.qn{font-size:20px;font-weight:700;color:var(--sky);font-variant-numeric:tabular-nums}
+.qm{font-size:13.5px;color:var(--mut)}
+.xq p,.wq p{max-width:46em}
+.sl{margin:4px 0 12px}
+.tc{font-weight:600;color:#fff;margin:6px 0 0}
+.t.bs td{width:25%}
+.t tr.tot td{border-top:1px solid var(--mut)}
+.ximg{display:block;height:auto;width:min(100%,max(340px,calc(var(--w,300)*1.35px)));margin:12px 0 14px;border-radius:10px;filter:invert(.9) hue-rotate(180deg)}
+.op{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.op li{margin:0}
+.op label{display:grid;grid-template-columns:auto 1.4em minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;min-height:44px;border:1px solid var(--ln);border-radius:9px;background:var(--p);cursor:pointer;line-height:1.45}
+.op label:hover{border-color:#35506e}
+.op input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--sky)}
+.op label>b{color:var(--mut)}
+.op label.sel{border-color:var(--sky);background:var(--p2)}
+.op label.sel>b{color:var(--sky)}
+.done .op label{cursor:default}
+.op label.ok{border-color:var(--mint);background:rgba(127,227,192,.12)}
+.op label.ok>b{color:var(--mint)}
+.op label.no{border-color:var(--pink);background:rgba(255,92,138,.12)}
+.op label.no>b{color:var(--pink)}
+.tg{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;font-size:12.5px;font-style:normal;font-weight:600;vertical-align:1px}
+.ok .tg{background:var(--mint);color:var(--bg)}
+.no .tg{background:var(--pink);color:#fff}
+.xp{margin-top:12px;padding:10px 14px;background:var(--deep);border-left:3px solid var(--mint);border-radius:0 9px 9px 0;font-size:15.5px}
+.xp.no{border-left-color:var(--pink)}
+.xp .r{color:var(--mint)}.xp .w{color:var(--pink)}
+.wq{padding:22px 0;border-bottom:1px solid var(--ln)}
+.wqh{margin-bottom:6px}
+.wq textarea{display:block;width:100%;min-height:110px;margin-top:10px;font:inherit;font-size:16px;line-height:1.5;background:var(--deep);color:var(--ink);border:1px solid var(--ln);border-radius:9px;padding:10px 12px;resize:vertical}
+.wq textarea:focus{border-color:var(--sky);outline:none}
+.wch{margin-top:26px}
+.ma{margin-top:12px;padding:14px 16px;background:var(--p);border-radius:10px;border-left:3px solid var(--sky)}
+.ma h5{color:var(--sky);margin-bottom:8px}
+.ma p:last-child{margin-bottom:0}
+.ma .fm{white-space:normal}
+.ma .fig{margin:8px 0 12px;max-width:440px}
+.vd{display:inline-block;margin-right:6px;padding:1px 10px;border-radius:99px;background:var(--sky);color:var(--bg);font-weight:700;font-size:14.5px}
+.dr{color:var(--mut);font-size:15px}
+.smk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--ln);font-size:15px;color:var(--mut)}
+.smk select{font:inherit;font-size:16px;background:var(--deep);color:#fff;border:1px solid var(--ln);border-radius:8px;padding:6px 10px;min-height:40px}
+.res{margin:20px 0 8px;padding:18px 20px;background:var(--p);border:1px solid var(--sky);border-radius:14px}
+.rk{margin:0;color:var(--mut);font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.big{margin:2px 0 12px;font-size:clamp(40px,7vw,56px);font-weight:300;color:#fff;line-height:1.1}
+.big small{font-size:.45em;color:var(--mut)}
+.rrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin-bottom:12px}
+.rrow>div{background:var(--deep);border-radius:9px;padding:10px 12px;font-size:15px;color:var(--mut)}
+.rrow b{display:block;color:#fff}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin:4px 0 14px}
+.qgrid a{display:flex;align-items:center;justify-content:center;height:40px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.qgrid a.ok{background:rgba(127,227,192,.16);color:var(--mint)}
+.qgrid a.no{background:rgba(255,92,138,.16);color:var(--pink)}
+.qgrid a.na{background:var(--p2);color:var(--mut)}
+.xend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:26px}
+.xend output{color:var(--mut);font-size:15px}
+@media print{.tabs,.xbar{display:none}}
+
 /* marker, highlighter & notes */
 mark.hl{color:#0a0f16;border-radius:3px;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
 mark.hl[data-c=y]{background:#ffe066}mark.hl[data-c=g]{background:#93eba9}mark.hl[data-c=p]{background:#ffa3c4}mark.hl[data-c=b]{background:#a6dcff}mark.hl[data-c=o]{background:#ffbf7a}mark.hl[data-c=r]{background:#ff6b6b}mark.hl[data-c=v]{background:#c9a2ff}mark.hl[data-c=w]{background:#ffffff}
@@ -169,8 +266,8 @@ mark.hl *,dfn mark.hl{color:inherit}mark.hl dfn{border-bottom-color:#0a0f16}
 mark.hl mark.hl{padding:0}
 mark.hl.nt::after{content:"\270E";font:700 .72em system-ui,sans-serif;vertical-align:super;margin-left:2px}
 mark.hl.fl{outline:2px solid #fff;outline-offset:2px}
-body.mk-on article.ch{cursor:text}
-body.mk-on article.ch ::selection{background:var(--mk);color:#0a0f16}
+body.mk-on article.ch,body.mk-on section.exam{cursor:text}
+body.mk-on article.ch ::selection,body.mk-on section.exam ::selection{background:var(--mk);color:#0a0f16}
 .mk-ink{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:15}
 .ik{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .ik.fl{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #fff)}
@@ -217,10 +314,11 @@ body.mk-on article.ch ::selection{background:var(--mk);color:#0a0f16}
 </style>
 </head>
 <body>
-<header class="hero band"><div class="wrap hg">
+<nav class="tabs" id="tabs" aria-label="Pages"><a href="#guide" data-t="guide" aria-current="page"><span class="tl">Study guide</span><span class="tsh">Guide</span></a><a href="#exam-f23" data-t="f23"><span class="tl">Final · </span>F23</a><a href="#exam-f24" data-t="f24"><span class="tl">Final · </span>F24</a><a href="#exam-f25" data-t="f25"><span class="tl">Final · </span>F25</a></nav>
+<header class="hero band" data-tab="guide"><div class="wrap hg">
 <div>
 <h1>Econ study guide</h1>
-<p class="lede">Your notes for Modules 1, 6, 7, 8 and 9, cut down to what matters and said plainly. Dotted words explain themselves on hover or tap. Graphs move: drag, slide and step through them.</p>
+<p class="lede">Your notes for Modules 1, 6, 7, 8 and 9, cut down to what matters and said plainly. Dotted words explain themselves on hover or tap. Graphs move: drag, slide and step through them. The tabs up top hold three past finals to try, and the acronym bank sits at the bottom.</p>
 <ol class="mlist">
 <li><a href="#m1"><b>Module 1</b><span>Scarcity, the PPB, markets, positive vs normative</span><em>Ch 1–2</em></a></li>
 <li><a href="#m6"><b>Module 6</b><span>Money, banks, bonds and interest rates</span><em>Ch 11–12</em></a></li>
@@ -239,14 +337,15 @@ body.mk-on article.ch ::selection{background:var(--mk);color:#0a0f16}
 <p class="cap">Slide either curve. Price and quantity settle where they cross.</p>
 </figure>
 </div></header>
-<nav class="mods" aria-label="Sections">
+<nav class="mods" aria-label="Sections" data-tab="guide">
 <a class="m" href="#m1">Module 1</a><a href="#ch1">Ch 1</a><a href="#ch2">Ch 2</a>
 <a class="m" href="#m6">Module 6</a><a href="#ch11">Ch 11</a><a href="#ch12">Ch 12</a>
 <a class="m" href="#m7">Module 7</a><a href="#ch14">Ch 14</a><a href="#ch15">Ch 15</a><a href="#ch16">Ch 16</a>
 <a class="m" href="#m8">Module 8</a><a href="#ch3">Ch 3</a><a href="#ch17">Ch 17</a>
 <a class="m" href="#m9">Module 9</a><a href="#ch19">Ch 19</a>
+<a class="m" href="#acr">Acronyms</a>
 </nav>
-<main>
+<main data-tab="guide">
 <section id="m1">
 <div class="mh band"><div class="wrap">
 <h2>Module 1 · Thinking like an economist</h2>
@@ -1197,10 +1296,27 @@ body.mk-on article.ch ::selection{background:var(--mk);color:#0a0f16}
 </article>
 </div></div>
 </section>
+<section id="acr">
+<div class="mh band"><div class="wrap">
+<h2>Acronym bank</h2>
+<p class="sum">Every abbreviation and symbol from the guide and the three past finals, in one place.</p>
+</div></div>
+<div class="band"><div class="wrap">
+<label class="acr-f">Filter <input type="text" id="acr-f" placeholder="e.g. MPC or deposit" autocomplete="off"></label>
+<h4>Acronyms</h4>
+<dl class="acr" id="acr-a"><div><dt>AD</dt><dd><b>Aggregate demand</b>Total real GDP demanded at each price level. Slopes down.</dd></div><div><dt>AE</dt><dd><b>Aggregate expenditure</b>Total desired spending: C + I + G + NX.</dd></div><div><dt>APC</dt><dd><b>Average propensity to consume</b>C ÷ Y<sub>D</sub>: the share of income spent. Equals 1 where the consumption function crosses the 45° line.</dd></div><div><dt>AS</dt><dd><b>Aggregate supply</b>Real GDP firms want to produce at each price level.</dd></div><div><dt>BoC</dt><dd><b>Bank of Canada</b>Canada’s central bank. Banker to the banks and the government; sets the policy rate and manages the money supply.</dd></div><div><dt>BOP</dt><dd><b>Balance of payments</b>Record of every payment between Canada and the rest of the world. CA + KA = 0.</dd></div><div><dt>CA</dt><dd><b>Current account</b>Trade in goods and services, plus investment income and transfers.</dd></div><div><dt>CAD</dt><dd><b>Canadian dollar</b>Also written C$.</dd></div><div><dt>CDIC</dt><dd><b>Canada Deposit Insurance Corporation</b>Insures eligible bank deposits, which is why bank runs are rare in Canada.</dd></div><div><dt>CPB</dt><dd><b>Consumption possibilities boundary</b>What a country can consume once it trades. Lies outside its PPB.</dd></div><div><dt>EI</dt><dd><b>Employment Insurance</b>Income support for people who lose their job. More generous EI can raise the NAIRU.</dd></div><div><dt>GDP</dt><dd><b>Gross domestic product</b>Market value of all final goods and services produced in a country in a year.</dd></div><div><dt>GST</dt><dd><b>Goods and services tax</b>Federal sales tax. An indirect tax in the national accounts.</dd></div><div><dt>I<sup>D</sup></dt><dd><b>Investment demand</b>Desired investment at each interest rate. Slopes down.</dd></div><div><dt>KA</dt><dd><b>Capital account</b>Trade in assets: bonds, shares, firms, property.</dd></div><div><dt>LRAS</dt><dd><b>Long-run aggregate supply</b>Vertical at Y*. In the long run output is set by resources and technology, not prices.</dd></div><div><dt>M1, M2, M2+</dt><dd><b>Money supply measures</b>M1 = currency + demand deposits. M2 adds savings and notice deposits. M2+ adds deposits at credit unions and trust companies. Each is broader than the last.</dd></div><div><dt>M<sub>D</sub></dt><dd><b>Money demand</b>How much money people want to hold at each interest rate. Slopes down.</dd></div><div><dt>MPC</dt><dd><b>Marginal propensity to consume</b>Share of each extra dollar of income that gets spent: ΔC ÷ ΔY.</dd></div><div><dt>MPS</dt><dd><b>Marginal propensity to save</b>Share of each extra dollar that gets saved: 1 − MPC.</dd></div><div><dt>M<sub>S</sub></dt><dd><b>Money supply</b>Total money in the economy. Vertical in the money-market graph; set by the BoC and the banks.</dd></div><div><dt>NAIRU</dt><dd><b>Non-accelerating inflation rate of unemployment</b>The unemployment rate when Y = Y*. Inflation holds steady there.</dd></div><div><dt>NS</dt><dd><b>National saving</b>Private saving + government (public) saving.</dd></div><div><dt>NX</dt><dd><b>Net exports</b>Exports − imports (X − IM).</dd></div><div><dt>OC</dt><dd><b>Opportunity cost</b>The next-best thing you give up.</dd></div><div><dt>OSFI</dt><dd><b>Office of the Superintendent of Financial Institutions</b>Regulates and supervises banks. It doesn’t insure deposits (that’s the CDIC).</dd></div><div><dt>PPB</dt><dd><b>Production possibilities boundary</b>Every max combination of two goods you can make with all resources. Also called the PPF (frontier) or PPC (curve).</dd></div><div><dt>PPP</dt><dd><b>Purchasing power parity</b>Exchange rate that makes the same basket cost the same in both countries.</dd></div><div><dt>PV</dt><dd><b>Present value</b>What a future payment is worth today: amount ÷ (1 + i)<sup>n</sup>.</dd></div><div><dt>SRAS</dt><dd><b>Short-run aggregate supply</b>Upward-sloping AS while factor prices (wages) are fixed.</dd></div><div><dt>TFSA</dt><dd><b>Tax-free savings account</b>Savings account whose returns aren’t taxed. Money put in is saving, a withdrawal from the circular flow.</dd></div><div><dt>T/F/U</dt><dd><b>True / false / uncertain</b>The written format on the finals. The verdict is worth little; the explanation earns the marks.</dd></div></dl>
+<h4>Symbols in the equations</h4>
+<dl class="acr" id="acr-s"><div><dt>Y</dt><dd><b>National income</b>Real GDP. In the simple model, output = income.</dd></div><div><dt>Y*</dt><dd><b>Potential output</b>What the economy makes with everyone normally employed. Y − Y* is the output gap.</dd></div><div><dt>Y<sub>D</sub></dt><dd><b>Disposable income</b>Income after net taxes: Y − T.</dd></div><div><dt>Y<sub>AD</sub>, Y<sub>AS</sub></dt><dd><b>Real GDP on the AD / AS curve</b>From the Cloverland problem (F24 C2).</dd></div><div><dt>C</dt><dd><b>Desired consumption</b>Household spending. C = a + MPC × Y<sub>D</sub>.</dd></div><div><dt>I</dt><dd><b>Desired investment</b>Firms’ spending on capital, new housing and inventories.</dd></div><div><dt>G</dt><dd><b>Government purchases</b>Government spending on goods and services (not transfers).</dd></div><div><dt>X, IM</dt><dd><b>Exports, imports</b>NX = X − IM, and IM = mY.</dd></div><div><dt>S</dt><dd><b>Saving</b>Income not spent: Y<sub>D</sub> − C.</dd></div><div><dt>T, t</dt><dd><b>Net taxes, net tax rate</b>T = tY: taxes minus transfers.</dd></div><div><dt>P</dt><dd><b>Price level</b>Vertical axis of the AD/AS graph.</dd></div><div><dt>i, r</dt><dd><b>Interest rate</b>Price of borrowing. Moves opposite to bond prices.</dd></div><div><dt>z</dt><dd><b>Marginal propensity to spend</b>Slope of AE: MPC(1 − t) − m. Multiplier = 1 ÷ (1 − z).</dd></div><div><dt>m</dt><dd><b>Marginal propensity to import</b>Share of each extra dollar of income spent on imports.</dd></div><div><dt>v</dt><dd><b>Target reserve ratio</b>Share of deposits a bank keeps as reserves. Simple deposit multiplier = 1 ÷ v.</dd></div><div><dt>c</dt><dd><b>Cash drain ratio</b>Share of new money the public keeps as cash. With it, ΔD = new cash ÷ (c + v).</dd></div></dl>
+<p class="ex" id="acr-none" hidden>No matches.</p>
+</div></div>
+</section>
 </main>
-<footer class="band"><div class="wrap">
-<p>Built from the course notes for Modules 1, 6, 7, 8 and 9 (textbook chapters 1–3, 11–12, 14–17 and 19). Graph numbers are illustrative unless they come from the notes. The skipped-terms lists are words that may appear on a test but aren't explained here.</p>
+<footer class="band" data-tab="guide"><div class="wrap">
+<p>Built from the course notes for Modules 1, 6, 7, 8 and 9 (textbook chapters 1–3, 11–12, 14–17 and 19). Graph numbers are illustrative unless they come from the notes. The skipped-terms lists are words that may appear on a test but aren't explained here. The past finals are recreated from the F23, F24 and F25 answer keys; the short explanations and model answers are written for this guide.</p>
 </div></footer>
+<section class="exam band" id="exam-f23" data-tab="f23" hidden></section>
+<section class="exam band" id="exam-f24" data-tab="f24" hidden></section>
+<section class="exam band" id="exam-f25" data-tab="f25" hidden></section>
 <svg class="mk-ink" id="mk-ink" aria-hidden="true"></svg>
 <div class="mk-cap mk-ui" id="mk-cap" hidden></div>
 <div class="mk-dock mk-ui" id="mk">
@@ -1225,6 +1341,7 @@ body.mk-on article.ch ::selection{background:var(--mk);color:#0a0f16}
 <button type="button" class="b sm" id="mk-clr">Delete everything</button>
 </aside>
 <div id="tip" role="tooltip"></div>
+<script src="exams.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
