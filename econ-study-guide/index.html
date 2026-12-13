@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Econ modules study guide</title>
-<meta name="claude:search" content="An interactive study guide for an introductory economics course, covering scarcity and the PPB, money and banking, interest rates, inflation, unemployment, government debt, supply and demand, comparative advantage, exchange rates and the balance of payments. Readers drag and slide live graphs, tap dotted terms for plain-English definitions, and reveal practice answers. Near-black pages with sky-blue and pink curves, like an illustrated textbook or revision notes.">
+<meta name="claude:search" content="An interactive study guide for an introductory economics course, covering scarcity and the PPB, money and banking, interest rates, inflation, unemployment, government debt, supply and demand, comparative advantage, exchange rates and the balance of payments. Readers drag and slide live graphs, tap dotted terms for plain-English definitions, reveal practice answers, and mark up the text with a five-colour highlighter that takes notes. Near-black pages with sky-blue and pink curves, like an illustrated textbook or revision notes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -161,6 +161,44 @@ footer p{max-width:60em}
 .k4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:12px 0}
 .k4>div{background:var(--p);border-radius:10px;padding:12px 14px;font-size:15px}
 .k4 b{display:block;font-size:17px;color:var(--sky);margin-bottom:2px}
+
+/* marker & notes */
+mark.hl{color:#0a0f16;border-radius:3px;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
+mark.hl[data-c=y]{background:#ffe066}mark.hl[data-c=g]{background:#93eba9}mark.hl[data-c=p]{background:#ffa3c4}mark.hl[data-c=b]{background:#a6dcff}mark.hl[data-c=o]{background:#ffbf7a}
+mark.hl *,dfn mark.hl{color:inherit}mark.hl dfn{border-bottom-color:#0a0f16}
+mark.hl mark.hl{padding:0}
+mark.hl.nt::after{content:"\270E";font:700 .72em system-ui,sans-serif;vertical-align:super;margin-left:2px}
+mark.hl.fl{outline:2px solid #fff;outline-offset:2px}
+body.mk-on article.ch{cursor:text}
+body.mk-on article.ch ::selection{background:var(--mk);color:#0a0f16}
+.mk-dock{position:fixed;right:14px;bottom:14px;z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#mk-t{border-radius:99px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding-inline:16px}
+#mk-t i{width:14px;height:14px;border-radius:50%;background:var(--mk);flex:none}
+#mk-t[aria-pressed=true]{background:var(--mk);border-color:var(--mk);color:#0a0f16}
+#mk-t[aria-pressed=true] i{background:#0a0f16}
+.mk-p,.mk-pop,.mk-ls{background:var(--p2);border:1px solid var(--ln);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.5);color:var(--ink)}
+.mk-p{padding:12px;width:min(300px,calc(100vw - 28px));display:grid;gap:10px}
+.mk-sw{display:flex;gap:8px;flex-wrap:wrap}
+.mk-sw button{width:38px;height:38px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.mk-sw button[aria-pressed=true]{border-color:#fff;box-shadow:inset 0 0 0 3px var(--p2)}
+.mk-sw [data-c=y]{background:#ffe066}.mk-sw [data-c=g]{background:#93eba9}.mk-sw [data-c=p]{background:#ffa3c4}.mk-sw [data-c=b]{background:#a6dcff}.mk-sw [data-c=o]{background:#ffbf7a}
+.mk-row{display:flex;gap:8px;flex-wrap:wrap}.mk-row .b{flex:1;text-align:center}
+.mk-h,.mk-st{margin:0;font-size:13.5px;line-height:1.4;color:var(--mut)}.mk-st{font-size:12.5px}
+.mk-pop{position:absolute;z-index:58;width:min(300px,calc(100vw - 16px));padding:12px;display:grid;gap:10px}
+.mk-pop textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font:inherit;font-size:15px;line-height:1.45}
+.mk-pop textarea:focus{border-color:var(--sky);outline:none}
+.mk-ls{position:fixed;z-index:57;top:10px;right:10px;bottom:10px;width:min(360px,calc(100vw - 20px));display:flex;flex-direction:column;padding:14px}
+.mk-lh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.mk-lh h4{margin:0;font-size:18px}
+#mk-li{flex:1;overflow:auto;display:grid;align-content:start;gap:8px;margin:0 -4px 10px;padding:0 4px}
+#mk-li h5{margin:8px 0 0;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.mk-it{display:grid;grid-template-columns:5px minmax(0,1fr);gap:10px;text-align:left;background:var(--p);border:1px solid var(--ln);border-radius:9px;padding:9px 10px;color:var(--ink);font:inherit;font-size:14.5px;line-height:1.4;cursor:pointer;width:100%}
+.mk-it:hover{border-color:var(--sky)}.mk-it>i{border-radius:3px}
+.mk-it q{display:block;quotes:none}.mk-it em{display:block;margin-top:4px;font-style:normal;color:var(--sky);white-space:pre-wrap}.mk-it small{display:block;margin-top:4px;color:var(--pink)}
+.mk-it i[data-c=y]{background:#ffe066}.mk-it i[data-c=g]{background:#93eba9}.mk-it i[data-c=p]{background:#ffa3c4}.mk-it i[data-c=b]{background:#a6dcff}.mk-it i[data-c=o]{background:#ffbf7a}
+#mk-clr{text-align:center}
+.mk-none{color:var(--mut);font-size:14.5px;margin:6px 0}
+.mk-ui[hidden],.mk-ui [hidden]{display:none!important}
+@media print{.mk-dock,.mk-pop,.mk-ls{display:none!important}}
 </style>
 </head>
 <body>
@@ -1148,6 +1186,25 @@ footer p{max-width:60em}
 <footer class="band"><div class="wrap">
 <p>Built from the course notes for Modules 1, 6, 7, 8 and 9 (textbook chapters 1–3, 11–12, 14–17 and 19). Graph numbers are illustrative unless they come from the notes. The skipped-terms lists are words that may appear on a test but aren't explained here.</p>
 </div></footer>
+<div class="mk-dock mk-ui" id="mk">
+<div class="mk-p" id="mk-p" hidden>
+<div class="mk-sw" id="mk-sw" role="group" aria-label="Marker colour"><button type="button" data-c="y" aria-label="Yellow" aria-pressed="false"></button><button type="button" data-c="g" aria-label="Green" aria-pressed="false"></button><button type="button" data-c="p" aria-label="Pink" aria-pressed="false"></button><button type="button" data-c="b" aria-label="Blue" aria-pressed="false"></button><button type="button" data-c="o" aria-label="Orange" aria-pressed="false"></button></div>
+<div class="mk-row"><button type="button" class="b sm" id="mk-er" aria-pressed="false">Eraser</button><button type="button" class="b sm" id="mk-lo">My marks (<span id="mk-n">0</span>)</button></div>
+<p class="mk-h" id="mk-h">Select text to mark it. Click a mark to add a note.</p>
+<p class="mk-st" id="mk-st" aria-live="polite">Saved in this browser.</p>
+</div>
+<button type="button" class="b" id="mk-t" aria-pressed="false" aria-controls="mk-p"><i></i>Marker</button>
+</div>
+<div class="mk-pop mk-ui" id="mk-pop" role="dialog" aria-label="Mark and note" hidden>
+<div class="mk-sw" id="mk-pc" role="group" aria-label="Mark colour"><button type="button" data-c="y" aria-label="Yellow" aria-pressed="false"></button><button type="button" data-c="g" aria-label="Green" aria-pressed="false"></button><button type="button" data-c="p" aria-label="Pink" aria-pressed="false"></button><button type="button" data-c="b" aria-label="Blue" aria-pressed="false"></button><button type="button" data-c="o" aria-label="Orange" aria-pressed="false"></button></div>
+<textarea id="mk-nt" rows="3" placeholder="Add a note…" aria-label="Note"></textarea>
+<div class="mk-row"><button type="button" class="b sm" id="mk-del">Delete mark</button><button type="button" class="b sm" id="mk-ok">Done</button></div>
+</div>
+<aside class="mk-ls mk-ui" id="mk-ls" aria-label="My marks" hidden>
+<div class="mk-lh"><h4>My marks</h4><button type="button" class="b sm" id="mk-lx">Close</button></div>
+<div id="mk-li"></div>
+<button type="button" class="b sm" id="mk-clr">Delete all marks</button>
+</aside>
 <div id="tip" role="tooltip"></div>
 <script src="app.js"></script>
 </body>

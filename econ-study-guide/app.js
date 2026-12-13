@@ -221,7 +221,8 @@ Object.assign(GL,{
 });
 const tip=$('#tip');
 const key=el=>(el.dataset.k||el.textContent).toLowerCase().replace(/\s+/g,' ').trim();
-function show(el){const d=GL[key(el)];if(!d)return;tip.innerHTML='<b>'+esc(el.textContent)+'</b>'+esc(d);tip.classList.add('on');const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;tip.style.left=x+'px';tip.style.top=Math.max(8,y)+'px'}
+function place(el){tip.classList.add('on');const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;tip.style.left=x+'px';tip.style.top=Math.max(8,y)+'px'}
+function show(el){const d=GL[key(el)];if(!d)return;tip.innerHTML='<b>'+esc(el.textContent)+'</b>'+esc(d);place(el)}
 function hide(){tip.classList.remove('on')}
 $$('dfn,.chips span').forEach(el=>{el.tabIndex=0;el.addEventListener('mouseenter',()=>show(el));el.addEventListener('mouseleave',()=>{if(document.activeElement!==el)hide()});el.addEventListener('focus',()=>show(el));el.addEventListener('blur',hide)});
 addEventListener('scroll',hide,{passive:true});
@@ -607,9 +608,216 @@ function ppp(){
  [E,PE,PC].forEach(x=>x.addEventListener('input',draw));draw();
 }
 
+/* ---------- marker & notes ---------- */
+function marker(){
+ const COL={y:'Yellow',g:'Green',p:'Pink',b:'Blue',o:'Orange'},HEX={y:'#ffe066',g:'#93eba9',p:'#ffa3c4',b:'#a6dcff',o:'#ffbf7a'};
+ const EX='figure,svg,button,input,select,textarea,output,label,.mk-ui';
+ const BLK=/^(UL|OL|TABLE|TBODY|THEAD|TFOOT|TR|DL|DETAILS|SECTION|ARTICLE|DIV|ASIDE|FIGURE|NAV|MAIN)$/;
+ const LK='econ-marks-v1',CK='econ-marker-colour';
+ const H=new Map(),els=new Map(),lost=new Set();
+ const dock=$('#mk'),tg=$('#mk-t'),pan=$('#mk-p'),er=$('#mk-er'),cnt=$('#mk-n'),hint=$('#mk-h'),st=$('#mk-st');
+ const pop=$('#mk-pop'),nt=$('#mk-nt'),ls=$('#mk-ls'),li=$('#mk-li'),clr=$('#mk-clr');
+ let on=false,erase=false,col=null,touch=false,just=0,popId=null,noteOn=false,selT,ntT,clrT,flT,chain=Promise.resolve(),busy=null;
+ const pend=new Set(),coarse=matchMedia('(pointer:coarse)').matches;
+ let cur='y';try{const c=localStorage.getItem(CK);if(COL[c])cur=c}catch(e){}
+
+ /* data */
+ function clean(o){
+  if(!o||typeof o!=='object')return null;
+  const id=String(o.id||''),s=+o.s,e=+o.e;
+  if(!/^[\w.~:@+-]{1,64}$/.test(id)||!Number.isInteger(s)||!Number.isInteger(e)||s<0||e<=s)return null;
+  return{id,a:String(o.a||'').slice(0,24),s,e,t:String(o.t||'').slice(0,3000),c:COL[o.c]?o.c:'y',n:String(o.n||'').slice(0,4000),ts:+o.ts||0,sy:!!o.sy};
+ }
+ const body=h=>({a:h.a,s:h.s,e:h.e,t:h.t,c:h.c,n:h.n,ts:h.ts});
+ const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify([...H.values()]))}catch(e){}};
+ try{(JSON.parse(localStorage.getItem(LK))||[]).forEach(o=>{const h=clean(o);if(h)H.set(h.id,h)})}catch(e){}
+
+ /* text positions inside a chapter, skipping figures and controls */
+ const tnodes=root=>{const w=document.createTreeWalker(root,5,{acceptNode:n=>n.nodeType===1?(n.matches(EX)?2:3):1}),a=[];let n;while(n=w.nextNode())a.push(n);return a};
+ function off(root,ns,c,o){const r=document.createRange();r.setStart(c,o);let a=0;for(const t of ns){if(t===c)return a+o;if(r.comparePoint(t,0)>=0)return a;a+=t.length}return a}
+ function nearest(full,t,s){let best=-1,i=full.indexOf(t);while(i>=0){if(best<0||Math.abs(i-s)<Math.abs(best-s))best=i;i=full.indexOf(t,i+1)}return best}
+ function wrap(h){
+  const root=document.getElementById(h.a);if(!root||!root.matches('article.ch'))return false;
+  const ns=tnodes(root),full=ns.map(t=>t.data).join('');let s=h.s,e=h.e;
+  if(full.slice(s,e).slice(0,h.t.length)!==h.t||(h.t.length<3000&&e-s!==h.t.length)){if(!h.t)return false;const i=nearest(full,h.t,s);if(i<0)return false;s=h.s=i;e=h.e=i+h.t.length}
+  const out=[];let a=0;
+  for(const t of ns){
+   const L=t.length,x=Math.max(s,a),y=Math.min(e,a+L);
+   if(x<y&&!(t.data.slice(x-a,y-a).trim()===''&&BLK.test(t.parentElement.tagName))){
+    let n=t;if(x>a)n=n.splitText(x-a);if(y<a+L)n.splitText(y-x);
+    const m=document.createElement('mark');m.className='hl';m.dataset.id=h.id;m.dataset.c=h.c;n.replaceWith(m);m.append(n);out.push(m);
+   }
+   a+=L;if(a>=e)break;
+  }
+  if(!out.length)return false;els.set(h.id,out);paint(h);return true;
+ }
+ function unwrap(id){for(const m of els.get(id)||[]){const p=m.parentNode;if(!p)continue;while(m.firstChild)p.insertBefore(m.firstChild,m);m.remove();p.normalize()}els.delete(id)}
+ function paint(h){const ms=els.get(h.id)||[];ms.forEach(m=>{m.dataset.c=h.c;m.classList.remove('nt')});if(h.n.trim()&&ms.length)ms[ms.length-1].classList.add('nt')}
+ function render(){
+  for(const id of [...els.keys()])if(!H.has(id))unwrap(id);
+  lost.clear();
+  [...H.values()].sort((a,b)=>a.ts-b.ts).forEach(h=>{if(els.has(h.id))paint(h);else if(!wrap(h))lost.add(h.id)});
+  cnt.textContent=H.size;if(!ls.hidden)list();
+ }
+
+ /* saving: this browser always, your account when the page can reach it */
+ const say=t=>{st.textContent=t};
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ async function write(id,tries=0){
+  const h=H.get(id);
+  try{
+   if(h)await col.doc(id).set(body(h));else await col.doc(id).delete();
+   const c=H.get(id);if(c&&!c.sy){c.sy=true;saveLocal()}
+  }catch(e){
+   const code=e&&e.code;
+   if(code==='unavailable'&&!tries){await sleep(600+Math.random()*900);return write(id,1)}
+   say(code==='quota_exceeded'?'Your account storage is full. Delete some marks to keep syncing.':'Couldn’t sync that change. It’s saved in this browser.');
+  }
+ }
+ function push(id){
+  saveLocal();if(!col||pend.has(id))return;pend.add(id);
+  chain=chain.then(async()=>{pend.delete(id);busy=id;await write(id);busy=null});
+ }
+ function merge(docs,live){
+  const R=new Map();
+  for(const d of docs){const h=clean(Object.assign({},d.data(),{id:d.id}));if(h){h.sy=true;R.set(h.id,h)}}
+  const up=[];
+  for(const [id,h] of H)if(!R.has(id)&&live&&!pend.has(id)&&busy!==id){if(h.sy)H.delete(id);else up.push(id)}
+  for(const [id,h] of R)if(!pend.has(id)&&busy!==id)H.set(id,h);
+  render();saveLocal();up.forEach(push);
+  if(popId&&!H.has(popId))closePop(false);
+ }
+ (async()=>{
+  try{
+   const c=window.claude;if(!c||typeof c.use!=='function')return;
+   const [db,us]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!us)return;
+   const uid=await us.id();if(!uid)return;
+   col=db.collection('data/users/'+uid);
+   say('Connecting to your account…');
+   let tm=setTimeout(()=>say('Can’t reach your account yet. Marks are saved in this browser.'),10000);
+   col.onSnapshot(snap=>{const live=!snap.metadata.fromCache;if(live){clearTimeout(tm);say('Marks sync to your account.')}merge(snap.docs,live)},
+    e=>{clearTimeout(tm);col=null;say('Sync stopped. Marks are saved in this browser.')});
+  }catch(e){col=null}
+ })();
+
+ /* making marks */
+ function fromSel(){
+  if(!on||erase)return;
+  const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return;
+  const r=sel.getRangeAt(0),el=n=>n.nodeType===1?n:n.parentElement;
+  const root=el(r.startContainer).closest('article.ch')||el(r.endContainer).closest('article.ch');if(!root)return;
+  const ns=tnodes(root),full=ns.map(t=>t.data).join('');
+  let s=root.contains(r.startContainer)?off(root,ns,r.startContainer,r.startOffset):0;
+  let e=root.contains(r.endContainer)?off(root,ns,r.endContainer,r.endOffset):full.length;
+  while(s<e&&/\s/.test(full[s]))s++;while(e>s&&/\s/.test(full[e-1]))e--;
+  if(e-s<1)return;
+  sel.removeAllRanges();just=Date.now();
+  const h={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),a:root.id,s,e,t:full.slice(s,e).slice(0,3000),c:cur,n:'',ts:Date.now(),sy:false};
+  H.set(h.id,h);if(!wrap(h))lost.add(h.id);cnt.textContent=H.size;push(h.id);if(!ls.hidden)list();
+ }
+ function del(id){closePop(false);H.delete(id);unwrap(id);lost.delete(id);cnt.textContent=H.size;push(id);if(!ls.hidden)list()}
+ function set(id,p){const h=H.get(id);if(!h)return;Object.assign(h,p);paint(h);push(id);if(!ls.hidden)list()}
+
+ /* toolbar */
+ const pressC=(box,c)=>$$('button',box).forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));
+ const tone=()=>{document.body.style.setProperty('--mk',HEX[cur]);pressC($('#mk-sw'),erase?'':cur)};
+ const hintTxt=()=>{hint.textContent=erase?(coarse?'Tap a mark to erase it.':'Click a mark to erase it.'):coarse?'Press and hold to select text; it’s marked a moment after you stop. Tap a mark to add a note.':'Select text to mark it. Click a mark to add a note.'};
+ function mode(v){on=v;tg.setAttribute('aria-pressed',on);pan.hidden=!on;document.body.classList.toggle('mk-on',on);if(!on){erase=false;er.setAttribute('aria-pressed',false)}hintTxt();tone()}
+ tg.onclick=()=>mode(!on);
+ $$('#mk-sw button').forEach(b=>b.onclick=()=>{cur=b.dataset.c;erase=false;er.setAttribute('aria-pressed',false);try{localStorage.setItem(CK,cur)}catch(e){}hintTxt();tone()});
+ er.onclick=()=>{erase=!erase;er.setAttribute('aria-pressed',erase);hintTxt();tone()};
+ $('#mk-lo').onclick=()=>{ls.hidden=false;list();$('#mk-lx').focus()};
+ $('#mk-lx').onclick=()=>{ls.hidden=true;$('#mk-lo').focus()};
+
+ /* selection: mouse marks on release, touch marks once the selection settles */
+ document.addEventListener('touchstart',()=>{touch=true},{passive:true});
+ document.addEventListener('mouseup',e=>{if(on&&!(e.target instanceof Element&&e.target.closest('.mk-ui')))setTimeout(fromSel,0)});
+ document.addEventListener('keyup',e=>{if(on&&e.key==='Shift')fromSel()});
+ document.addEventListener('selectionchange',()=>{if(!on||!touch)return;clearTimeout(selT);selT=setTimeout(fromSel,900)});
+
+ /* clicking a mark */
+ document.addEventListener('click',e=>{
+  const t=e.target;if(!(t instanceof Element))return;
+  if(Date.now()-just<450&&t.closest('article.ch')){e.preventDefault();e.stopPropagation();return}
+  const m=t.closest('mark.hl');
+  if(!m){if(!pop.hidden&&!t.closest('#mk-pop'))closePop(true);return}
+  e.preventDefault();e.stopPropagation();
+  if(on&&erase)del(m.dataset.id);else openPop(m.dataset.id);
+ },true);
+
+ /* note popover */
+ function anchor(id){const ms=els.get(id);return ms&&ms.length?ms[ms.length-1]:null}
+ function openPop(id){
+  const h=H.get(id),m=anchor(id);if(!h||!m)return;
+  if(popId&&popId!==id)saveNote();
+  hide();noteOn=false;popId=id;nt.value=h.n;pressC($('#mk-pc'),h.c);pop.hidden=false;
+  const r=m.getBoundingClientRect(),w=pop.offsetWidth,ph=pop.offsetHeight;
+  let x=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8),y=r.bottom+10;if(y+ph>innerHeight-8&&r.top-ph-10>8)y=r.top-ph-10;
+  pop.style.left=(x+scrollX)+'px';pop.style.top=(y+scrollY)+'px';
+  if(!coarse)nt.focus({preventScroll:true});
+ }
+ function saveNote(){clearTimeout(ntT);const h=popId&&H.get(popId);if(h&&h.n!==nt.value)set(popId,{n:nt.value.slice(0,4000)})}
+ function closePop(save){if(pop.hidden)return;if(save)saveNote();const id=popId;popId=null;pop.hidden=true;return id}
+ nt.addEventListener('input',()=>{clearTimeout(ntT);ntT=setTimeout(saveNote,800)});
+ $$('#mk-pc button').forEach(b=>b.onclick=()=>{if(!popId)return;set(popId,{c:b.dataset.c});pressC($('#mk-pc'),b.dataset.c)});
+ $('#mk-del').onclick=()=>{if(popId)del(popId)};
+ $('#mk-ok').onclick=()=>closePop(true);
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!pop.hidden){const id=closePop(true),m=anchor(id);if(m)m.scrollIntoView({block:'nearest'})}else if(!ls.hidden){ls.hidden=true;$('#mk-lo').focus()}});
+
+ /* hovering a mark with a note shows the note */
+ document.addEventListener('mouseover',e=>{
+  const t=e.target;if(!(t instanceof Element)||t.closest('dfn'))return;
+  const m=t.closest('mark.hl');if(!m||popId===m.dataset.id)return;
+  const h=H.get(m.dataset.id);if(!h||!h.n.trim())return;
+  const b=document.createElement('b'),sp=document.createElement('span');b.textContent='Your note';sp.textContent=h.n;sp.style.whiteSpace='pre-wrap';
+  tip.replaceChildren(b,sp);place(m);noteOn=true;
+ });
+ document.addEventListener('mouseout',e=>{
+  if(!noteOn)return;const t=e.target,m=t instanceof Element&&t.closest('mark.hl');if(!m)return;
+  const r=e.relatedTarget,n=r instanceof Element&&r.closest('mark.hl');
+  if(!n||n.dataset.id!==m.dataset.id){hide();noteOn=false}
+ });
+
+ /* list of marks */
+ function list(){
+  const arts=$$('article.ch'),idx=id=>{const i=arts.findIndex(a=>a.id===id);return i<0?1e9:i};
+  const hs=[...H.values()].sort((a,b)=>idx(a.a)-idx(b.a)||a.s-b.s);
+  li.replaceChildren();
+  if(!hs.length){const p=document.createElement('p');p.className='mk-none';p.textContent='No marks yet. Turn on the marker and select some text.';li.append(p)}
+  let last=null;
+  for(const h of hs){
+   if(h.a!==last){last=h.a;const g=document.createElement('h5'),art=document.getElementById(h.a),hd=art&&art.matches('article.ch')&&art.querySelector('h3');g.textContent=hd?hd.textContent:'Other';li.append(g)}
+   const b=document.createElement('button'),bar=document.createElement('i'),tx=document.createElement('span'),q=document.createElement('q');
+   b.type='button';b.className='mk-it';bar.dataset.c=h.c;q.textContent=h.t.length>160?h.t.slice(0,157)+'…':h.t;tx.append(q);
+   if(h.n.trim()){const n=document.createElement('em');n.textContent=h.n;tx.append(n)}
+   if(lost.has(h.id)){const s=document.createElement('small');s.textContent='Not found on the page any more. Click to delete.';tx.append(s);b.onclick=()=>del(h.id)}
+   else b.onclick=()=>jump(h.id);
+   b.append(bar,tx);li.append(b);
+  }
+  clr.hidden=!hs.length;clr.textContent='Delete all marks';
+ }
+ function jump(id){
+  const ms=els.get(id);if(!ms||!ms.length)return;
+  if(innerWidth<900)ls.hidden=true;
+  ms[0].scrollIntoView({block:'center'});
+  $$('mark.fl').forEach(m=>m.classList.remove('fl'));ms.forEach(m=>m.classList.add('fl'));
+  clearTimeout(flT);flT=setTimeout(()=>ms.forEach(m=>m.classList.remove('fl')),1600);
+  setTimeout(()=>openPop(id),innerWidth<900?350:0);
+ }
+ clr.onclick=()=>{
+  if(clr.dataset.arm!=='1'){clr.dataset.arm='1';clr.textContent=`Click again to delete all ${H.size}`;clearTimeout(clrT);clrT=setTimeout(()=>{clr.dataset.arm='';clr.textContent='Delete all marks'},3500);return}
+  clr.dataset.arm='';clearTimeout(clrT);closePop(false);
+  for(const id of [...H.keys()]){H.delete(id);unwrap(id);push(id)}
+  lost.clear();cnt.textContent=0;list();
+ };
+
+ tone();hintTxt();render();
+ window.__MK={H,els,mode,fromSel,list};
+}
+
 /* ---------- boot ---------- */
 let adSet=()=>{},caLoad=()=>{},fxGo=()=>{};
-[()=>sd('sdh'),()=>sd('sd'),ppb,cflow,sorter,slope,mc,bond,mm,()=>{adSet=adas()},ib,lm,dt,bf,cr,sc,()=>{caLoad=ca()},()=>{fxGo=fxw()},bop,ppp].forEach(f=>{try{f()}catch(e){console.error(e)}});
+[()=>sd('sdh'),()=>sd('sd'),ppb,cflow,sorter,slope,mc,bond,mm,()=>{adSet=adas()},ib,lm,dt,bf,cr,sc,()=>{caLoad=ca()},()=>{fxGo=fxw()},bop,ppp,marker].forEach(f=>{try{f()}catch(e){console.error(e)}});
 $$('[data-go-ad]').forEach(b=>b.onclick=()=>{adSet(b.dataset.goAd);$('#ad').scrollIntoView({block:'center'})});
 $$('[data-ca]').forEach(b=>b.onclick=()=>{caLoad(b.dataset.ca);$('#ca-o').scrollIntoView({block:'center'})});
 $$('[data-fx]').forEach(b=>b.onclick=()=>fxGo(b.dataset.fx));
