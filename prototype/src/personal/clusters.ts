@@ -29,9 +29,11 @@ const CANDIDATES = 12; // valid spots compared per group; the one nearest the ce
 
 const isGame = (a: AppItem) => a.source !== 'app';
 
-/** Discord, Gmail, Chrome and the 3 most recently played games (spec §9.3). */
+/** Discord, Gmail, Chrome and the 3 most recently played games (spec §9.3). Chrome's desktop file is google-chrome. */
 export function centerSet(apps: AppItem[]): AppItem[] {
-  const fixed = ['discord', 'gmail', 'chrome'].map((id) => apps.find((a) => a.id === id)).filter((a): a is AppItem => !!a);
+  const fixed = [['discord'], ['gmail'], ['chrome', 'google-chrome']]
+    .map((ids) => apps.find((a) => ids.includes(a.id)))
+    .filter((a): a is AppItem => !!a);
   const games = apps
     .filter(isGame)
     .sort((a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0))

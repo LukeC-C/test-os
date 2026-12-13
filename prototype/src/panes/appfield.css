@@ -19,3 +19,4 @@
 }
 .drawer__panel p { color: var(--muted); }
 @keyframes drawer-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.appicon__img { width: 72%; height: 72%; object-fit: contain; pointer-events: none; }

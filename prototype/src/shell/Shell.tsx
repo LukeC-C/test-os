@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useConfigStore } from '../config/configStore';
 import Dial from '../dial/Dial';
-import OverlayPortal from '../host/OverlayPortal';
+import OverlayPortal, { LAUNCHER_NAME } from '../host/OverlayPortal';
+import Launcher from '../host/Launcher';
 import PermissionPrompt from '../host/PermissionPrompt';
 import { getHost } from '../host/useHost';
 import HomeScreen from '../home/HomeScreen';
@@ -60,6 +61,9 @@ export default function Shell() {
         <VolumeHud />
         <Toasts />
         <PermissionPrompt />
+      </OverlayPortal>
+      <OverlayPortal name={LAUNCHER_NAME}>
+        <Launcher />
       </OverlayPortal>
     </>
   );

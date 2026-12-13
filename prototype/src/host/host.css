@@ -27,3 +27,17 @@
 .permission-prompt__btn { padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: inherit; cursor: pointer; }
 .permission-prompt__btn--allow { border-color: var(--accent); }
 .web-pane__sleeping { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+
+.launcher {
+  position: fixed; left: 50%; top: 18%; transform: translateX(-50%); width: min(560px, 90vw);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.5); padding: 8px; z-index: 960;
+}
+.launcher__search { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: inherit; font: inherit; }
+.launcher__list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.launcher__item { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: var(--radius); cursor: pointer; }
+.launcher__item[aria-selected='true'] { background: rgb(255 255 255 / 0.08); }
+.launcher__kind { opacity: 0.6; font-size: 0.85em; }
+/* In its own window (the shell), the launcher fills it. */
+.wos-launcher .launcher { left: 0; top: 0; transform: none; width: 100%; box-sizing: border-box; }
+.wos-launcher .launcher__list { max-height: calc(100vh - 72px); }

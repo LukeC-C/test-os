@@ -26,6 +26,34 @@ export function overlayWindowOptions(display: Rectangle): BrowserWindowConstruct
   };
 }
 
+export const LAUNCHER_NAME = 'wos-launcher';
+const LAUNCHER = { width: 600, height: 440 };
+
+/**
+ * The launcher's window (design §6.8): like the overlay it floats above native apps without bringing the
+ * shell forward, but it must take the keyboard. On X11 a window made unfocusable is override-redirect for
+ * good (setFocusable can't undo it), so the launcher can't live in the overlay. Hidden until opened.
+ */
+export function launcherWindowOptions(display: Rectangle): BrowserWindowConstructorOptions {
+  return {
+    x: display.x + Math.round((display.width - LAUNCHER.width) / 2),
+    y: display.y + Math.round(display.height * 0.18),
+    ...LAUNCHER,
+    title: LAUNCHER_NAME,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    hasShadow: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    show: false,
+  };
+}
+
 /** A CSS-pixel box at `scale`, widened to whole device pixels so nothing is clipped. */
 export function scaleRect(r: Rect, scale: number): Rect {
   const x = Math.floor(r.x * scale);

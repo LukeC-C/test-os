@@ -50,7 +50,9 @@ function dispatch(a: ShortcutAction) {
       useMusicStore.getState().next();
       return;
     case 'launcher':
-      return; // the launcher arrives with native apps (Task 9)
+      shell.setDialOpen(false);
+      shell.setLauncherOpen(!shell.launcherOpen);
+      return;
   }
 }
 

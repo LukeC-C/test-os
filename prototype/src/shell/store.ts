@@ -27,6 +27,7 @@ interface ShellState {
   dialOpen: boolean;
   dialHover: number | 'center';
   lockMenuOpen: boolean;
+  launcherOpen: boolean;
   prereqPassed: WorkspaceId[];
   goHome(): void;
   openWorkspace(id: WorkspaceId): boolean;
@@ -41,6 +42,7 @@ interface ShellState {
   setDialOpen(b: boolean): void;
   setDialHover(h: number | 'center'): void;
   setLockMenuOpen(b: boolean): void;
+  setLauncherOpen(b: boolean): void;
   markPrereqPassed(ws: WorkspaceId): void;
 }
 
@@ -60,6 +62,7 @@ export const useShellStore = create<ShellState>()(
       dialOpen: false,
       dialHover: 'center',
       lockMenuOpen: false,
+      launcherOpen: false,
       prereqPassed: [],
 
       goHome: () => set({ view: { kind: 'home' }, lockMenuOpen: false }),
@@ -120,6 +123,7 @@ export const useShellStore = create<ShellState>()(
       setDialOpen: (b) => set({ dialOpen: b, ...(b ? {} : { dialHover: 'center' as const }) }),
       setDialHover: (h) => set({ dialHover: h }),
       setLockMenuOpen: (b) => set({ lockMenuOpen: b }),
+      setLauncherOpen: (b) => set({ launcherOpen: b }),
       markPrereqPassed: (ws) => {
         const p = get().prereqPassed;
         if (!p.includes(ws)) set({ prereqPassed: [...p, ws] });

@@ -122,6 +122,7 @@ const systemSchema = z.object({
   webApps: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), url: z.string().min(1), workspace: z.enum(workspaceIds) })),
 });
 export type SystemConfig = z.infer<typeof systemSchema>;
+export type WebApp = SystemConfig['webApps'][number];
 
 export interface AppConfig {
   system: SystemConfig;

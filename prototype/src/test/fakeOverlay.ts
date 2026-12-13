@@ -1,18 +1,31 @@
 /**
- * Stands in for the shell's overlay window in tests: window.open returns an iframe's window, so the
- * overlay document is real (it has a window for getByRole and jest-dom).
+ * Stands in for the shell's floating windows (the overlay, the launcher) in tests: window.open returns an
+ * iframe's window per window name, so each document is real (it has a window for getByRole and jest-dom).
  */
-export function installFakeOverlay(): { doc: Document; dispose(): void } {
-  const frame = document.createElement('iframe');
-  document.body.appendChild(frame);
-  const w = frame.contentWindow as Window & typeof globalThis;
-  const fake = { document: w.document, closed: false, close() {} };
-  vi.spyOn(window, 'open').mockReturnValue(fake as unknown as Window);
+export function installFakeOverlay(): { doc: Document; docOf(name: string): Document; dispose(): void } {
+  const fakes = new Map<string, { document: Document; closed: boolean; close(): void; frame: HTMLIFrameElement }>();
+  const fakeFor = (name: string) => {
+    let f = fakes.get(name);
+    if (!f) {
+      const frame = document.createElement('iframe');
+      document.body.appendChild(frame);
+      const w = frame.contentWindow as Window & typeof globalThis;
+      f = { document: w.document, closed: false, close() {}, frame };
+      fakes.set(name, f);
+    }
+    return f;
+  };
+  vi.spyOn(window, 'open').mockImplementation((_url, name) => fakeFor(String(name ?? '')) as unknown as Window);
   return {
-    doc: w.document,
+    get doc() {
+      return fakeFor('wos-overlay').document;
+    },
+    docOf: (name) => fakeFor(name).document,
     dispose() {
-      fake.closed = true; // the next test opens a fresh overlay
-      frame.remove();
+      for (const f of fakes.values()) {
+        f.closed = true; // the next test opens fresh windows
+        f.frame.remove();
+      }
     },
   };
 }

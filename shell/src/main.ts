@@ -2,8 +2,10 @@
 // Start it with --ozone-platform=x11 (VMware's clipboard bridge only speaks X11).
 import { app, BaseWindow, ipcMain, screen, WebContentsView, type BrowserWindow, type WebContents } from 'electron';
 import type { KeyFeedEvent, NavCommand, Rect, ViewSpec } from '../../prototype/src/host/bridge';
-import { OVERLAY_NAME, overlayShapes, overlayWindowOptions, setRegions } from './overlay';
+import { LAUNCHER_NAME, launcherWindowOptions, OVERLAY_NAME, overlayShapes, overlayWindowOptions, setRegions } from './overlay';
 import path from 'node:path';
+import { launchApp, listApps } from './apps';
+import { openInChrome } from './chrome';
 import { configDir, readLocal, watchLocal } from './config';
 import { connectKeysFeed, keysSocketPath } from './keysFeed';
 import { PagePolicies } from './pagePolicies';
@@ -127,51 +129,101 @@ function createShell(): void {
   ipcMain.on('wos:permissions:answer', fromUi((id: number, allow: boolean) => policies.answer(id, allow === true)));
   ipcMain.on('wos:downloads:show', fromUi((file: string) => policies.showInFolder(file)));
 
-  // The overlay window: the UI opens it itself (window.open, same origin) and renders into it. Nothing
-  // else may open a window from the shell UI.
+  // The overlay and launcher windows: the UI opens them itself (window.open, same origin) and renders
+  // into them. Nothing else may open a window from the shell UI.
   let overlay: BrowserWindow | null = null;
+  let launcher: BrowserWindow | null = null;
   let regions: Rect[] = [];
   let uiScale = 1;
-  ui.webContents.setWindowOpenHandler(({ frameName }) =>
-    frameName === OVERLAY_NAME
-      ? { action: 'allow', overrideBrowserWindowOptions: overlayWindowOptions(screen.getPrimaryDisplay().bounds) }
-      : { action: 'deny' },
-  );
+  let launcherOpen = false;
+  let shellHadFocus = false;
+  const live = (w: BrowserWindow | null): w is BrowserWindow => !!w && !w.isDestroyed();
+  const floatOptions = (name: string) => {
+    const display = screen.getPrimaryDisplay().bounds;
+    if (name === OVERLAY_NAME) return overlayWindowOptions(display);
+    if (name === LAUNCHER_NAME) return launcherWindowOptions(display);
+    return null;
+  };
+  ui.webContents.setWindowOpenHandler(({ frameName }) => {
+    const options = floatOptions(frameName);
+    return options ? { action: 'allow', overrideBrowserWindowOptions: options } : { action: 'deny' };
+  });
   ui.webContents.on('did-create-window', (child, { frameName }) => {
-    if (frameName !== OVERLAY_NAME) return void child.destroy();
-    overlay?.destroy();
-    overlay = child;
+    if (!floatOptions(frameName)) return void child.destroy();
     child.setAlwaysOnTop(true, 'screen-saver');
     child.setVisibleOnAllWorkspaces(true);
     child.webContents.setZoomFactor(uiScale);
-    child.on('page-title-updated', (ev) => ev.preventDefault()); // keep the title KWin's rule matches
-    setRegions(child, regions, uiScale);
-    child.on('closed', () => {
-      if (overlay === child) overlay = null;
-    });
+    child.on('page-title-updated', (ev) => ev.preventDefault()); // keep the title KWin's rules match
+    if (frameName === OVERLAY_NAME) {
+      overlay?.destroy();
+      overlay = child;
+      setRegions(child, regions, uiScale);
+      child.on('closed', () => {
+        if (overlay === child) overlay = null;
+      });
+    } else {
+      launcher?.destroy();
+      launcher = child;
+      if (launcherOpen) showLauncher();
+      child.on('closed', () => {
+        if (launcher === child) launcher = null;
+      });
+    }
   });
   ipcMain.on('wos:overlay:setRegions', fromUi((rects: Rect[]) => {
     regions = rects;
     if (overlay && !overlay.isDestroyed()) setRegions(overlay, rects, uiScale);
   }));
+  // The floating UI wants the keyboard: that's the launcher (design §6.8), which has its own window since
+  // the overlay can never take focus on X11. Hiding it hands the keyboard back to the shell if that is
+  // where it was; otherwise KWin gives it to the window below, the app the person was in.
+  function showLauncher(): void {
+    if (!live(launcher)) return;
+    launcher.show();
+    launcher.focus();
+    launcher.webContents.focus();
+  }
+  ipcMain.on('wos:overlay:setFocusable', fromUi((on: boolean) => {
+    if ((on === true) === launcherOpen) return;
+    launcherOpen = on === true;
+    if (launcherOpen) {
+      shellHadFocus = win.isFocused();
+      return showLauncher();
+    }
+    if (live(launcher)) launcher.hide();
+    if (shellHadFocus) {
+      win.focus();
+      ui.webContents.focus();
+    }
+  }));
+  // A reloaded UI starts with the launcher shut.
+  ui.webContents.on('did-navigate', () => {
+    launcherOpen = false;
+    if (live(launcher)) launcher.hide();
+  });
 
   // UI scale: the UI and the overlay zoom; every rectangle from the UI is in CSS pixels.
   ipcMain.on('wos:system:setUiScale', fromUi((scale: number) => {
     if (!(scale >= 0.5 && scale <= 3)) return;
     uiScale = scale;
     ui.webContents.setZoomFactor(scale);
-    if (overlay && !overlay.isDestroyed()) {
+    if (live(overlay)) {
       overlay.webContents.setZoomFactor(scale);
       setRegions(overlay, regions, scale);
     }
+    if (live(launcher)) launcher.webContents.setZoomFactor(scale);
     views.setScale(scale);
   }));
 
-  // The display changed size (the VMware window was resized): both windows take the new bounds.
+  // The display changed size (the VMware window was resized): every window takes the new bounds.
   screen.on('display-metrics-changed', () => {
     const b = screen.getPrimaryDisplay().bounds;
     win.setBounds(b);
-    if (overlay && !overlay.isDestroyed()) overlay.setBounds(b);
+    if (live(overlay)) overlay.setBounds(b);
+    if (live(launcher)) {
+      const o = launcherWindowOptions(b);
+      launcher.setBounds({ x: o.x!, y: o.y!, width: o.width!, height: o.height! });
+    }
   });
 
   // Real volume through wpctl; changes made elsewhere come back to the HUD.
@@ -199,11 +251,11 @@ function createShell(): void {
     raiseCount++;
   }));
 
-  ipcMain.handle('wos:apps:list', () => []);
-  for (const ch of [
-    'apps:launch', 'apps:openInChrome', 'apps:setLocked',
-    'overlay:setFocusable',
-  ]) stub(`wos:${ch}`);
+  // Native apps and the Chrome fallback (design §6.2, §6.4).
+  ipcMain.handle('wos:apps:list', (e) => (e.sender === ui.webContents ? listApps() : []));
+  ipcMain.on('wos:apps:launch', fromUi((id: string) => void launchApp(id)));
+  ipcMain.on('wos:apps:openInChrome', fromUi((ws: string, url: string) => void openInChrome(ws, url)));
+  stub('wos:apps:setLocked');
 
   exposeTestHooks({ consoleErrors, win, ui, views, overlayShapes, get raiseCount() { return raiseCount; } });
 }

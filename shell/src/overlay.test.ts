@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { overlayWindowOptions, scaleRect, setRegions } from './overlay';
+import { launcherWindowOptions, overlayWindowOptions, scaleRect, setRegions } from './overlay';
 
 describe('overlay window', () => {
   it('is a frameless, transparent, unfocusable window over the whole display', () => {
@@ -8,6 +8,17 @@ describe('overlay window', () => {
       x: 0, y: 0, width: 1920, height: 1080,
       frame: false, transparent: true, focusable: false, skipTaskbar: true, alwaysOnTop: true, title: 'wos-overlay',
     });
+  });
+
+  // On X11 an unfocusable window is override-redirect and can never take the keyboard, whatever
+  // setFocusable says later, so the launcher has a window of its own that can.
+  it('gives the launcher its own focusable, hidden, always-on-top window, centred near the top', () => {
+    const o = launcherWindowOptions({ x: 100, y: 0, width: 1920, height: 1080 });
+    expect(o).toMatchObject({
+      x: 100 + (1920 - 600) / 2, y: Math.round(1080 * 0.18), width: 600, height: 440,
+      frame: false, transparent: true, skipTaskbar: true, alwaysOnTop: true, show: false, title: 'wos-launcher',
+    });
+    expect(o.focusable).not.toBe(false);
   });
 
   it('takes input only inside the shown overlays, and none when nothing shows', () => {

@@ -22,6 +22,8 @@ let bridge: FakeBridge;
 let overlayDoc: Document;
 let fakeWin: FakeWin | null = null;
 let frame: HTMLIFrameElement | null = null;
+let launcherFrame: HTMLIFrameElement | null = null;
+let launcherWin: FakeWin | null = null;
 const box = { x: 900, y: 700, left: 900, top: 700, width: 340, height: 120, right: 1240, bottom: 820, toJSON() {} } as DOMRect;
 
 const openSchool = () => {
@@ -34,9 +36,11 @@ beforeEach(() => {
 });
 afterEach(() => {
   if (fakeWin) fakeWin.closed = true; // the next test opens a fresh overlay
-  fakeWin = null;
+  if (launcherWin) launcherWin.closed = true;
+  fakeWin = launcherWin = null;
   frame?.remove();
-  frame = null;
+  launcherFrame?.remove();
+  frame = launcherFrame = null;
   delete window.wos;
   vi.restoreAllMocks();
   vi.useRealTimers();
@@ -52,7 +56,11 @@ function withHost() {
   overlayDoc = w.document;
   vi.spyOn(w.HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(box);
   fakeWin = { document: overlayDoc, closed: false, close: vi.fn() } as unknown as FakeWin;
-  vi.spyOn(window, 'open').mockReturnValue(fakeWin);
+  // The launcher's window is another one (it can take the keyboard; the overlay can't).
+  launcherFrame = document.createElement('iframe');
+  document.body.appendChild(launcherFrame);
+  launcherWin = { document: launcherFrame.contentWindow!.document, closed: false, close: vi.fn() } as unknown as FakeWin;
+  vi.spyOn(window, 'open').mockImplementation((_url, name) => (name === 'wos-launcher' ? launcherWin : fakeWin));
 }
 const regions = () => bridge.calls['overlay.setRegions'] ?? [];
 // Shell.tsx puts the music overlay in the portal; these tests do the same on their own.
@@ -89,8 +97,7 @@ describe('with a host', () => {
     useAgentStore.getState().pushPopup({ id: 'p1', workspaceId: 'school', agentId: 'email', text: 'Timetable posted', at: 1 });
     openSchool();
     render(<App />);
-    expect(window.open).toHaveBeenCalledTimes(1);
-    expect(window.open).toHaveBeenCalledWith('', 'wos-overlay');
+    expect(vi.mocked(window.open).mock.calls.filter(([, name]) => name === 'wos-overlay')).toHaveLength(1);
     expect(overlayDoc.title).toBe('wos-overlay');
     const o = within(overlayDoc.body);
     expect(o.getByTestId('music-overlay')).toBeInTheDocument();
