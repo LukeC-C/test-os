@@ -73,6 +73,14 @@ describe('WebPane', () => {
     expect(useWebStore.getState().lastUrl).toEqual({});
   });
 
+  it('a sleeping view says so in its slot until it wakes', () => {
+    render(lms);
+    act(() => bridge.emit.view({ type: 'state', state: state('school:browser:t1', { asleep: true }) }));
+    expect(screen.getByText('Sleeping')).toBeInTheDocument();
+    act(() => bridge.emit.view({ type: 'state', state: state('school:browser:t1', { loading: true }) }));
+    expect(screen.queryByText('Sleeping')).toBeNull();
+  });
+
   it('is the placeholder without a host', () => {
     delete window.wos;
     render(lms);

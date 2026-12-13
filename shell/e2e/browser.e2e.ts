@@ -3,7 +3,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { startFixture, type Fixture } from './fixtures/server';
-import { inView, launchShell, openSeeded, overlayPage, tempHome, until, type Shell } from './launch';
+import { inView, launchShell, openSeeded, overlayPage, switchWorkspace, tempHome, until, type Shell } from './launch';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -69,11 +69,7 @@ it("downloads land in ~/Downloads, and Work's in ~/Downloads/Work", async () => 
   await until(async () => existsSync(path.join(shell!.home, 'Downloads', 'file.txt')), Boolean, 'School download');
   expect(await (await overlayPage(shell)).getByText('Downloaded file.txt').count()).toBeGreaterThan(0);
 
-  await shell.ui.keyboard.down('Control');
-  await shell.ui.keyboard.down('Meta');
-  await shell.ui.keyboard.up('Meta');
-  await shell.ui.keyboard.up('Control');
-  await shell.ui.locator('nav[aria-label="Open workspaces"] button[aria-label="Work"]').click();
+  await switchWorkspace(shell, 'Work');
   await loaded(shell, 'work:workTabs');
   await inView(shell, 'work:workTabs', "document.getElementById('dl').click(); 1");
   await until(async () => existsSync(path.join(shell!.home, 'Downloads', 'Work', 'file.txt')), Boolean, 'Work download');

@@ -88,6 +88,15 @@ export async function openSeeded(s: Shell, ws: string, open: string[]): Promise<
   await s.ui.locator(`nav[aria-label="Open workspaces"] button[aria-label="${ws[0].toUpperCase()}${ws.slice(1)}"]`).click();
 }
 
+/** Goes Home (Ctrl+Super) and opens the named Workspace from the open-Workspaces row. */
+export async function switchWorkspace(s: Shell, name: string): Promise<void> {
+  await s.ui.keyboard.down('Control');
+  await s.ui.keyboard.down('Meta');
+  await s.ui.keyboard.up('Meta');
+  await s.ui.keyboard.up('Control');
+  await s.ui.locator(`nav[aria-label="Open workspaces"] button[aria-label="${name}"]`).click();
+}
+
 /** Runs `code` in a web view's page, as if from a click (so pop-ups and screen share are allowed). */
 export function inView(s: Shell, id: string, code: string): Promise<Any> {
   return s.app.evaluate(

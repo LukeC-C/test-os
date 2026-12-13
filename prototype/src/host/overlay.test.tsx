@@ -14,6 +14,7 @@ import { useToastStore } from '../ui/toastStore';
 import WorkspacePopups from '../workspace/WorkspacePopups';
 import { useAgentStore } from '../agents/agentStore';
 import { useFreezeStore } from './freeze';
+import { useWebStore } from './webStore';
 import OverlayPortal from './OverlayPortal';
 
 type FakeWin = Window & { closed: boolean };
@@ -196,5 +197,22 @@ describe('with a host', () => {
     useConfigStore.getState().applyRaw({ ...raw, system: { ...(raw.system as object), uiScale: 1.25 } });
     render(<App />);
     expect(bridge.calls['system.setUiScale']).toEqual([[1.25]]);
+  });
+
+  it('sends the configured sleep timeout to the shell', () => {
+    const raw = defaultRaw();
+    useConfigStore.getState().applyRaw({ ...raw, system: { ...(raw.system as object), sleepAfterMin: 3 } });
+    render(<App />);
+    expect(bridge.calls['system.setSleepAfterMin']).toEqual([[3]]);
+  });
+
+  it("keeps up with views whose pane isn't on screen", () => {
+    render(<App />);
+    const state = { id: 'school:browser:t1', url: 'https://bg.test/', title: 'Background', favicon: null, loading: false, canGoBack: false, canGoForward: false };
+    act(() => bridge.emit.view({ type: 'state', state: { ...state, asleep: true } }));
+    expect(useWebStore.getState().titles['school:browser:t1']).toBe('Background');
+    expect(useWebStore.getState().asleep['school:browser:t1']).toBe(true);
+    act(() => bridge.emit.view({ type: 'state', state: { ...state, asleep: false } }));
+    expect(useWebStore.getState().asleep['school:browser:t1']).toBeFalsy();
   });
 });

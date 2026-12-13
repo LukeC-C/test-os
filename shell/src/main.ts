@@ -79,6 +79,8 @@ function createShell(): void {
   const views = new ViewManager(win, (ev) => toUi('wos:views:event', ev), {
     prepareSession: (ses, ws) => policies.prepare(ses, ws),
     focusUi: () => ui.webContents.focus(),
+    // Tests drive the sleep check themselves (__wos.views.tick), with their own clock.
+    ...(process.env.WOS_TEST === '1' ? { every: () => {} } : {}),
   });
   const fromUi = <A extends unknown[]>(fn: (...a: A) => void) => (e: Electron.IpcMainEvent, ...a: A) => {
     if (e.sender === ui.webContents) fn(...a);
@@ -93,6 +95,9 @@ function createShell(): void {
   ipcMain.on('wos:views:close', fromUi((prefix: string) => views.close(prefix)));
   ipcMain.on('wos:views:nav', fromUi((id: string, cmd: NavCommand) => views.nav(id, cmd)));
   ipcMain.on('wos:views:freeze', fromUi((on: boolean) => void views.freeze(on)));
+  ipcMain.on('wos:system:setSleepAfterMin', fromUi((min: number) => {
+    if (Number.isInteger(min) && min >= 1) views.setSleepAfter(min * 60_000);
+  }));
   ipcMain.on('wos:permissions:answer', fromUi((id: number, allow: boolean) => policies.answer(id, allow === true)));
   ipcMain.on('wos:downloads:show', fromUi((file: string) => policies.showInFolder(file)));
 

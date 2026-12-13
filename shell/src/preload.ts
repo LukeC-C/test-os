@@ -30,6 +30,7 @@ const bridge: WosBridge = {
     onVolume: (cb) => listen('wos:system:volume', cb),
     raise: send('wos:system:raise'),
     setUiScale: send('wos:system:setUiScale'),
+    setSleepAfterMin: send('wos:system:setSleepAfterMin'),
   },
   apps: {
     list: () => ipcRenderer.invoke('wos:apps:list'),

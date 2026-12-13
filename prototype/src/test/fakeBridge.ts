@@ -71,6 +71,7 @@ export function fakeBridge(opts: { local?: unknown; error?: string | null; apps?
       onVolume: volume.on,
       raise: record('system.raise'),
       setUiScale: record('system.setUiScale'),
+      setSleepAfterMin: record('system.setSleepAfterMin'),
     },
     apps: {
       list: async () => opts.apps ?? [],

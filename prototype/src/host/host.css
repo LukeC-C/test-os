@@ -26,3 +26,4 @@
 .permission-prompt__actions { display: flex; justify-content: flex-end; gap: 8px; }
 .permission-prompt__btn { padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: transparent; color: inherit; cursor: pointer; }
 .permission-prompt__btn--allow { border-color: var(--accent); }
+.web-pane__sleeping { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }

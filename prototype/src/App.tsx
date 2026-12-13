@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useConfigStore } from './config/configStore';
 import { clearSeedsOnce, useDemo } from './config/demo';
 import { getHost } from './host/useHost';
+import { useWebStore } from './host/webStore';
 import './config/load';
 import './workspace/panes';
 import { registerReplyGuard, startMockRuntime } from './agents/runtime';
@@ -16,6 +17,10 @@ export default function App() {
   const uiScale = useConfigStore((s) => s.config.system.uiScale);
   // The shell zooms its UI and overlay to the configured scale (design §6.5).
   useEffect(() => getHost()?.system.setUiScale(uiScale), [uiScale]);
+  const sleepAfterMin = useConfigStore((s) => s.config.system.sleepAfterMin);
+  useEffect(() => getHost()?.system.setSleepAfterMin(sleepAfterMin), [sleepAfterMin]);
+  // Titles, last pages and sleep follow every view, also those whose pane isn't on screen.
+  useEffect(() => getHost()?.views.onEvent((e) => e.type === 'state' && useWebStore.getState().applyState(e.state)), []);
   // Demo on: the scripted agents run. Off (the shell): no fake agent output, and the sample seeds go once.
   useEffect(() => {
     if (demo) return startMockRuntime();

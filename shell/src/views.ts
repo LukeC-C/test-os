@@ -1,13 +1,16 @@
 // Real web views: one WebContentsView per pane or tab, placed over the slot the UI reports for it.
-import { session, WebContentsView, type BaseWindow, type BrowserWindow, type Session, type WebContents } from 'electron';
+import { session, WebContentsView, type BaseWindow, type BrowserWindow, type NavigationEntry, type Session, type WebContents } from 'electron';
+import os from 'node:os';
 import type { WorkspaceId } from '../../prototype/src/config/schema';
 import type { NavCommand, Rect, ViewEvent, ViewSpec, ViewState } from '../../prototype/src/host/bridge';
 import { scaleRect } from './overlay';
-import { setCapturing } from './permissions';
+import { isCapturing, setCapturing } from './permissions';
+import { pickSleepers, type ViewInfo as SleepInfo } from './sleep';
 import { chromeUserAgent, isShellUrl, matchesPrefix, newWindowAction, paneKey, partitionFor } from './viewPolicy';
 
 interface Entry {
-  view: WebContentsView;
+  /** Null while asleep: the page is closed, and `saved` says where it was. */
+  view: WebContentsView | null;
   spec: ViewSpec;
   partition: string;
   /** The UI wants it shown. */
@@ -15,15 +18,24 @@ interface Entry {
   /** It's actually on screen (not while frozen). */
   drawn: boolean;
   favicon: string | null;
+  /** When the UI last stopped showing it. */
+  lastVisibleAt: number;
+  saved: { url: string; title: string; entries: NavigationEntry[]; index: number } | null;
 }
 
-export interface ViewInfo { id: string; visible: boolean; drawn: boolean; bounds: Rect; partition: string; url: string }
+export interface ViewInfo { id: string; visible: boolean; drawn: boolean; asleep: boolean; bounds: Rect; partition: string; url: string }
+
+const SLEEP_CHECK_MS = 30_000;
 
 export interface ViewHooks {
   /** Sets up a Workspace's session the first time a view uses it: permissions and downloads (main.ts). */
   prepareSession?(ses: Session, ws: WorkspaceId): void;
   /** Gives keyboard focus back to the shell UI, for Ctrl+L and Ctrl+F. */
   focusUi?(): void;
+  /** The sleep check's clock, memory test and timer; tests replace them. */
+  now?(): number;
+  memoryLow?(): boolean;
+  every?(fn: () => void, ms: number): void;
 }
 
 /** Guards a page against the shell's own origin, whoever starts the navigation (design §7.6). */
@@ -44,24 +56,77 @@ export class ViewManager {
   private frozen = false;
   private freezeGen = 0;
   private scale = 1;
+  private sleepAfterMs = 10 * 60_000;
+  private now: () => number;
+  private memoryLow: () => boolean;
 
-  constructor(private win: BaseWindow, private send: (e: ViewEvent) => void, private hooks: ViewHooks = {}) {}
+  constructor(private win: BaseWindow, private send: (e: ViewEvent) => void, private hooks: ViewHooks = {}) {
+    this.now = hooks.now ?? Date.now;
+    this.memoryLow = hooks.memoryLow ?? (() => os.freemem() / os.totalmem() < 0.15);
+    const every = hooks.every ?? ((fn, ms) => void setInterval(fn, ms).unref());
+    every(() => this.tick(), SLEEP_CHECK_MS);
+  }
 
-  /** Creates the view if needed, places it, and shows it above the shell UI (later, if frozen). */
+  /** Creates the view if needed (or wakes it), places it, and shows it above the shell UI (later, if frozen). */
   show(spec: ViewSpec): void {
     let e = this.views.get(spec.id);
     if (!e) e = this.create(spec);
     e.spec = spec;
-    e.view.setBounds(scaleRect(spec.rect, this.scale));
+    if (!e.view) this.build(e);
+    e.view!.setBounds(scaleRect(spec.rect, this.scale));
     e.visible = true;
+    e.lastVisibleAt = this.now();
     if (!this.frozen) this.draw(e, true);
   }
 
   hide(id: string): void {
     const e = this.views.get(id);
     if (!e) return;
+    if (e.visible) e.lastVisibleAt = this.now();
     e.visible = false;
     this.draw(e, false);
+  }
+
+  /** The configured system.sleepAfterMin, from the UI. */
+  setSleepAfter(ms: number): void {
+    this.sleepAfterMs = ms;
+  }
+
+  /** The sleep check (design §7.4), every 30 s: puts the views pickSleepers names to sleep. */
+  tick(now = this.now(), memoryLow = this.memoryLow()): string[] {
+    const infos: SleepInfo[] = [...this.views].map(([id, e]) => ({
+      id,
+      visible: e.visible,
+      lastVisibleAt: e.lastVisibleAt,
+      keepAwake: e.spec.keepAwake,
+      audible: e.view ? e.view.webContents.isCurrentlyAudible() : false,
+      capturing: isCapturing(id),
+      asleep: !e.view,
+    }));
+    const ids = pickSleepers(infos, now, this.sleepAfterMs, memoryLow);
+    for (const id of ids) this.sleep(id);
+    return ids;
+  }
+
+  /** Closes a hidden view's page but keeps its place: its spec, its history, and where it was. */
+  sleep(id: string): void {
+    const e = this.views.get(id);
+    if (!e?.view || e.visible) return;
+    const view = e.view;
+    const wc = view.webContents;
+    if (!wc.isDestroyed()) {
+      const h = wc.navigationHistory;
+      e.saved = { url: wc.getURL() || e.spec.url, title: wc.getTitle(), entries: h.getAllEntries(), index: h.getActiveIndex() };
+    }
+    const state: ViewState = wc.isDestroyed()
+      ? { id, url: e.spec.url, title: '', favicon: e.favicon, loading: false, canGoBack: false, canGoForward: false, asleep: true }
+      : { ...this.stateOf(id, e), loading: false, asleep: true };
+    e.view = null;
+    e.drawn = false;
+    setCapturing(id, false);
+    this.win.contentView.removeChildView(view);
+    if (!wc.isDestroyed()) wc.close();
+    this.send({ type: 'state', state });
   }
 
   /**
@@ -77,9 +142,9 @@ export class ViewManager {
       return;
     }
     await Promise.all(
-      [...this.views].filter(([, e]) => e.drawn).map(async ([id, e]) => {
+      [...this.views].filter(([, e]) => e.drawn && e.view).map(async ([id, e]) => {
         try {
-          const img = await e.view.webContents.capturePage();
+          const img = await e.view!.webContents.capturePage();
           if (current() && !img.isEmpty()) this.send({ type: 'snapshot', id, dataUrl: img.toDataURL() });
         } catch {
           /* a view that can't be captured just leaves its slot empty */
@@ -92,7 +157,7 @@ export class ViewManager {
   /** The UI's zoom: rectangles arrive in CSS pixels and are placed in window pixels. */
   setScale(scale: number): void {
     this.scale = scale;
-    for (const e of this.views.values()) e.view.setBounds(scaleRect(e.spec.rect, scale));
+    for (const e of this.views.values()) e.view?.setBounds(scaleRect(e.spec.rect, scale));
   }
 
   /** Hides every view: the shell UI reloaded, and its panes will report what to show again. */
@@ -108,15 +173,15 @@ export class ViewManager {
       if (!matchesPrefix(id, prefix)) continue;
       this.views.delete(id);
       setCapturing(id, false);
+      if (!e.view) continue;
       this.win.contentView.removeChildView(e.view);
       if (!e.view.webContents.isDestroyed()) e.view.webContents.close();
     }
   }
 
   nav(id: string, cmd: NavCommand): void {
-    const e = this.views.get(id);
-    if (!e) return;
-    const wc = e.view.webContents;
+    const wc = this.views.get(id)?.view?.webContents;
+    if (!wc) return;
     switch (cmd.type) {
       case 'go':
         this.load(wc, cmd.url);
@@ -150,20 +215,21 @@ export class ViewManager {
       id,
       visible: e.visible,
       drawn: e.drawn,
-      bounds: e.view.getBounds(),
+      asleep: !e.view,
+      bounds: e.view?.getBounds() ?? scaleRect(e.spec.rect, this.scale),
       partition: e.partition,
-      url: e.view.webContents.getURL(),
+      url: e.view ? e.view.webContents.getURL() : (e.saved?.url ?? e.spec.url),
     }));
   }
 
   contentsOf(id: string): WebContents | undefined {
-    return this.views.get(id)?.view.webContents;
+    return this.views.get(id)?.view?.webContents;
   }
 
   /** The view id showing `wc`, if it's one of ours (a pop-up isn't). */
   idOf(wc: WebContents | null | undefined): string | undefined {
     if (!wc) return undefined;
-    for (const [id, e] of this.views) if (e.view.webContents === wc) return id;
+    for (const [id, e] of this.views) if (e.view?.webContents === wc) return id;
     return undefined;
   }
 
@@ -179,7 +245,20 @@ export class ViewManager {
   }
 
   private create(spec: ViewSpec): Entry {
-    const partition = partitionFor(spec.workspace);
+    const entry: Entry = {
+      view: null, spec, partition: partitionFor(spec.workspace), visible: false, drawn: false, favicon: null,
+      lastVisibleAt: this.now(), saved: null,
+    };
+    this.views.set(spec.id, entry);
+    return entry;
+  }
+
+  /**
+   * Gives an entry its page: a new one at the spec's URL, or a woken one back where it was, history and
+   * all. Hidden views keep Electron's default background throttling (design §7.4).
+   */
+  private build(entry: Entry): void {
+    const { spec, partition } = entry;
     const view = new WebContentsView({
       webPreferences: {
         session: this.sessionFor(partition, spec.workspace),
@@ -189,9 +268,8 @@ export class ViewManager {
         webviewTag: false,
       },
     });
-    const entry: Entry = { view, spec, partition, visible: false, drawn: false, favicon: null };
+    entry.view = view;
     view.setVisible(false);
-    this.views.set(spec.id, entry);
     const wc = view.webContents;
     wc.setUserAgent(chromeUserAgent(wc.getUserAgent()));
 
@@ -227,8 +305,8 @@ export class ViewManager {
     wc.on('did-navigate', () => setCapturing(id, false));
 
     const emit = () => {
-      if (wc.isDestroyed() || this.views.get(spec.id) !== entry) return;
-      this.send({ type: 'state', state: this.stateOf(spec.id, entry) });
+      if (wc.isDestroyed() || this.views.get(id) !== entry || entry.view?.webContents !== wc) return;
+      this.send({ type: 'state', state: this.stateOf(id, entry) });
     };
     wc.on('did-navigate', emit);
     wc.on('did-navigate-in-page', emit);
@@ -240,8 +318,13 @@ export class ViewManager {
       emit();
     });
 
-    this.load(wc, spec.url);
-    return entry;
+    const saved = entry.saved;
+    entry.saved = null;
+    if (saved && saved.entries.length > 0 && !saved.entries.some((n) => isShellUrl(n.url))) {
+      wc.navigationHistory.restore({ entries: saved.entries, index: saved.index }).catch(() => this.load(wc, saved.url));
+    } else {
+      this.load(wc, saved?.url ?? spec.url);
+    }
   }
 
   private popupOptions(): Electron.BrowserWindowConstructorOptions {
@@ -267,6 +350,10 @@ export class ViewManager {
   }
 
   private draw(e: Entry, on: boolean): void {
+    if (!e.view) {
+      e.drawn = false;
+      return;
+    }
     if (on) {
       e.view.setVisible(true);
       this.win.contentView.addChildView(e.view); // re-adding moves it to the top
@@ -284,7 +371,7 @@ export class ViewManager {
   }
 
   private stateOf(id: string, e: Entry): ViewState {
-    const wc = e.view.webContents;
+    const wc = e.view!.webContents;
     return {
       id,
       url: wc.getURL(),

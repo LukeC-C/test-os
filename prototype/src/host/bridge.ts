@@ -23,7 +23,7 @@ export interface WosBridge {
   config: { initial(): { local: unknown; error: string | null }; onLocal(cb: (local: unknown, error: string | null) => void): () => void };
   views: { show(spec: ViewSpec): void; hide(id: string): void; close(prefix: string): void; nav(id: string, cmd: NavCommand): void; freeze(on: boolean): void; onEvent(cb: (e: ViewEvent) => void): () => void };
   keys: { onEvent(cb: (e: KeyFeedEvent) => void): () => void };
-  system: { setVolume(v: number): void; onVolume(cb: (v: number) => void): () => void; raise(): void; setUiScale(scale: number): void };
+  system: { setVolume(v: number): void; onVolume(cb: (v: number) => void): () => void; raise(): void; setUiScale(scale: number): void; setSleepAfterMin(min: number): void };
   apps: { list(): Promise<DesktopApp[]>; launch(id: string): void; openInChrome(ws: WorkspaceId, url: string): void; setLocked(set: LockedSet): void };
   overlay: { setRegions(rects: Rect[]): void; setFocusable(on: boolean): void };
   permissions: { onRequest(cb: (r: PermissionRequest) => void): () => void; answer(id: number, allow: boolean): void };

@@ -27,6 +27,7 @@ export default function WebPane({ viewId, workspace, url, keepAwake, tabsIn }: W
   const frozen = useFreezeStore((s) => s.frozen);
   const blur = useFreezeStore((s) => s.blur);
   const snapshot = useFreezeStore((s) => s.snapshots[viewId]);
+  const asleep = useWebStore((s) => s.asleep[viewId] === true);
   const [live, setLive] = useState<ViewState | null>(null);
   const [addr, setAddr] = useState(() => useWebStore.getState().lastUrl[viewId] ?? url);
   const editing = useRef(false);
@@ -183,6 +184,7 @@ export default function WebPane({ viewId, workspace, url, keepAwake, tabsIn }: W
         </div>
       )}
       <div className="web-pane" ref={slot} data-view-id={viewId}>
+        {asleep && !(frozen && snapshot) && <div className="web-pane__sleeping">Sleeping</div>}
         {frozen && snapshot && (
           <img className={`web-pane__snapshot${blur ? ' web-pane__snapshot--blur' : ''}`} src={snapshot} alt="" draggable={false} />
         )}
