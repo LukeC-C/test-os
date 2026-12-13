@@ -33,6 +33,8 @@ Start the VM. It boots the ISO into a text console. Run:
 curl -L https://raw.githubusercontent.com/LukeC-C/test-os/refs/heads/claude/cool-brahmagupta-7tem7g/os/install.sh | sudo bash -s wos-riskcheck
 ```
 
+To go straight to the full system on a new VM, end the command with `wos-vm` instead of `wos-riskcheck`.
+
 It asks you to type `yes` before it erases the VM's disk, installs, then asks for a password for the `wos` user. When it says Done:
 1. **VM > Settings > CD/DVD**: uncheck "Connected" (or remove the ISO).
 2. Reboot (`sudo reboot`).
@@ -63,6 +65,8 @@ plasma-apply-lookandfeel --apply org.wos.desktop --resetLayout
 ```
 
 Sign out and back in. The shell starts with the session. If it crashes 3 times in a minute it stays down and a notification says so; Ctrl+Alt+T still opens a terminal.
+
+Then work through [ACCEPTANCE.md](ACCEPTANCE.md) and paste its report back.
 
 After that, `wos-update` pulls, rebuilds and restarts the shell. It pulls `claude/cool-brahmagupta-7tem7g` unless `~/.config/workspace-os/branch` names another branch.
 

@@ -28,6 +28,28 @@ Open the URL Vite prints (usually `http://localhost:5173`).
 
 The smoke script uses the Playwright that's already on the machine. It isn't a package dependency.
 
+## Run it inside the shell
+
+Phase 2 wraps this UI in an Electron shell (`../shell`) with real web panes, real app launching and the global keys. On a Linux desktop with X11 or XWayland:
+
+```bash
+cd ../shell && npm install
+```
+
+```bash
+npm run dev
+```
+
+| Command (in `shell/`) | What it does |
+|---|---|
+| `npm run dev` | Builds this UI and the shell, then opens the shell |
+| `WOS_UI_URL=http://localhost:5173 npm run dev` | Loads the UI from a running `npm run dev` here instead, for hot reload |
+| `npm test` | The shell's unit tests (Vitest) |
+| `npm run e2e` | Builds everything, then drives the real shell under `xvfb-run` (Playwright) |
+| `npm run typecheck` | TypeScript, no output |
+
+In the shell, real names go in `~/.config/workspace-os/local.json` (or `$WOS_CONFIG_DIR/local.json`), same format as `src/config/local.json`. The shell watches it and applies changes live. The global keys come from the keys daemon, which the NixOS build runs as a system service. Without it the UI falls back to its own key handling (the Alt stand-in above), which only works while the shell window has focus.
+
 ## Keys
 
 Browsers keep the Windows key for themselves, so **Alt stands in for Win**. Click **Full screen** on Home and the prototype also tries the Keyboard Lock API, which lets the real Win key through in Chromium.

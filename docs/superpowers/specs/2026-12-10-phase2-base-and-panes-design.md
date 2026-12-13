@@ -162,6 +162,8 @@ Before the rest is built, the owner installs a minimal version of the flake: Pla
 
 The results decide the fallbacks and are written into this doc.
 
+**Results (2026-12-13): pending.** The owner hasn't run the risk check yet, so no fallback is applied. The full system (`wos-vm`) is built so the checks can run on it too: each check that fails gets its fallback from the table, one commit each. Until then every check is treated as passing.
+
 ### 6.8 Locks on native apps and the launcher [owner + call]
 - **Lock In** (School, Work, Design): windows of apps tagged to any other Workspace hide and can't be launched until the timer ends. Admin-tagged apps stay available.
 - **Lock Out** (Personal, Shopping): windows of apps tagged to that Workspace hide and can't be launched until the timer ends.
@@ -320,6 +322,11 @@ When off:
 
 ## 14. Changelog
 
+- **2026-12-13 (build):** steps 1–2 built. Changes from the plan, found while building:
+  - Plasma reads global shortcuts only from the user's own file, so they're written there at each sign-in, not in `/etc/xdg`;
+  - the shell's window class comes from its package name, so the Nix wrapper launches the app folder;
+  - the Alt+Space launcher is its own window (the overlay can't take keyboard focus), with its own KWin rule;
+  - risk-check results are still pending; the acceptance checklist is in `os/ACCEPTANCE.md`.
 - **2026-12-13 (plan):** approved; builder's rulings made while planning (details in the plan's Global Constraints):
   - a small keys daemon reading raw input replaces keyd, KWin bindings and `wosctl`;
   - the overlay window shares the UI's state directly (same-origin child window), with no sync;
