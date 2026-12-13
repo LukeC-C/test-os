@@ -1,6 +1,6 @@
 # Phase 2, steps 1–2: VM base and real browser panes — Design
 
-**Status:** for the owner's review (2026-12-13). Owner answers from 2026-12-13 are folded in.
+**Status:** approved by the owner (2026-12-13). Implementation plan: [2026-12-13-phase2-base-and-panes.md](../plans/2026-12-13-phase2-base-and-panes.md).
 **Parent spec:** [Workspace OS design](2026-12-09-workspace-os-design.md) (v0.6). Where this doc is silent, the parent spec holds.
 
 Markers follow the parent spec: **[owner]** decided by the owner, **[call]** Claude's proposal (listed in §13 for review).
@@ -320,6 +320,14 @@ When off:
 
 ## 14. Changelog
 
+- **2026-12-13 (plan):** approved; builder's rulings made while planning (details in the plan's Global Constraints):
+  - a small keys daemon reading raw input replaces keyd, KWin bindings and `wosctl`;
+  - the overlay window shares the UI's state directly (same-origin child window), with no sync;
+  - `webApps` sits under `system`;
+  - launching an app that's already running relies on the app's own single-instance behaviour;
+  - the flake sits at the repo root;
+  - display scale is `system.uiScale`;
+  - known gap: Win+Ctrl+scroll over a native app may also zoom that app.
 - **2026-12-13:** owner's answers to the builder check:
   - locks apply to native apps now, with an Alt+Space launcher;
   - the Work session is fully persistent, like a normal browser;
