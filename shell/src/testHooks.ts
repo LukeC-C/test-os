@@ -1,0 +1,6 @@
+/** Exposes main-process state to end-to-end tests as globalThis.__wos, only when WOS_TEST=1. */
+export function exposeTestHooks(api: object): void {
+  if (process.env.WOS_TEST !== '1') return;
+  const g = globalThis as unknown as { __wos?: object };
+  g.__wos = Object.assign(g.__wos ?? {}, api);
+}

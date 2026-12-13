@@ -1,0 +1,61 @@
+// Launches the built shell under Playwright's Electron support, isolated in temp folders.
+import { mkdtempSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+// Playwright is preinstalled globally on the dev machine; its types aren't, so these stay loose.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+const { _electron } = require('playwright') as Any;
+const electronPath = require('electron') as unknown as string;
+
+export const shellDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const uiDir = path.resolve(shellDir, '../prototype/dist');
+
+export interface Shell {
+  app: Any;
+  ui: Any;
+  home: string;
+  configDir: string;
+  close(): Promise<void>;
+}
+
+export function tempHome(): string {
+  const home = mkdtempSync(path.join(os.tmpdir(), 'wos-home-'));
+  mkdirSync(path.join(home, '.config', 'workspace-os'), { recursive: true });
+  return home;
+}
+
+/** The shell UI's page: the web contents loaded from app://shell. */
+export async function uiPage(app: Any): Promise<Any> {
+  for (let i = 0; i < 100; i++) {
+    const page = app.windows().find((p: Any) => p.url().startsWith('app://shell'));
+    if (page) return page;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error('shell UI page never appeared');
+}
+
+export async function launchShell(opts: { home?: string; env?: Record<string, string> } = {}): Promise<Shell> {
+  const home = opts.home ?? tempHome();
+  const configDir = path.join(home, '.config', 'workspace-os');
+  const env: Record<string, string> = { ...(process.env as Record<string, string>) };
+  delete env.XDG_CONFIG_HOME;
+  Object.assign(env, { HOME: home, WOS_TEST: '1', WOS_CONFIG_DIR: configDir, WOS_UI_DIR: uiDir }, opts.env);
+  const app = await _electron.launch({
+    executablePath: electronPath,
+    args: ['--no-sandbox', '--ozone-platform=x11', path.join(shellDir, 'dist', 'main.js')],
+    env,
+  });
+  const ui = await uiPage(app);
+  await ui.waitForSelector('[data-testid="shell"]');
+  return { app, ui, home, configDir, close: () => app.close() };
+}
+
+/** Console errors the shell recorded from its own web contents (main-process test hook). */
+export function consoleErrors(shell: Shell): Promise<string[]> {
+  return shell.app.evaluate(() => (globalThis as Any).__wos.consoleErrors);
+}
