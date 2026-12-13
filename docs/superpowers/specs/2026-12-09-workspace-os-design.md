@@ -1,6 +1,6 @@
 # Workspace OS — Design
 
-**Status:** v0.5 (2026-12-10). v0.2 approved; v0.3 and v0.4 add the owner's prototype feedback; v0.5 adds the Phase 2 decisions. Living document: new requirements are added here as they arrive (see [Changelog](#14-changelog)).
+**Status:** v0.6 (2026-12-13). v0.2 approved; v0.3 and v0.4 add the owner's prototype feedback; v0.5 and v0.6 add the Phase 2 decisions. Living document: new requirements are added here as they arrive (see [Changelog](#14-changelog)).
 **Working name:** "Workspace OS" (placeholder until the owner names it).
 
 This repository is public. Organization and service names are kept generic here; the real names live in a git-ignored local config file (§5.3).
@@ -47,10 +47,10 @@ Things that only run on Windows, including Game Pass games, go in a Windows VM. 
 
 | Area | Constraint |
 |---|---|
-| Hardware | Desktop: Ryzen CPU with integrated graphics, AMD discrete GPU, **16 GB RAM**, two drives (one with ~800 GB free). Windows 11 today. |
+| Hardware | Desktop: Ryzen CPU with integrated graphics, AMD discrete GPU, **16 GB RAM**, two drives (one with ~800 GB free). Windows 11 today. One monitor today; more will come, so nothing may assume exactly one. **[owner]** |
 | RAM budget | The shell, browser panes, agents and a Windows VM all share 16 GB. Windows 11 needs 6–8 GB to be comfortable, and more for games. Background panes must sleep. 32 GB recommended for Game Pass in the VM. |
 | Claude usage | **Pro plan.** Agents run through the Agent SDK / `claude -p` on the owner's plan login (personal use only), which draws from the plan's 5-hour and weekly limits. Pro limits are the tightest available, so agents spend usage only on judgment calls (§8.1). Sharing the system with others would require an API key. |
-| Accounts | The university and work Microsoft 365 tenants may block third-party apps and require MFA. MFA is always done by the owner. |
+| Accounts | The university and work Microsoft 365 tenants may block third-party apps and require MFA. MFA is always done by the owner, on their phone. The owner types passwords themselves (no password manager). **[owner]** |
 | Spotify | The owner has Premium. Since Feb 2026, Development-Mode apps need the owner to have Premium, allow at most 5 users, and get a reduced set of endpoints. |
 | Google | A self-made OAuth client left in "Testing" status gets refresh tokens that expire after 7 days; publish it as "In production" for personal use. |
 | Repo | This code repo is **public**, so specifics are kept out of it. Agent memory and config sync go to a **separate private state repo** (§5.3). |
@@ -178,6 +178,7 @@ One instance per Workspace. **[call]**
   - Admin stays reachable during Lock In, as the recovery path for a broken system. It can fix things but can't end the lock. **[call]**
   - Locks survive a restart of the shell: the end time is stored. **[call]**
 - Agents in locked Workspaces keep running. Their notifications are queued until the lock ends. **[call]**
+- Locks apply to native apps too, by each app's Workspace tag: their windows hide and they can't be launched until the timer ends. Admin-tagged apps stay available. **[owner]** Details in the [Phase 2 steps 1–2 design](2026-12-10-phase2-base-and-panes-design.md#68-locks-on-native-apps-and-the-launcher-owner--call).
 
 ### 6.4 Global shortcuts [owner]
 
@@ -246,7 +247,7 @@ Windows-key note: inside a VM or a browser, Windows itself grabs the Win key (St
 - **Sign-ins [call]:**
   - Admin periodically reloads each service in its Workspace's session.
   - If a session can't be refreshed, the owner is prompted.
-  - No passwords are stored by agents; autofill comes from a password manager. MFA is always done by the owner.
+  - No passwords are stored by agents. The owner types passwords themselves and approves MFA on their phone. **[owner]**
 - Changes to the core, and destructive actions, need the owner's confirmation. Admin can't end locks. **[call]**
 
 ### 8.3 Safety rules for every agent [call]
@@ -307,7 +308,8 @@ The numbers match the blue numbers in each sketch.
 
 **Rules:** **[owner]**
 - **Nothing from this Workspace is saved to memory.**
-  - Memory is off, no email content is persisted, and logs are redacted.
+  - Memory is off, agents and logs persist no email content, and logs are redacted.
+  - The Work browser session itself is kept on disk like a normal browser, so sign-ins survive reboots. **[owner]**
   - The Workspace has its own session partition.
 - The one thing shared outside it: **calendar events (date, time and title only)**, sent to Calendar.
 
@@ -447,6 +449,7 @@ The Workspace also works as an ordinary browser. **[owner]**
 
 **Open**
 - **Q-A (usage on Pro).** Background scans could run on a cheaper model (Claude Sonnet 5.5 or Claude Haiku 5.5) while every interactive agent stays on Opus 5.5. That would stretch Pro's limits a lot. Keep Opus everywhere for now, and revisit with real usage numbers in Phase 2? Default until answered: Opus everywhere, as the owner specified.
+- **Q-B (several monitors).** What Workspaces do across more than one monitor. Decide when a second monitor arrives; until then extra displays hold native windows only.
 
 **Resolved (2026-12-09)**
 
@@ -489,6 +492,12 @@ New in v0.5: the Phase 2 steps 1–2 calls are listed in [that design's §13](20
 
 ## 14. Changelog
 
+- **v0.6 (2026-12-13):** the owner's Phase 2 answers.
+  - Locks apply to native apps.
+  - The Work browser session persists like a normal browser.
+  - Passwords are typed by the owner; MFA on their phone.
+  - One monitor now, more later (new open question Q-B).
+  - Voice and video calls in the VM, best effort.
 - **v0.5 (2026-12-10):** Phase 2 decisions.
   - The owner will live in the Phase 2 VM day to day.
   - Phase 2 split into five steps; steps 1–2 (base, real browser panes) come first.
