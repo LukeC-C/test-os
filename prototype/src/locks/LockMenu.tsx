@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useConfig } from '../config/configStore';
+import { useFreeze } from '../host/freeze';
 import { useShellStore } from '../shell/store';
 import { activeLocks, canStartLock, formatRemaining, remainingMs } from './locks';
 import { useLockStore } from './lockStore';
@@ -12,6 +13,7 @@ export default function LockMenu() {
   const locks = useLockStore((s) => s.locks);
   const [now, setNow] = useState(() => Date.now());
   const [custom, setCustom] = useState('');
+  useFreeze(view.kind === 'workspace' && workspaces[view.id].lockType !== null);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);

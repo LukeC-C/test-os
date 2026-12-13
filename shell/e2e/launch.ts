@@ -59,3 +59,12 @@ export async function launchShell(opts: { home?: string; env?: Record<string, st
 export function consoleErrors(shell: Shell): Promise<string[]> {
   return shell.app.evaluate(() => (globalThis as Any).__wos.consoleErrors);
 }
+
+/** The overlay window's page (toasts, music, popups and tooltips render there). */
+export async function overlayPage(shell: Shell): Promise<Any> {
+  for (let i = 0; i < 100; i++) {
+    for (const p of shell.app.windows()) if ((await p.title()) === 'wos-overlay') return p;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error('overlay page never appeared');
+}

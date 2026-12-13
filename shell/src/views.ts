@@ -1,17 +1,21 @@
 // Real web views: one WebContentsView per pane or tab, placed over the slot the UI reports for it.
 import { session, WebContentsView, type BaseWindow, type Session, type WebContents } from 'electron';
 import type { NavCommand, Rect, ViewEvent, ViewSpec, ViewState } from '../../prototype/src/host/bridge';
+import { scaleRect } from './overlay';
 import { chromeUserAgent, isShellUrl, matchesPrefix, partitionFor } from './viewPolicy';
 
 interface Entry {
   view: WebContentsView;
   spec: ViewSpec;
   partition: string;
+  /** The UI wants it shown. */
   visible: boolean;
+  /** It's actually on screen (not while frozen). */
+  drawn: boolean;
   favicon: string | null;
 }
 
-export interface ViewInfo { id: string; visible: boolean; bounds: Rect; partition: string; url: string }
+export interface ViewInfo { id: string; visible: boolean; drawn: boolean; bounds: Rect; partition: string; url: string }
 
 const prepared = new Set<string>();
 
@@ -27,29 +31,64 @@ function sessionFor(partition: string): Session {
 
 export class ViewManager {
   private views = new Map<string, Entry>();
+  private frozen = false;
+  private freezeGen = 0;
+  private scale = 1;
 
   constructor(private win: BaseWindow, private send: (e: ViewEvent) => void) {}
 
-  /** Creates the view if needed, places it, shows it, and raises it above the shell UI. */
+  /** Creates the view if needed, places it, and shows it above the shell UI (later, if frozen). */
   show(spec: ViewSpec): void {
     let e = this.views.get(spec.id);
     if (!e) e = this.create(spec);
     e.spec = spec;
-    e.view.setBounds(spec.rect);
-    e.view.setVisible(true);
+    e.view.setBounds(scaleRect(spec.rect, this.scale));
     e.visible = true;
-    this.win.contentView.addChildView(e.view); // re-adding moves it to the top
+    if (!this.frozen) this.draw(e, true);
   }
 
   hide(id: string): void {
     const e = this.views.get(id);
     if (!e) return;
-    e.view.setVisible(false);
     e.visible = false;
+    this.draw(e, false);
+  }
+
+  /**
+   * Modal states (design §7.5): web views draw above all shell HTML, so while a menu or blur is up each
+   * shown view is captured, the picture goes to the UI to stand in its slot, and the view is hidden.
+   */
+  async freeze(on: boolean): Promise<void> {
+    this.frozen = on;
+    const gen = ++this.freezeGen;
+    const current = () => gen === this.freezeGen;
+    if (!on) {
+      for (const e of this.views.values()) if (e.visible) this.draw(e, true);
+      return;
+    }
+    await Promise.all(
+      [...this.views].filter(([, e]) => e.drawn).map(async ([id, e]) => {
+        try {
+          const img = await e.view.webContents.capturePage();
+          if (current() && !img.isEmpty()) this.send({ type: 'snapshot', id, dataUrl: img.toDataURL() });
+        } catch {
+          /* a view that can't be captured just leaves its slot empty */
+        }
+        if (current()) this.draw(e, false);
+      }),
+    );
+  }
+
+  /** The UI's zoom: rectangles arrive in CSS pixels and are placed in window pixels. */
+  setScale(scale: number): void {
+    this.scale = scale;
+    for (const e of this.views.values()) e.view.setBounds(scaleRect(e.spec.rect, scale));
   }
 
   /** Hides every view: the shell UI reloaded, and its panes will report what to show again. */
   hideAll(): void {
+    this.frozen = false;
+    this.freezeGen++;
     for (const id of this.views.keys()) this.hide(id);
   }
 
@@ -99,6 +138,7 @@ export class ViewManager {
     return [...this.views.entries()].map(([id, e]) => ({
       id,
       visible: e.visible,
+      drawn: e.drawn,
       bounds: e.view.getBounds(),
       partition: e.partition,
       url: e.view.webContents.getURL(),
@@ -120,7 +160,8 @@ export class ViewManager {
         webviewTag: false,
       },
     });
-    const entry: Entry = { view, spec, partition, visible: false, favicon: null };
+    const entry: Entry = { view, spec, partition, visible: false, drawn: false, favicon: null };
+    view.setVisible(false);
     this.views.set(spec.id, entry);
     const wc = view.webContents;
     wc.setUserAgent(chromeUserAgent(wc.getUserAgent()));
@@ -156,6 +197,16 @@ export class ViewManager {
 
     this.load(wc, spec.url);
     return entry;
+  }
+
+  private draw(e: Entry, on: boolean): void {
+    if (on) {
+      e.view.setVisible(true);
+      this.win.contentView.addChildView(e.view); // re-adding moves it to the top
+    } else {
+      e.view.setVisible(false);
+    }
+    e.drawn = on;
   }
 
   private load(wc: WebContents, url: string): void {

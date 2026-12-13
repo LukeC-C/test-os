@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useOverlayRegion } from '../host/regions';
 import { useConfig } from '../config/configStore';
 import { formatShortcut } from '../input/labels';
 import { library } from '../mock/library';
@@ -16,12 +17,14 @@ export default function MusicOverlay() {
   const superKey = useConfig().system.superKey;
   const { currentId, trackIndex, playing, shuffle } = useMusicStore();
   const [grid, setGrid] = useState(false);
+  const box = useRef<HTMLElement>(null);
+  useOverlayRegion(box, visible);
   const item = library.find((l) => l.id === currentId) ?? library[0];
   const music = useMusicStore.getState();
   const key = (k: string) => formatShortcut(['Super', k], superKey);
 
   return (
-    <aside className="music" data-testid="music-overlay" data-visible={String(visible)} aria-hidden={!visible}>
+    <aside ref={box} className="music" data-testid="music-overlay" data-visible={String(visible)} aria-hidden={!visible}>
       <SampleTag />
       {grid ? (
         <div className="music__grid">

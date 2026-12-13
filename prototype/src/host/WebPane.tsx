@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { WorkspaceId } from '../config/schema';
 import type { Rect, TabsIn } from './bridge';
+import { useFreezeStore } from './freeze';
 import { getHost } from './useHost';
 import { useWebStore } from './webStore';
 import './host.css';
@@ -22,6 +23,9 @@ const sameRect = (a: Rect, b: Rect) => a.x === b.x && a.y === b.y && a.width ===
 export default function WebPane({ viewId, workspace, url, keepAwake, tabsIn }: WebPaneProps) {
   const host = getHost();
   const slot = useRef<HTMLDivElement>(null);
+  const frozen = useFreezeStore((s) => s.frozen);
+  const blur = useFreezeStore((s) => s.blur);
+  const snapshot = useFreezeStore((s) => s.snapshots[viewId]);
 
   useLayoutEffect(() => {
     const el = slot.current;
@@ -42,6 +46,7 @@ export default function WebPane({ viewId, workspace, url, keepAwake, tabsIn }: W
     window.addEventListener('resize', report);
     const off = host.views.onEvent((e) => {
       if (e.type === 'state' && e.state.id === viewId) useWebStore.getState().applyState(e.state);
+      if (e.type === 'snapshot' && e.id === viewId) useFreezeStore.getState().setSnapshot(viewId, e.dataUrl);
     });
     return () => {
       ro.disconnect();
@@ -62,5 +67,12 @@ export default function WebPane({ viewId, workspace, url, keepAwake, tabsIn }: W
       </div>
     );
   }
-  return <div className="web-pane" ref={slot} data-view-id={viewId} />;
+  // While frozen the view is hidden and its last picture stands in the slot.
+  return (
+    <div className="web-pane" ref={slot} data-view-id={viewId}>
+      {frozen && snapshot && (
+        <img className={`web-pane__snapshot${blur ? ' web-pane__snapshot--blur' : ''}`} src={snapshot} alt="" draggable={false} />
+      )}
+    </div>
+  );
 }

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useConfigStore } from '../config/configStore';
 import Dial from '../dial/Dial';
+import OverlayPortal from '../host/OverlayPortal';
 import HomeScreen from '../home/HomeScreen';
 import { trackPointer } from '../input/pointer';
 import { isAccessible } from '../locks/locks';
@@ -42,9 +43,11 @@ export default function Shell() {
       {view.kind === 'home' ? <HomeScreen /> : <WorkspaceView key={view.id} id={view.id} />}
       {view.kind === 'home' && dialOpen && <Dial />}
       {view.kind === 'workspace' && lockMenuOpen && <LockMenu />}
-      <MusicOverlay />
-      <VolumeHud />
-      <Toasts />
+      <OverlayPortal>
+        <MusicOverlay />
+        <VolumeHud />
+        <Toasts />
+      </OverlayPortal>
     </>
   );
 }

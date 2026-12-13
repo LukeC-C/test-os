@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuthStore } from '../auth/authStore';
 import { useConfig } from '../config/configStore';
+import { useFreeze } from '../host/freeze';
 import type { WorkspaceId } from '../config/schema';
 import { useShellStore } from '../shell/store';
 import BlurOverlay from '../ui/BlurOverlay';
@@ -49,6 +50,8 @@ export default function PrereqGate({ workspaceId, children }: { workspaceId: Wor
       </div>
     );
   }
+
+  useFreeze(overlay !== null, true);
 
   return (
     <div className="prereq-gate">

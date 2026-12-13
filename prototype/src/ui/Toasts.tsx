@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { useOverlayRegion } from '../host/regions';
 import { useToastStore, type Toast } from './toastStore';
 import './ui.css';
 
@@ -17,8 +18,10 @@ function ToastItem({ toast }: { toast: Toast }) {
 
 export default function Toasts() {
   const toasts = useToastStore((s) => s.toasts);
+  const box = useRef<HTMLDivElement>(null);
+  useOverlayRegion(box, toasts.length > 0);
   return (
-    <div className="toasts" aria-live="polite">
+    <div ref={box} className="toasts" aria-live="polite">
       {toasts.map((t) => (
         <ToastItem key={t.id} toast={t} />
       ))}
