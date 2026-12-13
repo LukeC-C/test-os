@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Econ modules study guide</title>
+<meta name="claude:search" content="An interactive study guide for an introductory economics course, covering scarcity and the PPB, money and banking, interest rates, inflation, unemployment, government debt, supply and demand, comparative advantage, exchange rates and the balance of payments. Readers drag and slide live graphs, tap dotted terms for plain-English definitions, and reveal practice answers. Deep navy pages with sky-blue and pink curves, like an illustrated textbook or revision notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--deep:#071c32;--p:#0f3054;--p2:#173d66;--ink:#eaf3fc;--mut:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a;--mint:#7fe3c0;--ln:#2b5279}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img,svg{max-width:100%}
+a{color:var(--sky)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3,h4{line-height:1.08;margin:0}
+h1{font-weight:300;font-size:clamp(38px,5.4vw,56px);letter-spacing:-.02em;color:#fff}
+h2{font-weight:300;font-size:clamp(32px,4.4vw,52px);letter-spacing:-.015em}
+h3{font-weight:400;font-size:clamp(26px,3vw,36px);color:#fff;padding-top:36px;border-top:1px solid var(--ln);margin-top:24px}
+h4{font-size:20px;font-weight:600;color:var(--sky);margin-bottom:10px;line-height:1.25}
+h5{font-size:16px;margin:0 0 6px;color:#fff}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin-bottom:6px}
+b,strong{color:#fff;font-weight:600}
+.hero{padding-top:clamp(36px,6vw,80px)}
+.hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lede{font-size:18px;color:var(--mut);max-width:34em;margin:16px 0 22px}
+.mlist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.mlist a{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:11px 14px;background:var(--p);border-radius:10px;text-decoration:none;color:var(--ink)}
+.mlist a:hover{background:var(--p2)}
+.mlist b{color:var(--sky)}.mlist em{font-style:normal;color:var(--mut);font-size:14px}
+.mods{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--deep);border-block:1px solid var(--ln)}
+.mods a{flex:none;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--mut);font-size:15px;min-height:40px;display:flex;align-items:center}
+.mods a.m{color:#fff;font-weight:600}
+.mods a:hover{background:var(--p2);color:#fff}
+@media(min-width:900px){.mods{position:sticky;top:0;z-index:20}}
+.mh{background:var(--sky);color:var(--bg)}
+.mh h2{color:var(--bg)}
+.mh .chs{font-size:17px;font-weight:600;margin:10px 0 8px}
+.mh .sum{max-width:46em;font-size:17.5px;margin:0}
+.ch>h3{margin-bottom:8px}
+.ch .lo{color:var(--mut);max-width:46em}
+.tp{margin-block:38px;max-width:780px}
+.tp.w{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.tp.w,.hg{grid-template-columns:minmax(0,1fr)}}
+dfn{font-style:normal;border-bottom:1.5px dotted var(--sky);cursor:help;border-radius:2px}
+dfn:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+#tip{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));background:#fff;color:#0a2540;padding:10px 13px;border-radius:9px;font-size:14.5px;line-height:1.45;box-shadow:0 10px 28px rgba(0,0,0,.4);pointer-events:none;opacity:0;left:-999px;top:0}
+#tip.on{opacity:1}
+#tip b{display:block;color:#0a2540;margin-bottom:2px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 16px}
+.steps span{background:var(--p2);padding:7px 12px;border-radius:8px;font-size:15.5px}
+.steps i{font-style:normal;color:var(--pink);font-weight:700}
+.duo,.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:12px 0 16px}
+.duo>div,.tri>div{background:var(--p);padding:14px 16px;border-radius:10px}
+.duo h5,.tri h5{color:var(--sky)}
+.duo ul,.tri ul{margin:0;padding-left:18px}
+.duo p:last-child,.tri p:last-child{margin:0}
+.fm{display:block;font-size:18px;font-weight:600;color:#fff;background:var(--deep);padding:12px 16px;border-radius:9px;margin:12px 0 16px;overflow-x:auto;white-space:nowrap}
+.fm small{font-weight:400;color:var(--mut);font-size:15px;white-space:normal;display:block;margin-top:2px}
+.fm em{font-style:normal;color:var(--pink)}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:15.5px;margin:8px 0 14px}
+.t th,.t td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+.t th{color:var(--sky);font-weight:600}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+.t .up{color:var(--mint);font-weight:600}.t .dn{color:var(--pink);font-weight:600}
+.fig{background:var(--p);border-radius:14px;padding:14px;margin:0}
+.fig svg{display:block;width:100%;touch-action:none}
+.fig svg:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:6px}
+.fig .cap{font-size:14.5px;color:var(--mut);margin:8px 2px 0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;align-items:center}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mut);flex:1 1 200px}
+.ctl label output{color:#fff;font-weight:600;min-width:3.2em;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;min-width:90px;height:44px;accent-color:var(--pink);background:transparent}
+input[type=number],input[type=text]{font:inherit;font-size:16px;background:var(--deep);color:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--pink)}
+.b{min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;line-height:1.25;text-align:left}
+.b:hover{border-color:var(--sky)}
+.b[aria-pressed=true]{background:var(--sky);color:var(--bg);border-color:var(--sky);font-weight:600}
+.b:disabled{opacity:.4;cursor:default}
+.b.sm{min-height:40px;padding:6px 11px;font-size:14.5px}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:6px}
+.out{font-size:15.5px;color:var(--mut);margin:12px 2px 0;min-height:3em}
+.out .m{font-size:14.5px}
+svg text{fill:var(--mut);font:13px "Hanken Grotesk",system-ui,sans-serif}
+svg .axl{fill:var(--mut);font-size:13px}
+.ax{stroke:var(--mut);fill:none;stroke-width:1.4}
+.zl{stroke:var(--mut);stroke-width:1;opacity:.6}
+.k{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cs{stroke:var(--sky)}.cp{stroke:var(--pink)}.cw{stroke:#fff}.cm{stroke:var(--mint)}
+.gh{opacity:.32;stroke-dasharray:6 5}
+.thin{stroke-width:2}
+.dash{stroke-dasharray:8 6}
+.gap{stroke-width:8;opacity:.55;stroke-linecap:butt}
+.gd{stroke:var(--mut);stroke-dasharray:3 4;stroke-width:1;fill:none}
+svg .ts{fill:var(--sky)}svg .tp{fill:var(--pink)}svg .tw{fill:#fff}svg .tm{fill:var(--mint)}svg .tb{font-weight:700}
+circle.d{fill:#fff;stroke:var(--bg);stroke-width:2.5}
+circle.sm{fill:var(--mut)}
+circle.gdot{fill:none;stroke:var(--mut);stroke-dasharray:3 3;stroke-width:1.5}
+circle.big{fill:var(--pink);stroke:#fff;stroke-width:2.5;cursor:grab}
+.br{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.4em;gap:10px;align-items:center;font-size:14.5px;margin:5px 0}
+.br>i{display:block;height:14px;background:var(--pink);border-radius:3px}
+.br>i.sk{background:var(--sky)}
+.br b{text-align:right;font-variant-numeric:tabular-nums}
+.ibr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14.5px;margin:7px 0}
+.trk{position:relative;height:18px;background:var(--deep);border-radius:4px}
+.trk i{position:absolute;top:0;bottom:0;border-radius:3px}
+.trk u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--mut);text-decoration:none}
+.trk .pk{background:var(--pink)}.trk .sk{background:var(--sky)}.trk .mn{background:var(--mint)}.trk .wt{background:#fff}
+.ibr.tot{border-top:1px solid var(--ln);padding-top:8px}
+.ibr b{text-align:right;font-variant-numeric:tabular-nums}
+.nest{background:var(--deep);border:2px solid var(--ln);border-radius:12px;padding:12px}
+.nest .nest{margin-top:10px;background:var(--p)}
+.nest .nest .nest{background:var(--p2);border-color:var(--sky)}
+.nest h5{color:var(--sky);margin:0}
+.nest p{margin:2px 0 0;font-size:15px}
+.ub{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:10px 0 6px;font-size:14px;font-weight:600}
+.ub span{display:flex;align-items:center;justify-content:center;color:var(--bg);text-align:center;line-height:1.1;padding:0 4px}
+.ublab{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+details.pq{background:var(--deep);border-radius:10px;margin:8px 0;padding:0 14px}
+details.pq summary{cursor:pointer;padding:12px 0;font-weight:500;list-style-position:outside}
+details.pq summary::marker{color:var(--pink)}
+details.pq[open]{padding-bottom:12px}
+.ans{color:var(--mint)}
+.warn{color:var(--pink);font-weight:600}
+.skip{margin-top:30px;padding:16px 18px;background:var(--deep);border-radius:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.chips span{padding:5px 11px;border:1px solid var(--ln);border-radius:99px;font-size:14.5px}
+.srt{list-style:none;padding:0;margin:0}
+.srt li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15.5px}
+.srt li .bar{justify-content:flex-end}
+.srt li.ok>span:first-child::after{content:" ✓ " attr(data-r);color:var(--mint);font-weight:600}
+.srt li.no>span:first-child::after{content:" ✗ " attr(data-r);color:var(--pink);font-weight:600}
+@media(max-width:560px){.srt li{grid-template-columns:minmax(0,1fr)}.srt li .bar{justify-content:flex-start}.mlist a{grid-template-columns:minmax(0,1fr)}.mlist em{display:none}}
+#cf .fl{cursor:pointer}
+#cf .fl.dim{opacity:.25}
+#cf .hit{stroke:transparent;stroke-width:22;fill:none}
+#cf text{font-size:15px}
+#cf .bx{fill:var(--p2);stroke:var(--sky);stroke-width:1.5}
+#cf .bt{fill:#fff;font-weight:600;font-size:16px}
+@media (prefers-reduced-motion:no-preference){#cf .mv{animation:flow 1.4s linear infinite}}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.ex{color:var(--mut);font-size:15px}
+footer{background:var(--deep);color:var(--mut);font-size:15px}
+footer p{max-width:60em}
+.k4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:12px 0}
+.k4>div{background:var(--p);border-radius:10px;padding:12px 14px;font-size:15px}
+.k4 b{display:block;font-size:17px;color:var(--sky);margin-bottom:2px}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap hg">
+<div>
+<h1>Econ study guide</h1>
+<p class="lede">Your notes for Modules 1, 6, 7, 8 and 9, cut down to what matters and said plainly. Dotted words explain themselves on hover or tap. Graphs move: drag, slide and step through them.</p>
+<ol class="mlist">
+<li><a href="#m1"><b>Module 1</b><span>Scarcity, the PPB, markets, positive vs normative</span><em>Ch 1–2</em></a></li>
+<li><a href="#m6"><b>Module 6</b><span>Money, banks, bonds and interest rates</span><em>Ch 11–12</em></a></li>
+<li><a href="#m7"><b>Module 7</b><span>Inflation, unemployment, debt and deficits</span><em>Ch 14–16</em></a></li>
+<li><a href="#m8"><b>Module 8</b><span>Supply and demand, gains from trade</span><em>Ch 3, 17</em></a></li>
+<li><a href="#m9"><b>Module 9</b><span>Exchange rates and the balance of payments</span><em>Ch 19</em></a></li>
+</ol>
+</div>
+<figure class="fig" id="sdh">
+<svg aria-label="Supply and demand graph"></svg>
+<div class="ctl">
+<label>Demand <input type="range" id="sdh-d" min="-30" max="30" value="12" aria-label="Shift demand"></label>
+<label>Supply <input type="range" id="sdh-s" min="-30" max="30" value="0" aria-label="Shift supply"></label>
+</div>
+<p class="out" id="sdh-o"></p>
+<p class="cap">Slide either curve. Price and quantity settle where they cross.</p>
+</figure>
+</div></header>
+<nav class="mods" aria-label="Sections">
+<a class="m" href="#m1">Module 1</a><a href="#ch1">Ch 1</a><a href="#ch2">Ch 2</a>
+<a class="m" href="#m6">Module 6</a><a href="#ch11">Ch 11</a><a href="#ch12">Ch 12</a>
+<a class="m" href="#m7">Module 7</a><a href="#ch14">Ch 14</a><a href="#ch15">Ch 15</a><a href="#ch16">Ch 16</a>
+<a class="m" href="#m8">Module 8</a><a href="#ch3">Ch 3</a><a href="#ch17">Ch 17</a>
+<a class="m" href="#m9">Module 9</a><a href="#ch19">Ch 19</a>
+</nav>
+<main>
+<section id="m1">
+<div class="mh band"><div class="wrap">
+<h2>Module 1 · Thinking like an economist</h2>
+<p class="chs">Ch 1 Economic issues and concepts · Ch 2 Economic theories, data and graphs</p>
+<p class="sum">Everything starts with scarcity. Ch 1 gives the core ideas: opportunity cost, the PPB, markets and the circular flow. Ch 2 gives the toolkit: positive vs normative, how theories get tested, and reading graphs.</p>
+</div></div>
+<div class="band"><div class="wrap">
+
+<article class="ch" id="ch1">
+<h3>Ch 1 · Economic issues and concepts</h3>
+
+<div class="tp">
+<h4>Scarcity forces choices, and every choice costs something</h4>
+<p>Wants are unlimited. <dfn>Resources</dfn> (natural resources, labour, capital, time) are limited. That gap is <dfn>scarcity</dfn>. Since you can't have everything, you have to choose, and every choice has an <dfn>opportunity cost</dfn>: the <b>next best</b> option you gave up. It's the most important idea in the course.</p>
+<div class="steps"><span>Unlimited wants + limited resources</span><i>→</i><span>Scarcity</span><i>→</i><span>Choice</span><i>→</i><span>Opportunity cost</span></div>
+<ul>
+<li>Watching a show on Sunday night costs the studying (or the hockey game) you'd have done instead.</li>
+<li>Buying an iPad costs everything else that money could have bought.</li>
+<li>Living farther from school costs the extra commute time, gas, parking and tolls.</li>
+</ul>
+<p>Most decisions are made <dfn>at the margin</dfn>: one more or one less, not all or nothing.</p>
+<p>The textbook's beer-and-pizza graph is a <dfn data-k="cpb">consumption possibilities boundary (CPB)</dfn>, a straight line where one more beer costs 2 slices of pizza. Outside the line is unaffordable (scarcity), you can only pick one point on it (choice), and its slope is the trade-off (opportunity cost).</p>
+</div>
+
+<div class="tp w">
+<div>
+<h4>The PPB shows scarcity, efficiency, opportunity cost and growth in one picture</h4>
+<p>The <dfn data-k="ppb">production possibilities boundary (PPB)</dfn> shows every maximum combination of two goods an economy can make with its current resources and technology. You'll also see it called the PPF or PPC.</p>
+<ul>
+<li><b>Outside the curve:</b> unattainable. That's scarcity.</li>
+<li><b>On the curve:</b> <dfn>efficient</dfn>. No resources wasted.</li>
+<li><b>Inside the curve:</b> inefficient. Resources are idle (unemployed) or badly allocated.</li>
+<li><b>Slope at a point:</b> the opportunity cost of one more unit.</li>
+<li><b>Curve shifts out:</b> economic growth.</li>
+</ul>
+<p><b>Why is it bowed out (concave to the origin)?</b> Resources aren't equally good at everything. The first cars use the resources best at making cars, so they cost little food. Each extra car pulls in resources that are worse at cars, so the food given up keeps rising. That's <b>increasing opportunity cost</b>.</p>
+</div>
+<figure class="fig">
+<svg id="ppb" tabindex="0" aria-label="Production possibilities boundary. Drag the dot, or use the arrow keys."></svg>
+<div class="ctl bar">
+<button class="b" id="ppb-snap">Put the dot on the curve</button>
+<button class="b" id="ppb-g" aria-pressed="false">Grow the economy</button>
+</div>
+<p class="out" id="ppb-o"></p>
+<p class="cap">Drag the pink dot (or focus the graph and use arrow keys). On the curve, the small step shows what the next car costs in food.</p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Four questions every economy has to answer</h4>
+<div class="duo">
+<div><h5><dfn>Microeconomics</dfn></h5><p>Individual households, firms and markets.</p><ul><li>What gets produced, and how?</li><li>What gets consumed, and by whom?</li></ul></div>
+<div><h5><dfn>Macroeconomics</dfn></h5><p>The whole economy: totals and averages.</p><ul><li>Why are resources sometimes left idle?</li><li>Is productive capacity growing, and how?</li></ul></div>
+</div>
+</div>
+
+<div class="tp">
+<h4>Markets run the economy without anyone in charge</h4>
+<p>Canada is a <dfn>mixed economy</dfn> that is mostly market-based. Millions of products and countless daily trades, yet nobody runs it. Order comes from voluntary deals between willing buyers and sellers. That's what <dfn>self-organizing</dfn> means. Usually, people chasing their own interest also help society: a professional who provides what others value highly earns more.</p>
+<p><dfn>Specialization</dfn> means everyone depends on trade, and <dfn>money</dfn> makes trade far easier than swapping goods directly. Every real economy mixes free markets, tradition and government intervention; none is purely market or purely a <dfn>command economy</dfn>.</p>
+<div class="k4">
+<div><b>Self-interest</b>Nobody voluntarily takes a deal that makes them worse off. A boss grants a raise only if it pays.</div>
+<div><b><dfn>Incentives</dfn></b>People respond predictably to costs and benefits. Costs can be money (prices, wages) or psychological (waiting, embarrassment).</div>
+<div><b>Market prices</b>Price and quantity are set by the market, not by a central planner.</div>
+<div><b><dfn>Institutions</dfn></b>Banks (money, cheques, cards) and the legal system (contracts, property rights) keep markets running smoothly.</div>
+</div>
+</div>
+
+<div class="tp w">
+<div>
+<h4>The circular flow: your spending is someone's income</h4>
+<p>The simplest model of the economy has two sectors: households and firms.</p>
+<ul>
+<li><b>Goods market (top):</b> households buy final goods and services (they're the demanders); firms sell them (the suppliers). Supply and demand set prices and quantities.</li>
+<li><b>Factor market (bottom):</b> households own all the <dfn>factors of production</dfn> (land, labour, capital) and sell them; firms buy them. The roles flip.</li>
+<li>Money always flows the opposite way to goods and factors.</li>
+<li>Micro looks at one household, firm or market (bottom-up). Macro looks at the whole flow (top-down).</li>
+</ul>
+</div>
+<figure class="fig">
+<svg id="cf" viewBox="0 0 460 380" aria-label="Circular flow of income and expenditure">
+<defs>
+<marker id="ma" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#8fd3ff"/></marker>
+<marker id="mb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ff5c8a"/></marker>
+</defs>
+<rect class="bx" x="160" y="10" width="140" height="54" rx="10"/><text class="bt" x="230" y="43" text-anchor="middle">Goods market</text>
+<rect class="bx" x="160" y="316" width="140" height="54" rx="10"/><text class="bt" x="230" y="349" text-anchor="middle">Factor market</text>
+<rect class="bx" x="10" y="160" width="122" height="60" rx="10"/><text class="bt" x="71" y="195" text-anchor="middle">Households</text>
+<rect class="bx" x="328" y="160" width="122" height="60" rx="10"/><text class="bt" x="389" y="195" text-anchor="middle">Firms</text>
+<g class="fl" data-i="0" tabindex="0"><path class="hit" d="M160,30 Q48,30 44,154"/><path class="k cs" d="M160,30 Q48,30 44,152" marker-end="url(#ma)"/><text class="ts" transform="translate(26,128) rotate(-90)">goods &amp; services</text></g>
+<g class="fl" data-i="1" tabindex="0"><path class="hit" d="M416,158 Q412,30 300,30"/><path class="k cs" d="M416,158 Q412,30 304,30" marker-end="url(#ma)"/><text class="ts" transform="translate(436,60) rotate(90)">goods &amp; services</text></g>
+<g class="fl" data-i="2" tabindex="0"><path class="hit" d="M44,222 Q48,350 160,350"/><path class="k cs" d="M44,224 Q48,350 156,350" marker-end="url(#ma)"/><text class="ts" transform="translate(26,338) rotate(-90)">land, labour, capital</text></g>
+<g class="fl" data-i="3" tabindex="0"><path class="hit" d="M300,350 Q412,350 416,222"/><path class="k cs" d="M300,350 Q412,350 416,228" marker-end="url(#ma)"/><text class="ts" transform="translate(436,240) rotate(90)">factors hired</text></g>
+<g class="fl" data-i="4" tabindex="0"><path class="hit" d="M100,158 Q104,70 178,68"/><path class="k cp mv" stroke-dasharray="10 4" d="M100,156 Q104,72 172,68" marker-end="url(#mb)"/><text class="tp" x="122" y="128">spending $</text></g>
+<g class="fl" data-i="5" tabindex="0"><path class="hit" d="M282,68 Q356,70 360,158"/><path class="k cp mv" stroke-dasharray="10 4" d="M282,68 Q356,72 360,152" marker-end="url(#mb)"/><text class="tp" x="338" y="128" text-anchor="end">revenue $</text></g>
+<g class="fl" data-i="6" tabindex="0"><path class="hit" d="M360,222 Q356,312 282,312"/><path class="k cp mv" stroke-dasharray="10 4" d="M360,224 Q356,310 288,312" marker-end="url(#mb)"/><text class="tp" x="338" y="262" text-anchor="end">factor payments $</text></g>
+<g class="fl" data-i="7" tabindex="0"><path class="hit" d="M178,312 Q104,310 100,222"/><path class="k cp mv" stroke-dasharray="10 4" d="M178,312 Q104,310 100,228" marker-end="url(#mb)"/><text class="tp" x="122" y="262">income $</text></g>
+<text x="230" y="186" text-anchor="middle" class="tw">blue: real things</text>
+<text x="230" y="206" text-anchor="middle" class="tp">pink: money</text>
+</svg>
+<p class="out" id="cf-o">Tap or hover any arrow to see what it is.</p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Practice problems</h4>
+<details class="pq"><summary><b>1-1</b> With no government and no foreign sector, an increase in firms' revenues will increase household incomes.</summary><p><b class="ans">True.</b> In the circular flow, more revenue flowing to firms passes straight through the factor market to households, because households own every factor of production (directly, or by owning the firms).</p></details>
+<details class="pq"><summary><b>1-2</b> With a concave PPB, the opportunity cost of a car (in food given up) rises as more cars are produced.</summary><p><b class="ans">True.</b> Starting from all food, the resources best suited to cars move first, so the first cars cost very little food (flat PPB). Each extra car uses resources less suited to cars, so more food is given up each time. The PPB gets steeper: rising opportunity cost.</p></details>
+</div>
+
+<aside class="skip"><h5>Skipped terms that could be on the test</h5><p class="chips"><span>barter</span><span>traditional economy</span><span>free-market economy</span><span>globalization</span><span>goods vs. services</span><span>entrepreneurs</span><span>resource allocation</span><span>invisible hand</span></p></aside>
+</article>
+
+<article class="ch" id="ch2">
+<h3>Ch 2 · Economic theories, data and graphs</h3>
+
+<div class="tp w">
+<div>
+<h4>Positive = what is. Normative = what should be.</h4>
+<p>A <dfn>positive statement</dfn> describes how the world works. It can be tested, and evidence can prove it wrong. A <dfn>normative statement</dfn> says what ought to happen. It rests on a value judgment, so it can't be tested. Quick tell: <b>"should", "ought", "needs to"</b> usually mean normative.</p>
+<p>Normative claims usually lean on positive ones ("we should tax cigarettes" relies on "taxes reduce smoking"), but the "should" part can never be proven right or wrong.</p>
+<p>Economists can disagree on the positive side (is this the right model? is the test any good?) or on the normative side (values). This course is mostly positive analysis; normative issues show up in policy debates.</p>
+</div>
+<figure class="fig">
+<h5>Sort them: positive or normative?</h5>
+<ul class="srt" id="srt"></ul>
+<div class="ctl"><button class="b sm" id="srt-r">Start over</button></div>
+<p class="out" id="srt-o"></p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Theories get tested, never proven</h4>
+<p>Economics is a social science, so it follows the scientific method: propose a theory, test it, then keep, modify or discard it, over and over.</p>
+<div class="steps"><span>Observe</span><i>→</i><span>Build a theory</span><i>→</i><span>Testable prediction</span><i>→</i><span>Test against data</span><i>→</i><span>Keep, revise or discard</span><i>↺</i></div>
+<ul>
+<li>Theories are expressed as models, usually diagrams or math. A model links <dfn>endogenous variables</dfn> (explained inside the model) to <dfn>exogenous variables</dfn> (come from outside and push the model around).</li>
+<li>Definitions + assumptions → logic → <dfn data-k="testable prediction">testable predictions</dfn> about how the endogenous variables react to a change.</li>
+<li>Evidence can only "fail to reject" a theory, never confirm it for good, because supporting evidence can be found for almost anything.</li>
+<li><dfn>Correlation</dfn> is not <dfn>causation</dfn>. A and B moving together doesn't mean A causes B. Separating the two takes careful statistics.</li>
+</ul>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Data and graphs: slope is the marginal response</h4>
+<ul>
+<li><dfn data-k="index number">Index numbers</dfn>: value ÷ base-period value × 100, so the base year always equals 100.</li>
+<li><dfn>Time-series data</dfn>: one thing over time (Canada's GDP each year).</li>
+<li><dfn>Cross-sectional data</dfn>: many units at one moment (unemployment in each province this year).</li>
+<li><dfn>Scatter diagram</dfn>: each dot pairs two variables, so you can eyeball a relationship.</li>
+</ul>
+<p>The <dfn>slope</dfn> of a line is Δy ÷ Δx: how much Y changes when X goes up by one. That's the <dfn>marginal response</dfn> of Y to X. A straight line has the same slope everywhere; a curve's slope changes along it (like the PPB).</p>
+<span class="fm">Slope = Δy ÷ Δx = rise ÷ run</span>
+</div>
+<figure class="fig">
+<svg id="slp" aria-label="Straight line with adjustable slope"></svg>
+<div class="ctl"><label>Slope <input type="range" id="slp-b" min="-2" max="3" step="0.5" value="2"><output></output></label></div>
+<p class="out" id="slp-o"></p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Practice problem</h4>
+<details class="pq"><summary><b>2-1</b> "An increase in the rate of growth of the money supply leads to an increase in the rate of inflation" is a purely positive statement.</summary><p><b class="ans">True.</b> There's no value judgment in it, and it can be tested, either with a well-established model of money and inflation or against real data.</p></details>
+</div>
+
+<aside class="skip"><h5>Skipped terms that could be on the test</h5><p class="chips"><span>hypothesis</span><span>assumptions</span><span>functional relation</span><span>dependent vs. independent variable</span><span>positive vs. negative relationship</span><span>non-linear function</span><span>base period</span><span>rational behaviour</span><span>statistical analysis</span></p></aside>
+</article>
+</div></div>
+</section>
+<section id="m6">
+<div class="mh band"><div class="wrap">
+<h2>Module 6 · Money, banks and interest rates</h2>
+<p class="chs">Ch 11 Money and banking · Ch 12 Money, interest rates and economic activity</p>
+<p class="sum">Banks create most money by lending. When the money supply changes, interest rates move, which moves investment, then aggregate demand, then GDP and prices.</p>
+</div></div>
+<div class="band"><div class="wrap">
+
+<article class="ch" id="ch11">
+<h3>Ch 11 · Money and banking</h3>
+
+<div class="tp">
+<h4>Money is whatever does money's three jobs</h4>
+<p>"Money is what money does." Anything that performs these three functions counts as money:</p>
+<div class="tri">
+<div><h5><dfn>Medium of exchange</dfn></h5><p>You trade it for goods and services.</p></div>
+<div><h5><dfn>Unit of account</dfn></h5><p>The yardstick for comparing prices and tracking debts.</p></div>
+<div><h5><dfn>Store of value</dfn></h5><p>Carries buying power from today into the future.</p></div>
+</div>
+</div>
+
+<div class="tp">
+<h4>From gold coins to fiat money</h4>
+<div class="steps"><span><dfn>Commodity money</dfn>: gold and silver coins (also useful as jewellery, electronics)</span><i>→</i><span>Coins get clipped and debased</span><i>→</i><span><dfn>Gresham's law</dfn>: bad money drives out good</span><i>→</i><span>Paper money convertible into gold</span><i>→</i><span>Fractionally backed paper: more notes out than gold in the vault</span><i>→</i><span><dfn>Fiat money</dfn>: money because the government says so</span></div>
+<p>Gresham's law in plain words: once some coins are debased, people hoard the good ones and spend the bad ones, so only bad coins circulate. Paper backed by gold fixed this; since not everyone redeems at once, the issuer could print more notes than it had gold.</p>
+<p>Today's money: coins (tiny value as metal), paper notes (almost no value as paper) and bank deposits (no other use at all). Deposits are by far the biggest piece.</p>
+</div>
+
+<div class="tp">
+<h4>Two kinds of banks</h4>
+<div class="duo">
+<div><h5>Bank of Canada (the <dfn>central bank</dfn>)</h5><p>Government-owned. Four jobs:</p><ul><li>Issue currency.</li><li>Be banker to, and regulator of, commercial banks: it moves funds between them electronically and is the <dfn>lender of last resort</dfn>.</li><li>Be the federal government's fiscal agent (its banker).</li><li>Control the quantity of money in the economy.</li></ul></div>
+<div><h5>Commercial banks</h5><p>Private, profit-seeking.</p><ul><li>Profit = interest charged on loans − interest paid on deposits, so they want to lend as much as is prudent.</li><li>They keep <dfn>reserves</dfn> to cover withdrawals. Risk–return trade-off: fewer reserves means more loans and interest, but a bigger chance of running short and having to borrow.</li><li>Desired reserves ÷ deposits = <dfn>target reserve ratio</dfn>. Anything above it is <dfn>excess reserves</dfn>.</li></ul></div>
+</div>
+<p>A bank's <dfn data-k="balance sheet">balance sheet (T-account)</dfn>: <b>assets</b> (what it owns: loans, bonds, and reserves, meaning vault cash plus deposits at the Bank of Canada) = <b>liabilities</b> (what it owes: customers' deposits) + <b>capital</b> (the owners' equity, or net worth).</p>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Banks create money by lending</h4>
+<p>In a <dfn>fractional reserve system</dfn> banks keep only part of each deposit. The rest is lent out, the borrower spends it, the seller deposits it, and the bank lends the excess again. Every loan creates a new deposit, and deposits are money. Calling in loans (or letting them be repaid) destroys money. Since one bank's loan becomes another's deposit, treat the whole system as one bank.</p>
+<p>The course example, with a 10% reserve ratio and a new $10 cash deposit:</p>
+<div class="scroll"><table class="t">
+<tr><th>Stage</th><th class="n">Reserves</th><th class="n">Loans</th><th class="n">Deposits</th><th class="n">Capital</th></tr>
+<tr><td>Start</td><td class="n">100</td><td class="n">950</td><td class="n">1000</td><td class="n">50</td></tr>
+<tr><td>$10 deposited (R/D = 10.89%, so $9 excess)</td><td class="n">110</td><td class="n">950</td><td class="n">1010</td><td class="n">50</td></tr>
+<tr><td>$9 lent, spent, re-deposited (R/D = 10.79%)</td><td class="n">110</td><td class="n">959</td><td class="n">1019</td><td class="n">50</td></tr>
+<tr><td>Final, back to 10%</td><td class="n">110</td><td class="n">1040</td><td class="n">1100</td><td class="n">50</td></tr>
+</table></div>
+<span class="fm">ΔD = ΔR ÷ v <small>v = reserve ratio. 10% → deposits grow 10× the new reserves; 5% → 20×. This is the <dfn>money multiplier</dfn>.</small></span>
+<span class="fm">ΔD = ΔR ÷ (v + c) <small>With a <dfn>cash drain</dfn>: c = share of money people keep as cash outside banks. Less comes back each round, so the multiplier shrinks.</small></span>
+</div>
+<figure class="fig">
+<h5>Money creation, round by round</h5>
+<div class="ctl">
+<label>New reserves ΔR <input type="range" id="mc-r" min="10" max="100" step="10" value="10" data-p="$"><output></output></label>
+<label>Reserve ratio v <input type="range" id="mc-v" min="2" max="25" value="10" data-u="%"><output></output></label>
+<label>Cash drain c <input type="range" id="mc-c" min="0" max="20" value="0" data-u="%"><output></output></label>
+</div>
+<div id="mc-bars" style="margin-top:10px"></div>
+<p class="out" id="mc-o"></p>
+<h5 style="margin-top:12px">Change in the banking system's T-account</h5>
+<div class="scroll"><table class="t"><thead><tr><th>Assets</th><th class="n">Change</th><th>Liabilities</th><th class="n">Change</th></tr></thead><tbody id="mc-t"></tbody></table></div>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Measuring the money supply: from narrow to broad</h4>
+<p>Every measure counts currency in circulation (outside banks) plus deposits. They differ in which deposits they include.</p>
+<div class="nest"><h5>M2+ = M2 + deposits at non-bank institutions</h5><p>Credit unions, trust and loan companies.</p>
+<div class="nest"><h5>M2 = M1 + savings deposits + non-personal notice deposits</h5><p>At chartered banks.</p>
+<div class="nest"><h5>M1 = currency in circulation + demand deposits</h5><p>At chartered banks. The narrowest measure: money you can spend right now.</p></div></div></div>
+<div class="duo" style="margin-top:14px">
+<div><h5><dfn>Near money</dfn></h5><p>A store of value but not a medium of exchange; can be turned into cash, maybe at a cost. Example: term deposits.</p></div>
+<div><h5><dfn>Money substitute</dfn></h5><p>A medium of exchange but not a store of value. Example: credit cards.</p></div>
+</div>
+</div>
+
+<div class="tp">
+<h4>Practice problems</h4>
+<p class="ex">These come from the module's problem set, which reaches back to saving, investment and growth.</p>
+<details class="pq"><summary><b>11-1</b> In a closed economy, in the long run, a smaller government deficit leads to higher investment, lower interest rates and higher future output.</summary><p><b class="ans">True.</b> A smaller deficit means more national saving at every interest rate: the saving supply curve shifts right. In a closed economy that lowers the interest rate and raises investment. More investment grows the capital stock faster, so future output is higher than it would have been.</p></details>
+<details class="pq"><summary><b>11-2 (a)</b> With an aggregate production function, a bigger labour force, <dfn>ceteris paribus</dfn>, lowers output per worker.</summary><p><b class="ans">Diminishing marginal returns.</b> Each extra worker adds less output than the one before. Output per worker is the slope of a ray from the origin to the point on the production function, and that ray gets flatter as you move right: Y₁/L₁ at point a falls to Y₂/L₂ at point b.</p></details>
+<details class="pq"><summary><b>11-2 (b)</b> Why, ceteris paribus, in a closed economy, does more saving raise future output per worker?</summary><p>More saving → lower interest rates → more investment → more capital per worker → each worker can produce more. The whole production function shifts up.</p></details>
+</div>
+
+<aside class="skip"><h5>Skipped terms that could be on the test</h5><p class="chips"><span>bank run</span><span>deposit insurance (CDIC)</span><span>clearing house</span><span>token money</span><span>convertible currency</span><span>required reserves</span><span>liquidity</span><span>financial intermediaries</span></p></aside>
+</article>
+
+<article class="ch" id="ch12">
+<h3>Ch 12 · Money, interest rates and economic activity</h3>
+
+<div class="tp w">
+<div>
+<h4>Bond prices and interest rates move in opposite directions</h4>
+<p>Households hold their wealth as money or as other financial assets. We focus on <dfn data-k="bond">bonds</dfn>: promises to make fixed payments on set future dates.</p>
+<p><dfn>Present value</dfn> (PV) is what future money is worth today. A dollar today can earn interest, so a dollar later is worth less: the <dfn>time value of money</dfn>. To get PV you "discount" by dividing by (1 + i) for each year you wait.</p>
+<span class="fm">PV = R₁/(1+i) + R₂/(1+i)² + … + R<sub>T</sub>/(1+i)<sup>T</sup></span>
+<ul>
+<li>$100 in one year at 6%: 100 ÷ 1.06 = <b>$94.34</b>.</li>
+<li>$100 a year for 3 years at 6%: 94.34 + 89.00 + 83.96 = <b>$267.30</b>.</li>
+</ul>
+<p>A bond's market price equals its PV. Priced below PV, people borrow to buy it for a sure profit, bidding the price up. Priced above PV, it pays less than the market rate, so nobody buys until the price falls. So <b>rates up = bond prices down</b>. They're the same event. That market rate is the bond's <dfn>yield</dfn>.</p>
+</div>
+<figure class="fig">
+<svg id="bd" aria-label="Bond price against interest rate"></svg>
+<div class="ctl"><label>Market interest rate <input type="range" id="bd-i" min="0.5" max="15" step="0.5" value="6" data-u="%"><output></output></label></div>
+<p class="out" id="bd-o"></p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Why hold money at all? Three motives</h4>
+<div class="tri">
+<div><h5><dfn>Transactions demand</dfn></h5><p>To pay for everyday purchases.</p></div>
+<div><h5><dfn>Precautionary demand</dfn></h5><p>Just in case something unexpected comes up.</p></div>
+<div><h5><dfn>Speculative demand</dfn></h5><p>To avoid losses if bond prices fall.</p></div>
+</div>
+<p><dfn data-k="money demand">Money demand</dfn> depends on three things: <b>MD = MD(i, Y, P)</b>. It's also called the <dfn>liquidity preference</dfn> function.</p>
+<div class="scroll"><table class="t">
+<tr><th>Change</th><th>Effect on money held</th><th>On the graph</th></tr>
+<tr><td>Interest rate i ↑</td><td class="dn">Hold less money: the interest you give up by not holding bonds (the opportunity cost) is higher</td><td>Move along MD</td></tr>
+<tr><td>Real GDP Y ↑</td><td class="up">More transactions, so hold more</td><td>MD shifts right</td></tr>
+<tr><td>Price level P ↑</td><td class="up">Each purchase costs more dollars, so hold more</td><td>MD shifts right</td></tr>
+</table></div>
+<p>MD slopes down because i is the "price" of holding money instead of bonds.</p>
+</div>
+
+<div class="tp w">
+<div>
+<h4>The money market sets the interest rate</h4>
+<p><dfn>Monetary equilibrium</dfn> is the interest rate where the quantity of money demanded equals the quantity supplied.</p>
+<ul>
+<li><b>i too high:</b> people hold more money than they want, so they buy bonds. Excess supply of money = excess demand for bonds. Bond prices rise, so i falls.</li>
+<li><b>i too low:</b> people want more money, so they sell bonds. Bond prices fall, so i rises.</li>
+</ul>
+<h4 style="margin-top:22px">The transmission mechanism: from money to GDP</h4>
+<p>The <dfn>transmission mechanism</dfn> is the chain from the money market to real spending:</p>
+<div class="steps"><span>MS ↑</span><i>→</i><span>i ↓</span><i>→</i><span>Investment (and some consumption) ↑</span><i>→</i><span><dfn data-k="aggregate expenditure">AE</dfn> shifts up</span><i>→</i><span><dfn data-k="aggregate demand">AD</dfn> shifts right</span><i>→</i><span>Y ↑ and P ↑ (short run)</span></div>
+<p><b>Second-round effect:</b> the higher Y shifts MD right, nudging i back up a little (not all the way). The AE and AD shifts already include this.</p>
+<p><b>Open economy, extra channel:</b></p>
+<div class="steps"><span>i ↓</span><i>→</i><span>Capital flows out to chase higher rates abroad</span><i>→</i><span>Demand for foreign currency ↑, so the C$ <dfn>depreciation</dfn> kicks in</span><i>→</i><span><dfn>Net exports</dfn> ↑</span><i>→</i><span>AE rises even more</span></div>
+</div>
+<figure class="fig">
+<div class="pair"><svg id="mm1" aria-label="Money market"></svg><svg id="mm2" aria-label="Investment demand"></svg></div>
+<div class="ctl">
+<label>Money supply (Bank of Canada) <input type="range" id="mm-s" min="-30" max="30" value="15"></label>
+<label>Income and prices (shift MD) <input type="range" id="mm-d" min="-30" max="30" value="0"></label>
+</div>
+<p class="out" id="mm-o"></p>
+<p class="cap">Left: money market. Right: investment demand at that interest rate. Numbers are illustrative.</p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Why the AD curve slopes down: the interest-rate effect</h4>
+<p>Three reasons a higher price level lowers desired spending: (1) money holdings are worth less in real terms, so consumption falls; (2) Canadian goods get pricier than foreign ones, so net exports fall; (3) the interest-rate effect, which this chapter explains:</p>
+<div class="steps"><span>P ↑</span><i>→</i><span>More money needed for the same purchases: MD shifts right</span><i>→</i><span>i ↑</span><i>→</i><span>Investment ↓</span><i>→</i><span>AE shifts down</span><i>→</i><span>A movement <b>along</b> AD (P caused it, so no shift)</span></div>
+<p class="ex">No practice problems for this chapter.</p>
+</div>
+
+<aside class="skip"><h5>Skipped terms that could be on the test</h5><p class="chips"><span>neutrality of money</span><span>short-run vs. long-run effects of monetary policy</span><span>interest sensitivity of investment</span><span>interest sensitivity of money demand</span><span>liquidity trap</span><span>perpetuity</span><span>term to maturity</span><span>real vs. nominal interest rate</span></p></aside>
+</article>
+</div></div>
+</section>
+<section id="m7">
+<div class="mh band"><div class="wrap">
+<h2>Module 7 · Inflation, unemployment and government debt</h2>
+<p class="chs">Ch 14 Inflation and disinflation · Ch 15 Unemployment and the NAIRU · Ch 16 Government debt and deficits</p>
+<p class="sum">Inflation comes from output gaps, expectations and supply shocks, and it only lasts if the central bank keeps feeding it. Unemployment has a normal floor (the NAIRU) plus a cyclical part. Government debt matters relative to GDP.</p>
+</div></div>
+<div class="band"><div class="wrap">
+
+<article class="ch" id="ch14">
+<h3>Ch 14 · Inflation and disinflation</h3>
+
+<div class="tp">
+<h4>Wages change for two reasons</h4>
+<div class="duo">
+<div><h5>1. The output gap</h5><ul><li><dfn>Inflationary gap</dfn> (Y &gt; Y*): labour shortage, wages pushed up.</li><li><dfn>Recessionary gap</dfn> (Y &lt; Y*): labour surplus, wages pushed down.</li><li>No gap (Y = <dfn data-k="potential output">Y*</dfn>): no push either way.</li></ul></div>
+<div><h5>2. Expected inflation</h5><p>If everyone expects 2% inflation, workers ask for 2% raises to protect their <dfn>real wage</dfn>, and firms agree because their real cost doesn't change. The raises then push prices up, so expectations become self-fulfilling.</p></div>
+</div>
+<span class="fm">Change in money wages = output-gap effect + expectations effect</span>
+<p>The <dfn>NAIRU</dfn> (u*) is the unemployment rate when Y = Y*, also called the natural rate. It's above zero because some <dfn>frictional unemployment</dfn> and <dfn>structural unemployment</dfn> always exist.</p>
+<p>Nobody fully understands how expectations form. The key split: <dfn>backward-looking expectations</dfn> (based on past inflation) vs <dfn>forward-looking expectations</dfn> such as <dfn>rational expectations</dfn> (based on all available information).</p>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Actual inflation = three pieces added up</h4>
+<p>When wages rise, the <dfn data-k="sras">AS curve</dfn> shifts up (left); when they fall, it shifts down (right). Add in supply shocks and you get:</p>
+<span class="fm">Actual inflation = <em>output-gap</em> inflation + <em>expected</em> inflation + <em>supply-shock</em> inflation</span>
+<p><b>Constant inflation</b> needs expectations to come true: actual = expected. That means no output gap and no supply shock. Each year expectations push AS up, and the Bank of Canada pushes AD up by the same amount with expansionary monetary policy. That's <dfn>monetary validation</dfn>. Without it, expectations would turn out wrong and get revised down.</p>
+<p>After years of steady inflation and steady policy, both backward- and forward-looking people expect it to continue.</p>
+</div>
+<figure class="fig">
+<h5>Build this year's inflation</h5>
+<div id="ib"></div>
+<div class="ctl">
+<label>Output-gap <input type="range" id="ib-og" min="-3" max="4" step="0.5" value="1.5" data-u="%"><output></output></label>
+<label>Expected <input type="range" id="ib-ex" min="0" max="8" step="0.5" value="2" data-u="%"><output></output></label>
+<label>Supply shock <input type="range" id="ib-sh" min="-2" max="4" step="0.5" value="0" data-u="%"><output></output></label>
+</div>
+<p class="out" id="ib-o"></p>
+</figure>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Shocks: does the Bank of Canada validate them?</h4>
+<ul>
+<li><b>Demand shock, not validated:</b> a temporary burst of <dfn>demand-pull inflation</dfn>. Wages catch up and the economy returns to Y* at a higher price level.</li>
+<li><b>Demand shock, validated:</b> sustained inflation, and actually accelerating: to keep Y above Y*, money growth has to keep outrunning expectations.</li>
+<li><b>Supply shock</b> (<dfn>cost-push inflation</dfn>, e.g. an oil spike): P up and Y down at once, called <dfn>stagflation</dfn>. Not validated: slow recovery while wages fall. Validated: quick recovery, but it can feed expectations of more inflation that then need more validation.</li>
+<li><b><dfn>Asymmetry</dfn>:</b> wages rise quickly in booms but fall slowly in slumps. This matters a lot for ending inflation.</li>
+</ul>
+<p><b>Bottom line:</b> any sustained inflation, constant or accelerating, needs the central bank to keep validating it. It's "always and everywhere a monetary phenomenon".</p>
+<p>The same story on a <dfn>Phillips curve</dfn> (inflation vs unemployment): the <dfn>expectations-augmented Phillips curve</dfn> is a short-run curve drawn for one level of expected inflation. When expectations rise, it shifts up. In the long run it's vertical at the NAIRU.</p>
+</div>
+<figure class="fig">
+<div class="bar" id="ad-sc">
+<button class="b sm" data-s="dn" aria-pressed="true">Demand shock</button>
+<button class="b sm" data-s="dv" aria-pressed="false">Demand shock, validated</button>
+<button class="b sm" data-s="sn" aria-pressed="false">Supply shock</button>
+<button class="b sm" data-s="sv" aria-pressed="false">Supply shock, validated</button>
+<button class="b sm" data-s="di" aria-pressed="false">Disinflation</button>
+<button class="b sm" data-s="c15" aria-pressed="false">Ch 15 problem</button>
+</div>
+<svg id="ad" aria-label="AD, SRAS and LRAS graph" style="margin-top:10px"></svg>
+<div class="ctl"><button class="b" id="ad-prev">← Back</button><span id="ad-n" style="color:var(--mut)"></span><button class="b" id="ad-next">Next step →</button></div>
+<p class="out" id="ad-o"></p>
+<p class="cap">Faded dashed curves show the previous step. Numbers are illustrative.</p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Disinflation: three phases and a price tag</h4>
+<div class="tri">
+<div><h5>Phase 1 · Validation stops</h5><p>The Bank stops pushing AD up, but expectations keep pushing AS up. Inflation slows and output starts falling.</p></div>
+<div><h5>Phase 2 · Stagflation</h5><p>Recession and inflation together, until expectations finally drop and AS stops shifting up.</p></div>
+<div><h5>Phase 3 · Recovery</h5><p>Either wait for wages to fall (slow, because of asymmetry) or do a one-time monetary expansion (fast, but risks reigniting expectations). That's the policy dilemma.</p></div>
+</div>
+<p>The cost of <dfn>disinflation</dfn> is the recession it causes, measured by the <dfn>sacrifice ratio</dfn>:</p>
+<span class="fm">Sacrifice ratio = cumulative lost real GDP (% of Y*) ÷ percentage-point drop in inflation<small>Example: lose 10% of GDP in total to cut inflation by 4 points → 10 ÷ 4 = 2.5.</small></span>
+<p>Step through it on the graph above with <b>Disinflation</b>.</p>
+</div>
+
+<div class="tp">
+<h4>Practice problems</h4>
+<details class="pq"><summary><b>14-1</b> If wages and prices move, and are expected to move, together, the Phillips curve is vertical, even in the short run.</summary><p><b class="ans">True.</b> If a price rise is expected, workers demand matching wage increases and firms agree. The real wage doesn't change, so firms don't change hiring or output. Employment and real GDP stay put, so the expectations-augmented Phillips curve is vertical even in the short run.</p></details>
+<details class="pq"><summary><b>14-2</b> The money supply rises. Trace interest rates, AE, AD and national income: (a) fixed P, (b) P rises along SRAS, (c) wages fully adjust, (d) can the Bank stop the fall in income?</summary>
+<ol type="a">
+<li><b>Fixed P:</b> MS ↑ → i ↓ (real rate too) → investment ↑ → AE up, AD right → Y ↑. As Y rises, MD shifts right, so i ends up falling a bit less than at first.</li>
+<li><b>P rises, wages fixed:</b> the economy moves up SRAS (real wages fall, so firms hire more). The higher P shifts MD right, so i rises somewhat and investment falls back part way. AE drops and we move along AD to Y₂.</li>
+<li><b>Wages fully adjust:</b> wages rise, SRAS shifts up until we're back at Y* (= Y₀) with a higher P. MD keeps shifting right, i keeps rising, and we move further up the AD curve.</li>
+<li><b>Holding income up:</b> the Bank would have to keep raising the money supply faster than people expect, "fooling" them each time. That higher inflation gets built into expectations, so the low unemployment is paid for with ever-rising inflation. Not a good idea.</li>
+</ol></details>
+</div>
+
+<aside class="skip"><h5>Skipped terms that could be on the test</h5><p class="chips"><span>wage-price spiral</span><span>adaptive expectations</span><span>inflation targeting</span><span>core inflation</span><span>deflation</span><span>central bank credibility</span></p></aside>
+</article>
+
+<article class="ch" id="ch15">
+<h3>Ch 15 · Unemployment and the NAIRU</h3>
+
+<div class="tp">
+<h4>Employment grows, unemployment swings</h4>
+<ul>
+<li><b>Long run:</b> the labour force grows almost every year, and job creation roughly keeps pace, so employment rises.</li>
+<li><b>Short run:</b> jobs don't match labour-force growth exactly. The unemployment rate falls in booms and rises in recessions.</li>
+<li><b>Flows matter more than the rate.</b> In 2014–15 the rate sat near 6.8%, yet 500,000–600,000 people found jobs every month while about as many lost, left or entered.</li>
+<li><b>Official numbers understate recessions:</b> they leave out <dfn>discouraged workers</dfn> and the <dfn>underemployed</dfn>.</li>
+<li><b>Costs:</b> lost output, and personal costs to the unemployed.</li>
+</ul>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Do labour markets clear?</h4>
+<div class="duo">
+<div><h5>Market-clearing theories</h5><p>Real wages flex so supply = demand. Y always equals Y*, unemployment always equals the NAIRU, and nobody is involuntarily unemployed. Swings come from technology changing the <dfn>marginal product of labour</dfn> (shifting demand) or people changing how much they want to work (shifting supply).</p></div>
+<div><h5>Non-market-clearing theories</h5><p>Wages are sticky. In a slump the wage falls too little, so more people want work than firms hire: <dfn>involuntary unemployment</dfn>. In a boom, shortages. Unemployment from Y ≠ Y* is <dfn>cyclical unemployment</dfn>.</p></div>
+</div>
+<p><b>Why wages stick:</b> long-term employment relationships fix wages and conditions for a year or more; and real wages follow the long-run economic "climate", not the short-run "weather", unless the weather is extreme.</p>
+</div>
+<figure class="fig">
+<svg id="lm" aria-label="Labour market"></svg>
+<div class="ctl">
+<div class="bar" id="lm-m"><button class="b sm" data-m="flex" aria-pressed="false">Flexible wages</button><button class="b sm" data-m="sticky" aria-pressed="true">Sticky wages</button></div>
+<label>Labour demand <input type="range" id="lm-d" min="-24" max="24" value="-16" aria-label="Shift labour demand"></label>
+</div>
+<p class="out" id="lm-o"></p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>The NAIRU is frictional + structural unemployment</h4>
+<ul>
+<li><b>Frictional:</b> normal turnover as people move between jobs. It exists even at Y*.</li>
+<li><b>Structural:</b> a mismatch of skills, industry or location between open jobs and the unemployed. It rises when demand for labour changes faster, or workers adapt more slowly.</li>
+<li>Structural is really long-lasting frictional. If car-assembly workers move quickly to car-parts jobs, call it frictional; if slowly, structural. You can't separate the two in practice, but together they're separate from cyclical.</li>
+</ul>
+<span class="fm">Unemployment = frictional + structural (= NAIRU) + cyclical</span>
+<div class="ub" aria-label="Unemployment made of frictional, structural and cyclical parts"><span style="width:40%;background:var(--sky)">Frictional</span><span style="width:40%;background:var(--mint)">Structural</span><span style="width:20%;background:var(--pink)">Cyclical</span></div>
+<div class="ublab"><span>← NAIRU (say 8%) →</span><span>+ cyclical: positive in a recession, negative in a boom</span></div>
+</div>
+
+<div class="tp">
+<h4>What moves the NAIRU</h4>
+<div class="k4">
+<div><b>Demographics</b>More participation by groups with high unemployment (such as young workers) raises it.</div>
+<div><b><dfn>Hysteresis</dfn></b>A recession can raise the NAIRU itself. Young people who can't land first jobs miss out on skills. Unionized <dfn>insiders</dfn> protect their wages and shut out <dfn>outsiders</dfn>, so outsiders' unemployment doesn't pull wages down.</div>
+<div><b>Globalization and structural change</b>Faster shifts in which skills are needed.</div>
+<div><b>Policy and flexibility</b>Labour-market rules and how flexible the labour market is.</div>
+</div>
+</div>
+
+<div class="tp">
+<h4>Cutting each type of unemployment</h4>
+<div class="tri">
+<div><h5>Cyclical</h5><p>Stabilization fans want expansionary fiscal and monetary policy to close recessionary gaps. The hands-off camp trusts normal market adjustment.</p></div>
+<div><h5>Frictional</h5><p>Unavoidable. <dfn>Employment insurance</dfn> eases the cost but adds to <dfn>search unemployment</dfn>. Recent benefit cuts made people less likely to turn down early offers, lowering frictional unemployment.</p></div>
+<div><h5>Structural</h5><p>Also unavoidable as the economy changes. Conflict: threatened workers want to keep today's jobs; society gains from moving resources to where they're worth most.</p></div>
+</div>
+</div>
+
+<div class="tp">
+<h4>Practice problem: AD/AS and unemployment</h4>
+<p>The economy starts in long-run equilibrium at E₀ with Y = Y*. <button class="b sm" data-go-ad="c15">Run it on the AD/AS graph</button></p>
+<details class="pq"><summary>At E₀ unemployment is 8%. What type is it?</summary><p><b class="ans">Only frictional and structural.</b> Y = Y* and factor markets are balanced, so there's no cyclical unemployment. That means the NAIRU is 8%.</p></details>
+<details class="pq"><summary>A positive AD shock moves the economy to E₁, where unemployment is 6.5%. Is there cyclical unemployment?</summary><p><b class="ans">Yes: −1.5%.</b> Unemployment is below the NAIRU, so factor markets are in excess demand.</p></details>
+<details class="pq"><summary>Describe the adjustment to E₂.</summary><p>Excess demand pushes wages and other factor prices up, raising firms' costs. AS shifts up and left until the economy reaches E₂, back at Y*.</p></details>
+<details class="pq"><summary>What is unemployment at E₂, and what kind?</summary><p><b class="ans">8% again</b> (assuming the NAIRU hasn't changed), all frictional and structural.</p></details>
+</div>
+
+<aside class="skip"><h5>Skipped terms that could be on the test</h5><p class="chips"><span>labour force</span><span>participation rate</span><span>unemployment rate formula</span><span>efficiency wages</span><span>minimum wages</span><span>implicit contracts</span><span>new classical vs. new Keynesian theories</span></p></aside>
+</article>
+
+<article class="ch" id="ch16">
+<h3>Ch 16 · Government debt and deficits</h3>
+
+<div class="tp">
+<h4>The deficit is a yearly flow; the debt is the stock it piles into</h4>
+<p>The government's budget constraint: spending is paid for by taxes or by borrowing.</p>
+<span class="fm">G + i·D = Tn + Borrowing<small>G = purchases of goods and services · i·D = interest on the debt (<dfn>debt-service payments</dfn>) · Tn = taxes minus program transfers</small></span>
+<p>Borrowing is just the change in the debt, so:</p>
+<span class="fm"><dfn>Budget deficit</dfn> = ΔD = (G + i·D) − Tn <small>A negative deficit is a surplus.</small></span>
+<span class="fm"><dfn>Primary deficit</dfn> = G − Tn <small>Today's program choices, without the interest left over from past debt.</small></span>
+<ul>
+<li>Canada's federal government ran primary surpluses for many years. Its overall deficits up to the late 1990s came from interest payments.</li>
+<li>Federal and combined provincial governments are similar in size with similar histories, so look at all levels together.</li>
+<li>Always judge debt relative to the size of the economy: debt ÷ GDP.</li>
+</ul>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Recessions raise the deficit on their own</h4>
+<p>Net taxes rise with income (more tax collected, fewer transfers paid), while G and interest payments don't depend on Y. So the deficit grows in recessions and shrinks in booms with no change in policy. That makes the actual deficit a poor guide to what the government is doing.</p>
+<p>The fix is the <dfn data-k="cad">cyclically adjusted deficit (CAD)</dfn>: the deficit that would exist if Y were at Y*. <b>CAD up = expansionary fiscal policy. CAD down = contractionary.</b> Also called the structural deficit.</p>
+</div>
+<figure class="fig">
+<svg id="bf" aria-label="Budget deficit against real GDP"></svg>
+<div class="ctl">
+<label>Actual GDP <input type="range" id="bf-y" min="20" max="95" value="42" aria-label="Actual GDP"></label>
+<label>Government spending <input type="range" id="bf-g" min="-6" max="6" value="0" aria-label="Government spending shift"></label>
+</div>
+<p class="out" id="bf-o"></p>
+</figure>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Debt-to-GDP is the number that matters</h4>
+<span class="fm">Δd = x + (r − g) × d</span>
+<ul>
+<li><b>d</b> = debt ÷ GDP · <b>x</b> = primary deficit as a % of GDP · <b>r</b> = real interest rate on government bonds · <b>g</b> = growth rate of real GDP.</li>
+<li>d rises with primary deficits (x &gt; 0), or whenever r &gt; g.</li>
+<li>d falls only with the opposite: primary surpluses and/or g &gt; r.</li>
+<li>Since r is often above g, keeping d steady takes a <b>primary surplus</b>, even while the overall budget (interest included) is in deficit.</li>
+</ul>
+</div>
+<figure class="fig">
+<svg id="dt" aria-label="Debt-to-GDP path over 30 years"></svg>
+<div class="ctl">
+<label>Primary deficit x <input type="range" id="dt-x" min="-4" max="6" step="0.5" value="1" data-u="% of GDP"><output></output></label>
+<label>Real interest r <input type="range" id="dt-r" min="0" max="8" step="0.5" value="4" data-u="%"><output></output></label>
+<label>Real growth g <input type="range" id="dt-g" min="-3" max="6" step="0.5" value="2" data-u="%"><output></output></label>
+<label>Starting debt d <input type="range" id="dt-d" min="0" max="150" step="5" value="60" data-u="%"><output></output></label>
+</div>
+<p class="out" id="dt-o"></p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>What deficits do</h4>
+<p>Assume a bigger deficit reduces national saving, meaning <dfn>Ricardian equivalence</dfn> doesn't hold. (Strict Ricardian equivalence: people see government borrowing as future taxes and save exactly enough to cancel it out, so borrowing and taxing are equivalent. Controversial and weakly supported by evidence.)</p>
+<h5>Crowding out</h5>
+<div class="steps"><span>Closed economy: deficit ↑</span><i>→</i><span>interest rates ↑</span><i>→</i><span>investment ↓ (<dfn>crowding out</dfn>)</span></div>
+<div class="steps"><span>Open economy: deficit ↑</span><i>→</i><span>interest rates ↑</span><i>→</i><span>capital inflow</span><i>→</i><span>C$ appreciates</span><i>→</i><span>net exports ↓, plus foreign debt to service later</span></div>
+<div class="duo">
+<div><h5>Do deficits hurt future generations?</h5><p>Usually: they mean future taxes, less investment shrinks the future capital stock and income, and foreign borrowing has to be serviced and repaid. But it depends what the money buys. Spending on today's consumption vs long-term investment (education, infrastructure, R&amp;D) that pays off later.</p></div>
+<div><h5>Does debt get in the way of policy?</h5><p><b>Monetary:</b> fear that the Bank will <dfn data-k="monetize the debt">monetize the debt</dfn> leads to higher risk premiums and inflation expectations. <b>Fiscal:</b> with a large d, a recession (g &lt; 0) makes d climb fast, leaving little room for counter-cyclical deficits.</p></div>
+</div>
+<h5>Fiscal rules?</h5>
+<ul>
+<li><b>Balanced budget every year:</b> pro-cyclical. Spending is cut in recessions and raised in booms, and the <dfn>automatic stabilizers</dfn> are lost.</li>
+<li><b>Balanced over the cycle:</b> ideal, but the cycle is too hard to define and predict to make it work.</li>
+<li><b>Stable debt-to-GDP target:</b> disciplines government while allowing for growth.</li>
+</ul>
+</div>
+
+<div class="tp">
+<h4>Practice problems</h4>
+<details class="pq"><summary><b>16-1</b> Explain the effects of government budget deficits on current and future generations.</summary>
+<p><b>Today:</b> deficits can raise national income now, and the current generation gets the benefits of government spending without paying its full cost.</p>
+<p><b>Future:</b> use the identity <b>private saving + foreign borrowing = investment + budget deficit</b>. The deficit is covered by some mix of:</p>
+<ul><li>More private saving: today's generation effectively pays, future ones are unaffected (Ricardian equivalence).</li><li>Foreign borrowing: future income is the same, but part of it goes to servicing foreign debt, so future consumption is lower.</li><li>Less investment: lower future income and consumption.</li></ul>
+<p><b>Offset:</b> if the deficit pays for infrastructure, human capital or R&amp;D, future incomes and living standards are higher.</p></details>
+<details class="pq"><summary><b>16-2</b> Long-term contracts make wages less flexible and cause involuntary cyclical unemployment, so they should be outlawed.</summary><p><b class="ans">False / uncertain.</b> "Should" makes it normative, so it can't simply be true. Firms and workers sign these contracts voluntarily, so both gain something; for example, less risk than the spot labour market, which risk-averse workers value. Contracts do make wages stickier, but it's far from clear society would be better off banning them.</p></details>
+</div>
+
+<aside class="skip"><h5>Skipped terms that could be on the test</h5><p class="chips"><span>national saving</span><span>government saving</span><span>twin deficits</span><span>fiscal consolidation</span><span>discretionary fiscal policy</span><span>debt sustainability</span></p></aside>
+</article>
+</div></div>
+</section>
+<section id="m8">
+<div class="mh band"><div class="wrap">
+<h2>Module 8 · Markets and the gains from trade</h2>
+<p class="chs">Ch 3 Demand, supply and price · Ch 17 The gains from international trade</p>
+<p class="sum">Supply and demand set prices. Know what shifts a curve and what only moves you along it. Trade makes both sides better off through comparative advantage: lower opportunity cost, not being better at everything.</p>
+</div></div>
+<div class="band"><div class="wrap">
+
+<article class="ch" id="ch3">
+<h3>Ch 3 · Demand, supply and price</h3>
+
+<div class="tp">
+<h4>What moves demand</h4>
+<p><dfn>Quantity demanded</dfn> (Qd) is how much buyers want to buy over a period of time. It depends on:</p>
+<div class="scroll"><table class="t">
+<tr><th>What changes</th><th>Effect</th><th>Example</th></tr>
+<tr><td>The good's own price ↑</td><td class="dn">Qd ↓ (move along the curve: the <dfn>law of demand</dfn>)</td><td>Pizza gets pricier, you buy less pizza</td></tr>
+<tr><td>Income ↑</td><td><span class="up">↑</span> for <dfn data-k="normal goods">normal goods</dfn>, <span class="dn">↓</span> for <dfn data-k="inferior goods">inferior goods</dfn></td><td>More steak, less hamburger</td></tr>
+<tr><td>Price of a <dfn>substitute</dfn> ↑</td><td class="up">Demand ↑</td><td>Coffee gets pricier, more tea is bought</td></tr>
+<tr><td>Price of a <dfn>complement</dfn> ↑</td><td class="dn">Demand ↓</td><td>Computers get pricier, less software is bought</td></tr>
+<tr><td>Tastes</td><td>In the obvious direction</td><td>Economists don't try to explain tastes</td></tr>
+<tr><td>Population ↑</td><td class="up">Demand ↑</td><td>More buyers</td></tr>
+<tr><td>Expected future price ↑</td><td class="up">Demand ↑ today</td><td>Buy now before the price rises</td></tr>
+</table></div>
+<p class="ex">A change in how income is distributed can change which goods are normal or inferior for the market as a whole.</p>
+</div>
+
+<div class="tp">
+<h4>What moves supply</h4>
+<div class="scroll"><table class="t">
+<tr><th>What changes</th><th>Effect</th><th>Example</th></tr>
+<tr><td>The good's own price ↑</td><td class="up">Qs ↑ (move along the curve)</td><td>Higher price, more profitable to produce</td></tr>
+<tr><td>Input prices ↑</td><td class="dn">Supply ↓</td><td>Sugar gets pricier, less ice cream supplied</td></tr>
+<tr><td>Better technology</td><td class="up">Supply ↑</td><td>Lower costs</td></tr>
+<tr><td>Taxes ↑ / subsidies ↑</td><td><span class="dn">↓</span> / <span class="up">↑</span></td><td>Taxes add to cost; subsidies cut it</td></tr>
+<tr><td>Price of a substitute <b>in production</b> ↑</td><td class="dn">Supply ↓</td><td>Corn price rises, farmers switch away from wheat</td></tr>
+<tr><td>Price of a complement <b>in production</b> ↑</td><td class="up">Supply ↑</td><td>Gold price rises, miners also dig up more copper</td></tr>
+<tr><td>Expected future price ↑</td><td class="dn">Supply ↓ today</td><td>Sellers wait for the higher price</td></tr>
+<tr><td>Number of suppliers ↑</td><td class="up">Supply ↑</td><td>More sellers</td></tr>
+</table></div>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Shift vs movement along: the classic test trap</h4>
+<p>A <dfn>demand curve</dfn> plots quantity demanded against the good's own price, holding everything else constant (<dfn>ceteris paribus</dfn>). It slopes down. A supply curve does the same for sellers and slopes up.</p>
+<div class="duo">
+<div><h5>Own price changes</h5><p>Movement <b>along</b> the curve. Call it a "change in quantity demanded" (or supplied).</p></div>
+<div><h5>Anything else changes</h5><p>The whole curve <b>shifts</b>. Call it a "change in demand" (or supply).</p></div>
+</div>
+<h4 style="margin-top:22px">Equilibrium: where Qd = Qs</h4>
+<p>A <dfn>competitive market</dfn> has many buyers and sellers, each too small to move the price. <dfn>Equilibrium</dfn> is where the curves cross: the <dfn>market-clearing price</dfn>, and the quantity actually traded.</p>
+<ul>
+<li><b>Price above equilibrium:</b> <dfn>surplus</dfn> (excess supply). Sellers can't sell it all and cut the price.</li>
+<li><b>Price below equilibrium:</b> <dfn>shortage</dfn> (excess demand). Buyers bid the price up.</li>
+</ul>
+<span class="fm">Qd = 100 − 2P and Qs = 10 + P <small>Set them equal: 100 − 2P = 10 + P → 3P = 90 → <b>P* = 30</b>, so <b>Q* = 40</b>. (The algebra from Extensions in Theory 3-2.)</small></span>
+</div>
+<figure class="fig" id="sd">
+<svg aria-label="Supply and demand graph with events"></svg>
+<p class="ex" style="margin:10px 0 6px">Hit an event:</p>
+<div class="bar" id="sd-ev">
+<button class="b sm" data-d="15" data-n="Income rose and this is a normal good: demand shifts right.">Income ↑ (normal good)</button>
+<button class="b sm" data-d="-15" data-n="Income rose and this is an inferior good: demand shifts left.">Income ↑ (inferior good)</button>
+<button class="b sm" data-d="15" data-n="A substitute got pricier: some buyers switch to this good, so demand shifts right.">Substitute's price ↑</button>
+<button class="b sm" data-d="-15" data-n="A complement got pricier: buyers want less of the pair, so demand shifts left.">Complement's price ↑</button>
+<button class="b sm" data-s="-15" data-n="An input got pricier: production is less profitable, so supply shifts left.">Input cost ↑</button>
+<button class="b sm" data-s="15" data-n="Better technology cuts costs: supply shifts right.">Better technology</button>
+<button class="b sm" data-d="12" data-s="-12" data-n="A higher future price is expected: buyers buy now (demand right) and sellers hold back (supply left). Price surely rises; quantity is uncertain.">Expect higher future price</button>
+<button class="b sm" id="sd-r">Reset</button>
+</div>
+<div class="ctl">
+<label>Demand <input type="range" id="sd-d" min="-30" max="30" value="0" aria-label="Shift demand"></label>
+<label>Supply <input type="range" id="sd-s" min="-30" max="30" value="0" aria-label="Shift supply"></label>
+<label style="flex:1 1 100%"><input type="checkbox" id="sd-pc"> Hold the price at <input type="range" id="sd-p" min="10" max="90" value="62" data-p="$" aria-label="Held price"><output></output></label>
+</div>
+<p class="out" id="sd-o"></p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Predicting what happens to price and quantity</h4>
+<p><b>Demand shifts:</b> you slide along the supply curve, so P and Q move the <b>same</b> direction. <b>Supply shifts:</b> you slide along the demand curve, so P and Q move in <b>opposite</b> directions. <b>Both shift:</b> one result is certain, the other depends on which shift is bigger.</p>
+<div class="scroll"><table class="t">
+<tr><th>Shift</th><th>Price</th><th>Quantity</th></tr>
+<tr><td>Demand right</td><td class="up">↑</td><td class="up">↑</td></tr>
+<tr><td>Demand left</td><td class="dn">↓</td><td class="dn">↓</td></tr>
+<tr><td>Supply right</td><td class="dn">↓</td><td class="up">↑</td></tr>
+<tr><td>Supply left</td><td class="up">↑</td><td class="dn">↓</td></tr>
+<tr><td>Both right</td><td>?</td><td class="up">↑</td></tr>
+<tr><td>Both left</td><td>?</td><td class="dn">↓</td></tr>
+<tr><td>Demand right, supply left</td><td class="up">↑</td><td>?</td></tr>
+<tr><td>Demand left, supply right</td><td class="dn">↓</td><td>?</td></tr>
+</table></div>
+<p><b>Relative vs absolute prices.</b> The <dfn>absolute price</dfn> is the money price. A <dfn>relative price</dfn> is one price divided by another: the price of a good in terms of other goods. Demand and supply respond to relative prices. If every price and income doubled, nothing real would change.</p>
+</div>
+
+<div class="tp">
+<h4>Practice problems</h4>
+<details class="pq"><summary><b>3-1</b> Since demand curves slope down, we could never see price and quantity fall at the same time.</summary><p><b class="ans">False.</b> A leftward shift of demand lowers both price and quantity. <span class="warn">Heads up: the course notes label this "True" but their explanation proves it false.</span> Go with the explanation.</p></details>
+<details class="pq"><summary><b>3-2</b> A fall in the price of CD players will raise the price of CDs.</summary><p><b class="ans">True.</b> CDs and CD players are complements. Cheaper players → more players bought → demand for CDs shifts right → CD prices rise.</p></details>
+</div>
+
+<aside class="skip"><h5>Skipped terms that could be on the test</h5><p class="chips"><span>demand schedule</span><span>supply schedule</span><span>comparative statics</span><span>flow vs. stock variables</span><span>disequilibrium</span></p></aside>
+</article>
+
+<article class="ch" id="ch17">
+<h3>Ch 17 · The gains from international trade</h3>
+
+<div class="tp">
+<h4>Why trade? Because specializing pays</h4>
+<p>You can be self-sufficient and make everything yourself, or specialize and trade, called <dfn>economic interdependence</dfn>. Nearly everyone chooses to trade because it leaves them better off. Gains from trade explain any living standard above subsistence, between people, regions or countries, and they arise on their own with no government plan. The logic works the same for any voluntary trade, which is why this chapter comes so early.</p>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Crusoe and Friday: trade beats going it alone</h4>
+<p>In one day, Crusoe can make <b>10 coconuts or 5 fish</b>. Friday can make <b>5 coconuts or 10 fish</b> (or any straight-line mix). In <dfn>autarky</dfn> (no trade), each one's PPB is also their consumption possibilities. Crusoe picks 6 coconuts + 2 fish, Friday 2 coconuts + 6 fish: <b>8 and 8 in total</b>, inside what they could make together.</p>
+<div class="duo">
+<div><h5>Opportunity costs</h5><p>Crusoe: 1 fish = 2 coconuts.<br>Friday: 1 fish = ½ coconut.</p></div>
+<div><h5>Shift ⅕ of each day</h5><p>Crusoe: +2 coconuts, −1 fish. Friday: −1 coconut, +2 fish. World: <b>+1 of each</b>. That's the gain from trade.</p></div>
+</div>
+<p>Any trade price between ½ and 2 coconuts per fish makes both better off. At 1 coconut per fish both specialize fully, producing at P and trading to reach C, beyond their own PPBs. Together they land on the kink of their joint PPB.</p>
+<p>Add up lots of people with slightly different straight-line PPBs and you get the smooth bowed-out PPB from Ch 1.</p>
+</div>
+<figure class="fig">
+<div class="trio"><svg id="cr1" aria-label="Crusoe's PPB and consumption"></svg><svg id="cr2" aria-label="Friday's PPB and consumption"></svg><svg id="cr3" aria-label="Joint PPB"></svg></div>
+<div class="ctl">
+<label>Coconuts per fish <input type="range" id="cr-p" min="0.25" max="2.5" step="0.05" value="1"><output></output></label>
+<label>Coconuts traded <input type="range" id="cr-x" min="0" max="10" step="0.5" value="4"><output></output></label>
+</div>
+<p class="out" id="cr-o"></p>
+<p class="cap">Blue: PPB. Pink dashed: what each can consume after specializing (P) and trading. A = autarky, C = consumption with trade.</p>
+</figure>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Absolute vs comparative advantage</h4>
+<ul>
+<li><dfn>Absolute advantage</dfn>: a lower resource cost per unit, which is the same as higher output per unit of input. It doesn't decide who should make what.</li>
+<li><dfn>Comparative advantage</dfn>: a lower <b>opportunity cost</b>. This is what creates gains from trade. Opportunity costs are reciprocal, so if you have the comparative advantage in one good, your partner has it in the other.</li>
+</ul>
+<p><b>Wine example.</b> Per unit of resources, France makes 4 red or 2 white; Germany makes 1 red or 1 white. France has the absolute advantage in both. But a red costs France ½ white and costs Germany 1 white, so <b>France has the comparative advantage in red, Germany in white</b>. France moves 1 unit of resources into red (+4 red, −2 white); Germany moves 2 units into white (−2 red, +2 white). World: <b>+2 red</b>, to be shared. Any price for white between 1 and 2 reds works for both.</p>
+<div class="duo">
+<div><h5>Output method</h5><p>Given: units made with a fixed input ("Mike catches 4 fish a day").</p><p><b>OC of X = output of Y ÷ output of X</b></p></div>
+<div><h5>Input method</h5><p>Given: input needed per unit ("2 hours per fish").</p><p><b>OC of X = input per X ÷ input per Y</b></p></div>
+</div>
+</div>
+<figure class="fig">
+<h5>Comparative advantage calculator</h5>
+<div class="bar" id="ca-pre" style="margin-bottom:8px"><button class="b sm" data-p="cf">Crusoe / Friday</button><button class="b sm" data-p="fg">France / Germany</button><button class="b sm" data-p="p1">Practice 1</button><button class="b sm" data-p="p2">Practice 2</button></div>
+<div class="bar" id="ca-m"><button class="b sm" data-m="out" aria-pressed="true">Output method</button><button class="b sm" data-m="in" aria-pressed="false">Input method</button></div>
+<p class="ex" id="ca-u" style="margin:8px 0"></p>
+<div class="scroll"><table class="t">
+<tr><th></th><th><input type="text" id="ca-g1" value="coconuts" aria-label="Good 1"></th><th><input type="text" id="ca-g2" value="fish" aria-label="Good 2"></th></tr>
+<tr><td><input type="text" id="ca-n1" value="Crusoe" aria-label="Producer 1"></td><td><input type="number" id="ca-a1" value="10" min="0" step="any" aria-label="Producer 1, good 1"></td><td><input type="number" id="ca-a2" value="5" min="0" step="any" aria-label="Producer 1, good 2"></td></tr>
+<tr><td><input type="text" id="ca-n2" value="Friday" aria-label="Producer 2"></td><td><input type="number" id="ca-b1" value="5" min="0" step="any" aria-label="Producer 2, good 1"></td><td><input type="number" id="ca-b2" value="10" min="0" step="any" aria-label="Producer 2, good 2"></td></tr>
+</table></div>
+<div class="out" id="ca-o"></div>
+</figure>
+</div>
+
+<div class="tp w">
+<div>
+<h4>When do the gains run out?</h4>
+<ul>
+<li>When at least one partner is <b>fully specialized</b> and can't move any more resources. (Crusoe and Friday at 1 coconut per fish.)</li>
+<li>With rising costs (a bowed PPB), when each side has specialized until its <b>opportunity cost equals the trade price</b>.</li>
+</ul>
+<p>A small country with a bowed PPB (Extensions in Theory 33-1) opening to trade: first, without changing production, it trades at the world price and consumes outside its PPB, moving from a to b. Those are the <dfn>gains from exchange</dfn>. Then it shifts production to d, where its PPB slope equals the world price, and trades to reach f. Those are the extra <dfn>gains from specialization</dfn>. At that point all the gains are used up.</p>
+</div>
+<figure class="fig">
+<svg id="sc" aria-label="Small country PPB with world price lines"></svg>
+<div class="ctl"><label>World price of X <input type="range" id="sc-p" min="0.3" max="2.5" step="0.05" value="0.5" data-u=" Y"><output></output></label></div>
+<p class="out" id="sc-o"></p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Where comparative advantage comes from</h4>
+<div class="k4">
+<div><b><dfn>Economies of scale</dfn></b>Costs per unit fall as output grows.</div>
+<div><b><dfn>Learning by doing</dfn></b>Costs fall as experience piles up.</div>
+<div><b>Factor endowments</b>Lots of land, minerals, oil or skilled labour.</div>
+<div><b>Climate</b>Wine grapes, coffee, wheat.</div>
+<div><b>Acquired advantage</b>Built up through human capital and innovation.</div>
+</div>
+<h4 style="margin-top:24px">Caveat: the country wins, not every person in it</h4>
+<ul>
+<li>Expanding (comparative-advantage) sectors gain: more jobs, higher wages, rising share prices.</li>
+<li>Shrinking sectors lose in the short run, and in the long run too if they can't adjust.</li>
+<li>Winners gain more than losers lose, so the economy gains overall, but some individuals still end up worse off.</li>
+</ul>
+</div>
+
+<div class="tp">
+<h4>Practice problems</h4>
+<details class="pq"><summary><b>Problem 1 (output method).</b> In a day, Tristan makes 12 fishing lures or mows 3 lawns; Thomas makes 6 lures or mows 6 lawns.</summary>
+<ol type="a"><li>Tristan's opportunity cost of a lure: 3 ÷ 12 = <b>¼ lawn</b>.</li><li>Tristan's opportunity cost of a lawn: 12 ÷ 3 = <b>4 lures</b>.</li><li>Absolute advantage: lures → <b>Tristan</b> (12 vs 6); lawns → <b>Thomas</b> (6 vs 3).</li><li>Comparative advantage: lures → <b>Tristan</b> (¼ lawn vs Thomas's 1 lawn); lawns → <b>Thomas</b> (1 lure vs Tristan's 4).</li></ol>
+<button class="b sm" data-ca="p1">Load into the calculator</button></details>
+<details class="pq"><summary><b>Problem 2 (input method).</b> Labour hours per dozen eggs / per lb of ham: Denmark 10 / 6; Finland 6 / 4.</summary>
+<ol type="a"><li>Denmark's opportunity cost of a dozen eggs: 10 ÷ 6 = <b>1.67 lb ham</b>.</li><li>Finland's opportunity cost of a lb of ham: 4 ÷ 6 = <b>0.67 dozen eggs</b>.</li><li>Absolute advantage: <b>Finland in both</b> (fewer hours each).</li><li>Comparative advantage: eggs → <b>Finland</b> (1.5 lb ham vs Denmark's 1.67); ham → <b>Denmark</b> (0.6 dozen eggs vs Finland's 0.67).</li></ol>
+<p class="ex">The original solutions were videos; these answers are worked from the numbers.</p>
+<button class="b sm" data-ca="p2">Load into the calculator</button></details>
+</div>
+
+<aside class="skip"><h5>Skipped terms that could be on the test</h5><p class="chips"><span>law of comparative advantage</span><span>Heckscher–Ohlin (factor endowment theory)</span><span>David Ricardo</span><span>intra-industry trade</span><span>product differentiation</span></p></aside>
+</article>
+</div></div>
+</section>
+<section id="m9">
+<div class="mh band"><div class="wrap">
+<h2>Module 9 · Exchange rates and the balance of payments</h2>
+<p class="chs">Ch 19 Exchange rates and the balance of payments</p>
+<p class="sum">The exchange rate is just a price, set by supply and demand for currencies. The balance of payments always adds to zero, and a current-account deficit isn't automatically a bad thing.</p>
+</div></div>
+<div class="band"><div class="wrap">
+
+<article class="ch" id="ch19">
+<h3>Ch 19 · Exchange rates and the balance of payments</h3>
+
+<div class="tp">
+<h4>Read the exchange rate the Canadian way</h4>
+<p>The <dfn>exchange rate</dfn> (e) is the number of Canadian dollars needed to buy one unit of foreign currency: say 1.042 C$ per US$, not the media's "96 US cents per Canadian dollar".</p>
+<div class="duo">
+<div><h5>e goes up</h5><p>Foreign currency costs more C$: the C$ has <dfn data-k="depreciation">depreciated</dfn> (got weaker).</p></div>
+<div><h5>e goes down</h5><p>Foreign currency costs fewer C$: the C$ has <dfn data-k="appreciation">appreciated</dfn> (got stronger).</p></div>
+</div>
+<p class="warn">Test trap: a higher e means a weaker Canadian dollar.</p>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Supply and demand for foreign currency</h4>
+<div class="duo">
+<div><h5>Supply of foreign currency</h5><p>Comes from foreigners who want C$: to buy Canadian goods and services or send transfers (current account reasons), or to buy Canadian assets (capital account reasons).</p><p><b>Slopes up:</b> a higher e makes Canadian goods and assets cheaper for foreigners, so they offer more of their currency.</p></div>
+<div><h5>Demand for foreign currency</h5><p>Comes from Canadians who want to buy foreign goods, services or assets.</p><p><b>Slopes down:</b> a lower e makes foreign stuff cheaper for Canadians, so they want more foreign currency.</p></div>
+</div>
+<p><dfn>Flexible exchange rate</dfn>: the Bank of Canada stays out of the market, and e settles where supply = demand.</p>
+<p><dfn>Fixed exchange rate</dfn>: the central bank buys or sells currency to hold e at a set level.</p>
+<ul>
+<li>Pegged <b>above</b> equilibrium: excess supply of foreign currency, which would make the C$ appreciate. The bank <b>buys</b> foreign currency.</li>
+<li>Pegged <b>below</b> equilibrium: excess demand for foreign currency, which would make the C$ depreciate. The bank <b>sells</b> foreign currency from its reserves.</li>
+</ul>
+</div>
+<figure class="fig">
+<div class="bar" id="fx-m"><button class="b sm" data-m="flex" aria-pressed="true">Flexible rate</button><button class="b sm" data-m="fixed" aria-pressed="false">Fixed at 1.50</button></div>
+<svg id="fx" aria-label="Foreign exchange market for euros" style="margin-top:10px"></svg>
+<p class="ex" style="margin:10px 0 6px">Hit an event (they stack):</p>
+<div class="bar" id="fx-ev">
+<button class="b sm" data-e="oilUp">World oil price ↑</button>
+<button class="b sm" data-e="oilDn">World oil price ↓</button>
+<button class="b sm" data-e="euR">European interest rates ↑</button>
+<button class="b sm" data-e="caR">Canadian interest rates ↑</button>
+<button class="b sm" data-e="infl">Canadian inflation above Europe's</button>
+<button class="b sm" data-e="imp">Canadians buy more European goods</button>
+<button class="b sm" id="fx-r">Reset</button>
+</div>
+<p class="out" id="fx-o"></p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>What shifts the exchange rate</h4>
+<div class="scroll"><table class="t">
+<tr><th>Event</th><th>What shifts</th><th>C$</th></tr>
+<tr><td>World price of Canadian exports ↑ (oil, minerals, crops)</td><td>Supply of foreign currency → right</td><td class="up">Appreciates</td></tr>
+<tr><td>World price of oil ↓ (as in 2008)</td><td>Supply of foreign currency → left</td><td class="dn">Depreciates (as from mid-2008 to early 2009)</td></tr>
+<tr><td>Canadian firms raise their export prices</td><td>Depends: if foreign demand is <dfn>elastic</dfn>, foreigners spend less in total, so supply shifts left; if inelastic, right</td><td>Depends</td></tr>
+<tr><td>Foreign price of imports ↑</td><td>Depends: if Canadian demand is elastic, Canadians spend less on imports, so demand shifts left; if inelastic, right</td><td>Depends</td></tr>
+<tr><td>Canadian inflation higher than abroad</td><td>Supply left and demand right</td><td class="dn">Depreciates</td></tr>
+<tr><td>Foreign interest rates ↑ (capital flows out)</td><td>Supply left and demand right</td><td class="dn">Depreciates</td></tr>
+<tr><td>Structural change, e.g. Canadian goods become more competitive</td><td>Supply right and/or demand left</td><td class="up">Appreciates</td></tr>
+</table></div>
+<p>Canada is a <dfn>price taker</dfn> on world markets for its big commodity exports, so swings in world prices move the C$ a lot.</p>
+</div>
+
+<div class="tp w">
+<div>
+<h4>The balance of payments always balances</h4>
+<p>The <dfn data-k="bop">balance of payments (BOP)</dfn> records all of Canada's transactions with the rest of the world. Money coming in is a credit (+); money going out is a debit (−). Exporting wheat to China: +. Importing cars from Japan: −.</p>
+<div class="duo">
+<div><h5><dfn>Current account</dfn> (CA)</h5><p>The trade account (exports − imports, NX) plus the capital-service account: income earned on assets, and transfers.</p></div>
+<div><h5><dfn>Capital account</dfn> (KA)</h5><p>Trade in assets. Canadians buying foreign assets = <dfn>capital outflow</dfn> (debit, like an import). Foreigners buying Canadian assets = <dfn>capital inflow</dfn> (credit, like an export). Split into <dfn>foreign direct investment</dfn> and <dfn>portfolio investment</dfn>.</p></div>
+</div>
+<p>The <dfn data-k="official financing account">official financing account</dfn> (the central bank's reserves of gold, foreign currency and foreign bonds) is part of the capital account. Canada's is tiny, so treat it as zero.</p>
+<span class="fm">BOP = CA + KA = 0 <small>Always. It's an accounting identity.</small></span>
+<p>Every dollar bought across a border is also sold across it, so each transaction creates a matching credit and debit. If one account is in deficit, the other has an equal surplus. A "BOP deficit" can only mean the central bank is selling reserves (not relevant for Canada), or it's sloppy media talk for a current-account deficit.</p>
+</div>
+<figure class="fig">
+<h5>Make some transactions</h5>
+<div class="bar" id="bp-ev" style="flex-direction:column;align-items:stretch">
+<button class="b sm" data-t="t1">Canadian imports a $100 car; the Japanese seller uses the C$ to buy a Canadian bond</button>
+<button class="b sm" data-t="t2">Canada exports $100 of wheat; the Chinese buyer got the C$ from a Canadian buying Chinese shares</button>
+<button class="b sm" data-t="t3">Canadian imports $100 of wine; the French seller buys $100 of Canadian maple syrup</button>
+<button class="b sm" data-t="t4">A foreign firm buys a $100 Canadian company; the seller buys a $100 US bond</button>
+</div>
+<div id="bp-bars" style="margin-top:14px"></div>
+<p class="out" id="bp-log"></p>
+<div class="ctl"><button class="b sm" id="bp-r">Reset</button></div>
+</figure>
+</div>
+
+<div class="tp">
+<h4>A current-account deficit isn't automatically bad</h4>
+<ul>
+<li>Gains from trade depend on how much you trade, not on the balance.</li>
+<li>A CA deficit = a KA surplus: Canada buys more goods and services than it sells, and pays by selling assets. Selling bonds means borrowing from foreigners; selling shares means selling off capital stock.</li>
+</ul>
+<span class="fm">CA = (S − I) + (T − G)</span>
+<p>So a CA deficit comes from private saving falling short of investment and/or a government budget deficit. <b>The cause matters:</b> a bigger deficit driven by more investment may be fine; one driven by less saving or more government borrowing is more worrying.</p>
+</div>
+
+<div class="tp w">
+<div>
+<h4>Is the dollar "overvalued"? Purchasing power parity</h4>
+<p>With a flexible rate, the market value is the "correct" value. Calling the C$ over- or undervalued implies the market is broken.</p>
+<p><dfn data-k="ppp">Purchasing power parity (PPP)</dfn>: the same bundle of goods should cost the same in both countries once converted to one currency. Otherwise there's an <dfn>arbitrage</dfn> profit to grab.</p>
+<span class="fm">P<sub>C</sub> = e × P<sub>E</sub> → e = P<sub>C</sub> ÷ P<sub>E</sub></span>
+<p><b>Example:</b> a DVD costs €20 in Europe and $30 in Canada, so PPP says e = 1.5. If e is actually 1.4: swap $28 for €20, buy the DVD in Europe, sell it in Canada for $30, keep $2. Lots of people doing that raises demand for euros, pushing e up to 1.5.</p>
+<p>PPP fails in the short run because of <dfn>non-traded goods</dfn> (like services) and because goods across borders aren't perfect substitutes. It's a better guide in the long run.</p>
+</div>
+<figure class="fig">
+<h5>Arbitrage calculator</h5>
+<div class="ctl">
+<label>DVD in Europe (€) <input type="number" id="pp-pe" value="20" min="0" step="any"></label>
+<label>DVD in Canada ($) <input type="number" id="pp-pc" value="30" min="0" step="any"></label>
+<label style="flex:1 1 100%">Exchange rate e ($ per €) <input type="range" id="pp-e" min="1" max="2" step="0.01" value="1.4"><output></output></label>
+</div>
+<div id="pp-bars" style="margin-top:10px"></div>
+<p class="out" id="pp-o"></p>
+</figure>
+</div>
+
+<div class="tp">
+<h4>Should Canada fix its exchange rate?</h4>
+<div class="duo">
+<div><h5>For fixing</h5><p>Exchange-rate swings create uncertainty that raises the cost of trade. Too much uncertainty could actually shrink trade.</p></div>
+<div><h5>For flexible (the current system)</h5><p>Canada will always face shocks to its <dfn>terms of trade</dfn>. A flexible rate absorbs part of the shock, so output and employment swing less. Fixing just moves the shock onto output and jobs: a smoother e, a bumpier economy. And the Bank of Canada would have to use monetary policy to hold e, giving up inflation targeting.</p></div>
+</div>
+</div>
+
+<div class="tp">
+<h4>Practice problem</h4>
+<details class="pq"><summary><b>19-1 (a)</b> A rise in the world price of oil increases Canadian exports at any exchange rate. Effect on the C$ against the euro?</summary><p>More demand for Canadian exports means more demand for C$, so the supply of euros shifts right (S′ → S). e falls: <b class="ans">the C$ appreciates</b> (point E to point C). <button class="b sm" data-fx="a">Show on the graph</button></p></details>
+<details class="pq"><summary><b>19-1 (b)</b> Interest rates in Europe rise relative to Canada's. Effect?</summary><p>Starting at C: fewer euro holders want C$, so the supply of euros shifts left (S → S′); more Canadians want euros to earn the higher rates, so demand shifts right (D → D′). e rises: <b class="ans">the C$ depreciates</b> (to point A). <button class="b sm" data-fx="b">Show on the graph</button></p></details>
+</div>
+
+<aside class="skip"><h5>Skipped terms that could be on the test</h5><p class="chips"><span>nominal vs. real exchange rate</span><span>foreign-exchange reserves</span><span>balance of trade</span><span>currency union</span><span>dollarization</span><span>speculative capital flows</span></p></aside>
+</article>
+</div></div>
+</section>
+</main>
+<footer class="band"><div class="wrap">
+<p>Built from the course notes for Modules 1, 6, 7, 8 and 9 (textbook chapters 1–3, 11–12, 14–17 and 19). Graph numbers are illustrative unless they come from the notes. The skipped-terms lists are words that may appear on a test but aren't explained here.</p>
+</div></footer>
+<div id="tip" role="tooltip"></div>
+<script src="app.js"></script>
+</body>
+</html>
