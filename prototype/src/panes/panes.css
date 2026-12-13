@@ -23,6 +23,9 @@
 .browser__strip { display: flex; gap: var(--space-1); padding: var(--space-1) var(--space-2) 0; }
 .browser__tab { font-size: 11px; background: transparent; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .browser__tab[aria-pressed='true'] { background: var(--surface-2); }
+.browser__tabwrap { display: inline-flex; align-items: center; }
+.browser__close { border-color: transparent; background: transparent; color: var(--muted); padding: 0 var(--space-1); font-size: 11px; }
+.browser__close:hover { color: var(--text); }
 .browser__url { margin: var(--space-1) var(--space-2); font-size: 11px; }
 .browser__body { flex: 1; margin: 0 var(--space-2) var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); display: grid; place-items: center; }
 .browser__placeholder { text-align: center; color: var(--muted); display: grid; gap: var(--space-1); padding: var(--space-4); }

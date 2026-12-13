@@ -1,10 +1,12 @@
 // The Workspace OS shell: one full-screen window whose content is the prototype UI.
 // Start it with --ozone-platform=x11 (VMware's clipboard bridge only speaks X11).
 import { app, BaseWindow, ipcMain, screen, WebContentsView, type WebContents } from 'electron';
+import type { NavCommand, ViewSpec } from '../../prototype/src/host/bridge';
 import path from 'node:path';
 import { configDir, readLocal, watchLocal } from './config';
 import { registerAppProtocol, registerAppScheme } from './protocol';
 import { exposeTestHooks } from './testHooks';
+import { ViewManager } from './views';
 
 const uiDir = process.env.WOS_UI_DIR ?? path.resolve(__dirname, '../../prototype/dist');
 const uiUrl = process.env.WOS_UI_URL ?? 'app://shell/index.html';
@@ -65,15 +67,28 @@ function createShell(): void {
     if (!ui.webContents.isDestroyed()) ui.webContents.send('wos:config:local', local, error);
   });
   app.on('will-quit', stopWatch);
+  // Web views. Only the shell UI may drive them: web pages have no bridge, but check the sender anyway.
+  const views = new ViewManager(win, (ev) => {
+    if (!ui.webContents.isDestroyed()) ui.webContents.send('wos:views:event', ev);
+  });
+  const fromUi = <A extends unknown[]>(fn: (...a: A) => void) => (e: Electron.IpcMainEvent, ...a: A) => {
+    if (e.sender === ui.webContents) fn(...a);
+  };
+  ui.webContents.on('did-navigate', () => views.hideAll()); // a reloaded UI starts with nothing on screen
+  ipcMain.on('wos:views:show', fromUi((spec: ViewSpec) => views.show(spec)));
+  ipcMain.on('wos:views:hide', fromUi((id: string) => views.hide(id)));
+  ipcMain.on('wos:views:close', fromUi((prefix: string) => views.close(prefix)));
+  ipcMain.on('wos:views:nav', fromUi((id: string, cmd: NavCommand) => views.nav(id, cmd)));
+
   ipcMain.handle('wos:apps:list', () => []);
   for (const ch of [
-    'views:show', 'views:hide', 'views:close', 'views:nav', 'views:freeze',
+    'views:freeze',
     'system:setVolume', 'system:raise', 'system:setUiScale',
     'apps:launch', 'apps:openInChrome', 'apps:setLocked',
     'overlay:setRegions', 'overlay:setFocusable', 'permissions:answer', 'downloads:show',
   ]) stub(`wos:${ch}`);
 
-  exposeTestHooks({ consoleErrors, win, ui });
+  exposeTestHooks({ consoleErrors, win, ui, views });
 }
 
 app.whenReady().then(createShell);

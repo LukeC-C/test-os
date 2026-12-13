@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { WorkspaceId } from '../config/schema';
+import { getHost } from '../host/useHost';
+import { useWebStore } from '../host/webStore';
+import { viewIdFor } from '../host/viewIds';
 import { isAccessible } from '../locks/locks';
 import { useLockStore } from '../locks/lockStore';
 
@@ -72,6 +75,7 @@ export const useShellStore = create<ShellState>()(
       },
 
       closeWorkspace(id) {
+        getHost()?.views.close(`${id}:`); // no orphan pages on screen; the Workspace's session stays
         const s = get();
         const open = s.open.filter((w) => w !== id);
         set({
@@ -93,6 +97,9 @@ export const useShellStore = create<ShellState>()(
       },
 
       closeTab(ws, tabId) {
+        const viewId = viewIdFor(ws, 'tab', tabId);
+        getHost()?.views.close(viewId);
+        useWebStore.getState().forget(viewId);
         const s = get();
         set({
           tabs: { ...s.tabs, [ws]: (s.tabs[ws] ?? []).filter((t) => t.id !== tabId) },

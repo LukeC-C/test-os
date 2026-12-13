@@ -1,0 +1,2 @@
+/* The main process draws the page over this slot; it only needs to fill its space. */
+.web-pane { flex: 1; min-height: 0; min-width: 0; width: 100%; height: 100%; }

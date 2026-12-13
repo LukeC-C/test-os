@@ -22,7 +22,7 @@ function Node({ node, ws, storageKey }: { node: LayoutNode; ws: WorkspaceId; sto
     return (
       <section className="pane" data-pane-kind={node.pane} data-pane-id={node.id}>
         {Pane ? (
-          <Pane workspaceId={ws} paneId={node.id} label={node.label} />
+          <Pane workspaceId={ws} paneId={node.id} label={node.label} url={node.url} keepAwake={node.keepAwake} />
         ) : (
           <div className="pane-placeholder">{node.pane}</div>
         )}

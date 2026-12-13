@@ -3,6 +3,7 @@ import { useAgentStore } from '../agents/agentStore';
 import { useAuthStore } from '../auth/authStore';
 import { useCalendarStore } from '../calendar/calendarStore';
 import { useConfigStore } from '../config/configStore';
+import { useWebStore } from '../host/webStore';
 import { useIdeasStore } from '../ideas/ideasStore';
 import { useLockStore } from '../locks/lockStore';
 import { useMusicStore } from '../music/musicStore';
@@ -26,7 +27,7 @@ interface Resettable {
   getInitialState(): unknown;
   setState(state: never, replace: true): void;
 }
-const stores: Resettable[] = [useAgentStore, useAppTagStore, useAuthStore, useCalendarStore, useConfigStore, useIdeasStore, useLockStore, useMusicStore, useNotesStore, useProductsStore, useShellStore, useTodoStore, useToastStore, useWardrobeStore] as unknown as Resettable[];
+const stores: Resettable[] = [useAgentStore, useAppTagStore, useAuthStore, useCalendarStore, useConfigStore, useIdeasStore, useLockStore, useMusicStore, useNotesStore, useProductsStore, useShellStore, useTodoStore, useToastStore, useWardrobeStore, useWebStore] as unknown as Resettable[];
 
 beforeEach(() => {
   localStorage.clear();

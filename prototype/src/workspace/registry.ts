@@ -6,6 +6,10 @@ export interface PaneProps {
   workspaceId: WorkspaceId;
   paneId: string;
   label?: string;
+  /** A web pane's first page (from config; real URLs live in local.json). */
+  url?: string;
+  /** Never put this pane's page to sleep. */
+  keepAwake?: boolean;
 }
 
 export interface TabProps {

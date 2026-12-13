@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import { useWorkspace } from '../config/configStore';
+import { getHost } from '../host/useHost';
+import { viewIdFor } from '../host/viewIds';
+import WebPane from '../host/WebPane';
+import { useWebStore, type PaneTabs } from '../host/webStore';
 import type { PaneProps, TabProps } from '../workspace/registry';
 import './panes.css';
 
@@ -50,10 +55,81 @@ export function BrowserView({ label, url, strip }: { label?: string; url?: strin
   );
 }
 
-export default function BrowserPane({ label }: PaneProps) {
-  return <BrowserView label={label} strip />;
+/** In the shell: the pane's own tabs, each a real web view, remembered across restarts. */
+function PaneBrowser({ workspaceId, paneId, label, url, keepAwake }: PaneProps) {
+  const key = viewIdFor(workspaceId, paneId);
+  const stored = useWebStore((s) => s.paneTabs[key]);
+  const titles = useWebStore((s) => s.titles);
+  const value: PaneTabs = stored ?? { tabs: [{ id: 't1', url: url ?? '', title: label ?? 'New tab' }], active: 't1' };
+  const active = value.tabs.find((t) => t.id === value.active) ?? value.tabs[0];
+  const save = (v: PaneTabs) => useWebStore.getState().setPaneTabs(key, v);
+  const titleOf = (id: string, fallback: string) => titles[viewIdFor(workspaceId, paneId, id)] || fallback;
+
+  const add = () => {
+    const n = Math.max(0, ...value.tabs.map((t) => Number(t.id.slice(1)) || 0)) + 1;
+    const id = `t${n}`;
+    save({ tabs: [...value.tabs, { id, url: '', title: 'New tab' }], active: id });
+  };
+  const close = (id: string) => {
+    const viewId = viewIdFor(workspaceId, paneId, id);
+    getHost()?.views.close(viewId);
+    useWebStore.getState().forget(viewId);
+    const i = value.tabs.findIndex((t) => t.id === id);
+    const tabs = value.tabs.filter((t) => t.id !== id);
+    save({ tabs, active: value.active === id ? tabs[Math.max(0, i - 1)].id : value.active });
+  };
+
+  return (
+    <div className="browser">
+      <div className="browser__strip">
+        {value.tabs.map((t) => {
+          const title = titleOf(t.id, t.title);
+          return (
+            <span key={t.id} className="browser__tabwrap">
+              <button className="browser__tab" aria-pressed={t.id === active.id} onClick={() => save({ ...value, active: t.id })}>
+                {title}
+              </button>
+              {value.tabs.length > 1 && (
+                <button className="browser__close" aria-label={`Close ${title}`} onClick={() => close(t.id)}>
+                  ×
+                </button>
+              )}
+            </span>
+          );
+        })}
+        <button className="browser__tab" aria-label="New browser tab" onClick={add}>
+          +
+        </button>
+      </div>
+      <WebPane
+        key={active.id}
+        viewId={viewIdFor(workspaceId, paneId, active.id)}
+        workspace={workspaceId}
+        url={active.url}
+        keepAwake={keepAwake ?? false}
+        tabsIn="pane"
+      />
+    </div>
+  );
 }
 
-export function BrowserTab({ tab }: TabProps) {
-  return <BrowserView key={tab.id} label={tab.title} url={tab.params?.url} strip={false} />;
+export default function BrowserPane(props: PaneProps) {
+  return getHost() ? <PaneBrowser {...props} /> : <BrowserView label={props.label} strip />;
+}
+
+export function BrowserTab({ workspaceId, tab }: TabProps) {
+  const allowNewTabs = useWorkspace(workspaceId).allowNewTabs;
+  if (!getHost()) return <BrowserView key={tab.id} label={tab.title} url={tab.params?.url} strip={false} />;
+  return (
+    <div className="browser">
+      <WebPane
+        key={tab.id}
+        viewId={viewIdFor(workspaceId, 'tab', tab.id)}
+        workspace={workspaceId}
+        url={tab.params?.url ?? ''}
+        keepAwake={false}
+        tabsIn={allowNewTabs ? 'workspace' : 'none'}
+      />
+    </div>
+  );
 }

@@ -2,6 +2,9 @@ import { useState } from 'react';
 import type { WorkspaceId } from '../config/schema';
 import { useConfig } from '../config/configStore';
 import { formatShortcut } from '../input/labels';
+import { getHost } from '../host/useHost';
+import { viewIdFor } from '../host/viewIds';
+import { useWebStore } from '../host/webStore';
 import { productPages } from '../mock/productPages';
 import { useShellStore, type Tab } from '../shell/store';
 import { useProductsStore } from '../shopping/productsStore';
@@ -15,6 +18,15 @@ export default function TopBar({ workspaceId, onResetLayout }: { workspaceId: Wo
   const active = useShellStore((s) => s.activeTab[workspaceId]) ?? 'home';
   const { setActiveTab, openTab, closeTab, setLockMenuOpen } = useShellStore.getState();
   const [menu, setMenu] = useState<{ x: number; y: number; tab: Tab } | null>(null);
+  const titles = useWebStore((s) => s.titles);
+  // A browser tab shows its page's real title once the shell reports one.
+  const titleOf = (t: Tab) => (t.kind === 'browser' && titles[viewIdFor(workspaceId, 'tab', t.id)]) || t.title;
+  // Send to agent passes the real page (design §7.2), or the tab's own fields without the shell.
+  const pageOf = (t: Tab) => {
+    const id = viewIdFor(workspaceId, 'tab', t.id);
+    const web = getHost() ? useWebStore.getState() : null;
+    return { title: web?.titles[id] ?? t.title, url: web?.lastUrl[id] ?? t.params?.url };
+  };
   const shopping = workspaceId === 'shopping';
 
   // Shopping's + opens the next mock product page that isn't already open, cycling once all are.
@@ -61,9 +73,9 @@ export default function TopBar({ workspaceId, onResetLayout }: { workspaceId: Wo
                 setMenu({ x: e.clientX, y: e.clientY, tab: t });
               }}
             >
-              {t.title}
+              {titleOf(t)}
             </button>
-            <button className="topbar__close" aria-label={`Close ${t.title}`} onClick={() => closeTab(workspaceId, t.id)}>
+            <button className="topbar__close" aria-label={`Close ${titleOf(t)}`} onClick={() => closeTab(workspaceId, t.id)}>
               ×
             </button>
           </span>
@@ -83,7 +95,7 @@ export default function TopBar({ workspaceId, onResetLayout }: { workspaceId: Wo
           <button
             role="menuitem"
             onClick={() => {
-              useProductsStore.getState().sendToAgent({ title: menu.tab.title, url: menu.tab.params?.url });
+              useProductsStore.getState().sendToAgent(pageOf(menu.tab));
               setMenu(null);
             }}
           >

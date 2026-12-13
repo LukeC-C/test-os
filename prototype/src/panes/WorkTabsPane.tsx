@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { projectTree, sampleCode, type FileNode } from '../mock/work';
+import { getHost } from '../host/useHost';
+import { viewIdFor } from '../host/viewIds';
+import WebPane from '../host/WebPane';
+import type { PaneProps } from '../workspace/registry';
 import { BrowserView } from './BrowserPane';
 import './panes.css';
 import SampleTag from '../ui/SampleTag';
@@ -18,7 +22,7 @@ function Tree({ nodes }: { nodes: FileNode[] }) {
 }
 
 /** Browser for the general agent, project space for the projects agent, switched by tabs (spec §9.2). */
-export default function WorkTabsPane() {
+export default function WorkTabsPane({ workspaceId, paneId, url, keepAwake }: PaneProps) {
   const [tab, setTab] = useState<'Browser' | 'Project'>('Browser');
   return (
     <div className="worktabs">
@@ -30,7 +34,11 @@ export default function WorkTabsPane() {
         ))}
       </div>
       {tab === 'Browser' ? (
-        <BrowserView label="Policy library" strip={false} />
+        getHost() ? (
+          <WebPane viewId={viewIdFor(workspaceId, paneId)} workspace={workspaceId} url={url ?? ''} keepAwake={keepAwake ?? false} tabsIn="none" />
+        ) : (
+          <BrowserView label="Policy library" strip={false} />
+        )
       ) : (
         <div className="project">
           <SampleTag />
