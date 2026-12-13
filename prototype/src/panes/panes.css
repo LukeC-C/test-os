@@ -69,3 +69,4 @@
 }
 .ws-popup__text { flex: 1; }
 .ws-popup__dismiss { border: 0; background: transparent; color: var(--muted); }
+.pane-empty { color: var(--muted); margin: var(--space-2) 0; }

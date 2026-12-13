@@ -3,6 +3,7 @@ import { useCalendarStore } from '../calendar/calendarStore';
 import { useConfig } from '../config/configStore';
 import type { PaneProps } from '../workspace/registry';
 import './calendar.css';
+import SampleTag from '../ui/SampleTag';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -23,6 +24,7 @@ export default function CalendarPane(_: PaneProps) {
     <div className="pane-body cal">
       <h3 className="pane-title">
         <span>productivity</span>
+        <SampleTag />
         <span className="badge">{first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>
       </h3>
       <div className="cal__grid">

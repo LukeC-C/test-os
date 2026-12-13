@@ -8,6 +8,7 @@ import LibraryGrid from './LibraryGrid';
 import { useMusicStore } from './musicStore';
 import { SHUFFLE_LABEL } from './shuffle';
 import './music.css';
+import SampleTag from '../ui/SampleTag';
 
 /** Spotify-style overlay, bottom right, toggled with Super+S (spec §6.5). Playback is mocked. */
 export default function MusicOverlay() {
@@ -21,6 +22,7 @@ export default function MusicOverlay() {
 
   return (
     <aside className="music" data-testid="music-overlay" data-visible={String(visible)} aria-hidden={!visible}>
+      <SampleTag />
       {grid ? (
         <div className="music__grid">
           <LibraryGrid onPicked={() => setGrid(false)} />

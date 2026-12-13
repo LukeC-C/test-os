@@ -1,4 +1,5 @@
 import { useWorkspace } from '../config/configStore';
+import { useDemo } from '../config/demo';
 import type { PaneProps } from '../workspace/registry';
 import { useAgentStore } from './agentStore';
 import { usePucks } from './usePucks';
@@ -16,7 +17,17 @@ export default function AgentBar({ workspaceId }: PaneProps) {
   const bubbles = useAgentStore((s) => s.bubbles);
   const effort = useAgentStore((s) => s.effort);
   const requestMention = useAgentStore((s) => s.requestMention);
-  const { box, bind, onPointerDown, consumeDrag } = usePucks(agents.map((a) => a.id));
+  const demo = useDemo();
+  const { box, bind, onPointerDown, consumeDrag } = usePucks(demo ? agents.map((a) => a.id) : []);
+
+  // Real agents arrive in step 4; until then the shell shows no mock agents.
+  if (!demo) {
+    return (
+      <div className="agent-bar agent-bar--offline" ref={box}>
+        <p className="agent-bar__offline">Agents are offline until step 4</p>
+      </div>
+    );
+  }
 
   return (
     <div className="agent-bar" ref={box}>

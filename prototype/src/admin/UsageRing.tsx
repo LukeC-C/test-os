@@ -1,5 +1,6 @@
 import Tooltip from '../ui/Tooltip';
 import './admin.css';
+import SampleTag from '../ui/SampleTag';
 
 export interface UsageWindow {
   usedPercentage: number;
@@ -29,22 +30,25 @@ export default function UsageRing({ usage }: { usage: Usage }) {
   const pct = Math.max(0, Math.min(100, Math.round(usage?.fiveHour?.usedPercentage ?? 0)));
   const known = usage?.fiveHour !== undefined;
   return (
-    <Tooltip text={usageLines(usage).join('\n')}>
-      <svg className="usage-ring" viewBox="0 0 64 64" role="img" aria-label={known ? `Usage ${pct}%` : 'Usage: no data'}>
-        <circle className="usage-ring__track" cx="32" cy="32" r={R} />
-        <circle
-          className="usage-ring__arc"
-          data-arc={pct}
-          cx="32"
-          cy="32"
-          r={R}
-          strokeDasharray={`${(pct / 100) * C} ${C}`}
-          transform="rotate(-90 32 32)"
-        />
-        <text className="usage-ring__label" x="32" y="36" textAnchor="middle">
-          {known ? `${pct}%` : '—'}
-        </text>
-      </svg>
-    </Tooltip>
+    <>
+      <Tooltip text={usageLines(usage).join('\n')}>
+        <svg className="usage-ring" viewBox="0 0 64 64" role="img" aria-label={known ? `Usage ${pct}%` : 'Usage: no data'}>
+          <circle className="usage-ring__track" cx="32" cy="32" r={R} />
+          <circle
+            className="usage-ring__arc"
+            data-arc={pct}
+            cx="32"
+            cy="32"
+            r={R}
+            strokeDasharray={`${(pct / 100) * C} ${C}`}
+            transform="rotate(-90 32 32)"
+          />
+          <text className="usage-ring__label" x="32" y="36" textAnchor="middle">
+            {known ? `${pct}%` : '—'}
+          </text>
+        </svg>
+      </Tooltip>
+      <SampleTag />
+    </>
   );
 }

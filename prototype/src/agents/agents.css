@@ -44,3 +44,5 @@
 .notif__icon { color: var(--accent); }
 .notif__dismiss { border: 0; background: transparent; color: var(--muted); }
 .notif-stack__more { font-size: 11px; color: var(--muted); }
+.agent-bar--offline { display: grid; place-items: center; }
+.agent-bar__offline { color: var(--muted); }

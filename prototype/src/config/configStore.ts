@@ -33,6 +33,8 @@ interface ConfigState {
   config: AppConfig;
   error: string | null;
   applyRaw(raw: RawConfig): void;
+  /** A config problem found outside parsing (the shell could not read local.json): keep the config, show it. */
+  reportError(error: string): void;
 }
 
 export const useConfigStore = create<ConfigState>((set) => ({
@@ -47,6 +49,9 @@ export const useConfigStore = create<ConfigState>((set) => ({
     } catch {
       /* storage full: the next boot just has no fallback */
     }
+  },
+  reportError(error) {
+    set({ error });
   },
 }));
 

@@ -2,6 +2,7 @@
 // Start it with --ozone-platform=x11 (VMware's clipboard bridge only speaks X11).
 import { app, BaseWindow, ipcMain, screen, WebContentsView, type WebContents } from 'electron';
 import path from 'node:path';
+import { configDir, readLocal, watchLocal } from './config';
 import { registerAppProtocol, registerAppScheme } from './protocol';
 import { exposeTestHooks } from './testHooks';
 
@@ -54,9 +55,16 @@ function createShell(): void {
   ui.webContents.on('did-finish-load', () => console.log('wos: ui ready'));
   ui.webContents.loadURL(uiUrl);
 
+  // local.json: read synchronously before the UI's first render, then pushed again on every edit.
+  const dir = configDir();
   ipcMain.on('wos:config:initial', (e) => {
-    e.returnValue = { local: null, error: null };
+    e.returnValue = readLocal(dir);
   });
+  const stopWatch = watchLocal(dir, () => {
+    const { local, error } = readLocal(dir);
+    if (!ui.webContents.isDestroyed()) ui.webContents.send('wos:config:local', local, error);
+  });
+  app.on('will-quit', stopWatch);
   ipcMain.handle('wos:apps:list', () => []);
   for (const ch of [
     'views:show', 'views:hide', 'views:close', 'views:nav', 'views:freeze',

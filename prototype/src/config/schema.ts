@@ -10,7 +10,7 @@ export const paneKinds = [
 export type PaneKind = (typeof paneKinds)[number];
 
 export type LayoutNode =
-  | { type: 'pane'; id: string; pane: PaneKind; label?: string }
+  | { type: 'pane'; id: string; pane: PaneKind; label?: string; url?: string; keepAwake?: boolean }
   | { type: 'split'; id: string; dir: 'row' | 'column'; sizes: number[]; children: LayoutNode[] };
 
 const paneNode = z.object({
@@ -18,6 +18,10 @@ const paneNode = z.object({
   id: z.string().min(1),
   pane: z.enum(paneKinds),
   label: z.string().optional(),
+  /** A web pane's page (the shell shows it in a real browser view). */
+  url: z.string().optional(),
+  /** Never put this pane's page to sleep. */
+  keepAwake: z.boolean().optional(),
 });
 
 const layoutSchema: z.ZodType<LayoutNode> = z.lazy(() =>
@@ -106,6 +110,16 @@ const systemSchema = z.object({
   volumeStep: z.number().positive(),
   workspaceOrder: z.array(z.enum(workspaceIds)).length(workspaceIds.length),
   serviceLabels: z.record(z.string(), z.string()),
+  /** true: mock agents, sample data and seeds, as in the browser prototype. The shell defaults it to false. */
+  demo: z.boolean(),
+  /** Minutes before a hidden web view goes to sleep. */
+  sleepAfterMin: z.number().int().min(1),
+  /** Display scale for the shell UI. */
+  uiScale: z.number().min(0.5).max(3),
+  /** Native app id (desktop file name) to the workspace it opens in. */
+  defaultAppTags: z.record(z.string(), z.enum(workspaceIds)),
+  /** Sites that open as apps from the launcher. */
+  webApps: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), url: z.string().min(1), workspace: z.enum(workspaceIds) })),
 });
 export type SystemConfig = z.infer<typeof systemSchema>;
 

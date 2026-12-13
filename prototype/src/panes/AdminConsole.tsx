@@ -5,6 +5,7 @@ import { mockUsage } from '../mock/usage';
 import { useShellStore } from '../shell/store';
 import type { PaneProps } from '../workspace/registry';
 import '../admin/admin.css';
+import SampleTag from '../ui/SampleTag';
 
 const usage = mockUsage();
 
@@ -38,6 +39,7 @@ export default function AdminConsole({ workspaceId }: PaneProps) {
             {agent?.icon}
           </div>
           {bubble && <div className="admin__bubble">{bubble}</div>}
+          <SampleTag />
         </div>
         <input
           className="admin__input"

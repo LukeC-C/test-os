@@ -57,3 +57,9 @@
 .context-menu label { font-size: 11px; color: var(--muted); display: grid; gap: var(--space-1); }
 .context-menu button { text-align: left; border-color: transparent; background: transparent; }
 .context-menu button:hover { background: var(--surface); }
+.sample-tag {
+  display: inline-block; margin: 0 var(--space-1); padding: 0 var(--space-1);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  font-family: var(--font-mono); font-size: 10px; line-height: 16px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.06em; vertical-align: middle;
+}

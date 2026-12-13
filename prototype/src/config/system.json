@@ -1,5 +1,10 @@
 {
   "superKey": "Alt",
+  "demo": true,
+  "sleepAfterMin": 10,
+  "uiScale": 1,
+  "defaultAppTags": { "org.kde.konsole": "admin", "org.kde.dolphin": "admin", "systemsettings": "admin" },
+  "webApps": [{ "id": "gmail", "name": "Gmail", "url": "https://mail.google.com", "workspace": "personal" }],
   "dialHoldMs": 200,
   "tooltipDelayMs": 1000,
   "notificationMax": 4,

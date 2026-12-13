@@ -5,6 +5,7 @@ import { useAuthStore } from '../auth/authStore';
 import { useConfig } from '../config/configStore';
 import type { TabProps } from '../workspace/registry';
 import '../admin/admin.css';
+import SampleTag from '../ui/SampleTag';
 
 const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour12: false });
 
@@ -34,6 +35,7 @@ export default function TerminalTab(_: TabProps) {
     <div className="terminal">
       <div className="terminal__head">
         <span className="pane-title">Logs</span>
+        <SampleTag />
         <select aria-label="Filter logs" value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="all">All agents</option>
           {agents.map((a) => (

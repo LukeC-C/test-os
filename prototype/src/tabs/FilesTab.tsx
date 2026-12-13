@@ -3,6 +3,7 @@ import { homeTree } from '../mock/files';
 import type { FileNode } from '../mock/work';
 import type { TabProps } from '../workspace/registry';
 import '../admin/admin.css';
+import SampleTag from '../ui/SampleTag';
 
 function Node({ node }: { node: FileNode }) {
   const [open, setOpen] = useState(false);
@@ -32,6 +33,7 @@ function Node({ node }: { node: FileNode }) {
 export default function FilesTab(_: TabProps) {
   return (
     <div className="files">
+      <SampleTag />
       <ul className="files__tree" role="tree" aria-label="Files">
         {homeTree.map((n) => (
           <Node key={n.name} node={n} />

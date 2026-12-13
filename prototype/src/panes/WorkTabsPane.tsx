@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { projectTree, sampleCode, type FileNode } from '../mock/work';
 import { BrowserView } from './BrowserPane';
 import './panes.css';
+import SampleTag from '../ui/SampleTag';
 
 function Tree({ nodes }: { nodes: FileNode[] }) {
   return (
@@ -32,6 +33,7 @@ export default function WorkTabsPane() {
         <BrowserView label="Policy library" strip={false} />
       ) : (
         <div className="project">
+          <SampleTag />
           <div className="tree" role="tree" aria-label="Project files">
             <Tree nodes={projectTree} />
           </div>
