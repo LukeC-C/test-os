@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workspace OS risk check</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 16px 24px; background: #15171a; color: #e6e6e6; }
+  section { border: 1px solid #333; border-radius: 6px; padding: 8px 14px; margin: 10px 0; }
+  h1 { font-size: 20px; } h2 { font-size: 15px; margin: 4px 0 6px; }
+  .status { color: #9fd49f; white-space: pre-wrap; }
+  button { margin: 2px 6px 2px 0; }
+  textarea, input { width: 60%; background: #222; color: #eee; border: 1px solid #444; }
+  meter { width: 240px; }
+  video { width: 320px; background: #000; display: block; margin-top: 6px; }
+</style>
+</head>
+<body>
+<h1>Workspace OS risk check</h1>
+<p>Go through each section, then press <b>Copy results</b> and paste the text back.</p>
+<button id="copyResults">Copy results</button>
+
+<section><h2>1. Graphics</h2>
+  <div class="status" id="s1">checking…</div>
+  <p>Also note whether window animations look smooth.</p>
+</section>
+
+<section><h2>2. Win key</h2>
+  <p>Click here, then press and hold Win, press Ctrl+Win, and press Win+S.</p>
+  <div class="status" id="s2">no keys yet</div>
+</section>
+
+<section><h2>3. Clipboard</h2>
+  <button id="copyTest">Copy test text</button> then paste it in Windows.<br>
+  <textarea id="paste" rows="2" placeholder="Copy text in Windows (and in Konsole), then paste it here"></textarea>
+  <div class="status" id="s3">not tried</div>
+</section>
+
+<section><h2>4. Shared folder</h2>
+  <div class="status" id="s4">checking…</div>
+</section>
+
+<section><h2>5. Sound and mic</h2>
+  <button id="tone">Play a 1 s tone</button>
+  <button id="mic">Start mic</button>
+  <meter id="micLevel" min="0" max="1" value="0"></meter>
+  <div class="status" id="s5">not tried</div>
+</section>
+
+<section><h2>6. Webcam</h2>
+  <button id="cam">Start camera</button>
+  <div class="status" id="s6">checking devices…</div>
+  <video id="video" autoplay muted playsinline></video>
+</section>
+
+<section><h2>7. Sign-in</h2>
+  <button data-url="https://accounts.google.com">Google</button>
+  <button data-url="https://login.microsoftonline.com">Microsoft</button>
+  <input id="url" placeholder="https://… (any other sign-in page)">
+  <button id="openUrl">Open</button>
+  <p>Sign in in the window that opens, then write the outcome here:</p>
+  <input id="signinNotes" placeholder="e.g. Google ok, work Microsoft ok, university blocked">
+  <div class="status" id="s7">not tried</div>
+</section>
+
+<script>
+const { ipcRenderer } = require('electron');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const $ = (id) => document.getElementById(id);
+const set = (n, text) => { $('s' + n).textContent = text; };
+
+// 1. Graphics
+ipcRenderer.invoke('graphics').then(({ renderer, gpu }) => {
+  const soft = /llvmpipe|software/i.test(renderer) ? ' (SOFTWARE rendering)' : '';
+  set(1, `KWin renderer: ${renderer}${soft}\nElectron GPU: gpu_compositing=${gpu.gpu_compositing}, webgl=${gpu.webgl}`);
+});
+
+// 2. Win key
+const keys = [];
+const logKey = (e) => {
+  keys.push(`${e.type === 'keydown' ? 'down' : 'up'} ${e.key}`);
+  if (keys.length > 10) keys.shift();
+  const sawMeta = keys.some((k) => k.endsWith('Meta'));
+  set(2, (sawMeta ? 'Win reaches Linux (Meta seen)\n' : 'No Meta yet\n') + keys.join(', '));
+};
+window.addEventListener('keydown', logKey);
+window.addEventListener('keyup', logKey);
+
+// 3. Clipboard
+$('copyTest').onclick = async () => {
+  const text = `wos clipboard test ${new Date().toISOString()}`;
+  await ipcRenderer.invoke('copy', text);
+  set(3, `copied "${text}"; paste it in Windows`);
+};
+$('paste').addEventListener('input', () => set(3, `pasted here: "${$('paste').value.slice(0, 80)}"`));
+
+// 4. Shared folder
+try {
+  const dir = path.join(os.homedir(), 'Windows');
+  const names = fs.readdirSync(dir).slice(0, 10);
+  set(4, names.length ? `ok: ${names.join(', ')}` : `${dir} is empty (mounted?)`);
+} catch (err) {
+  set(4, `not visible: ${err.code || err.message}`);
+}
+
+// 5. Sound and mic
+$('tone').onclick = () => {
+  const ctx = new AudioContext();
+  const osc = ctx.createOscillator();
+  osc.frequency.value = 440;
+  osc.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 1);
+  set(5, 'tone played; did you hear it?');
+};
+$('mic').onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ctx = new AudioContext();
+    const analyser = ctx.createAnalyser();
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const data = new Float32Array(analyser.fftSize);
+    let peak = 0;
+    const tick = () => {
+      analyser.getFloatTimeDomainData(data);
+      const rms = Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length);
+      peak = Math.max(peak, rms);
+      $('micLevel').value = Math.min(1, rms * 4);
+      set(5, `mic live, peak level ${peak.toFixed(3)} (speak: it should rise above 0.02)`);
+      requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (err) {
+    set(5, `mic failed: ${err.name}`);
+  }
+};
+
+// 6. Webcam
+navigator.mediaDevices.enumerateDevices().then((devices) => {
+  const cams = devices.filter((d) => d.kind === 'videoinput');
+  set(6, cams.length ? `${cams.length} camera(s): ${cams.map((c) => c.label || 'unnamed').join(', ')}` : 'no camera found');
+});
+$('cam').onclick = async () => {
+  try {
+    $('video').srcObject = await navigator.mediaDevices.getUserMedia({ video: true });
+    set(6, 'camera preview running');
+  } catch (err) {
+    set(6, `camera failed: ${err.name}`);
+  }
+};
+
+// 7. Sign-in
+document.querySelectorAll('button[data-url]').forEach((b) => {
+  b.onclick = () => { ipcRenderer.invoke('signin', b.dataset.url); set(7, `opened ${b.textContent}`); };
+});
+$('openUrl').onclick = () => {
+  const url = $('url').value.trim();
+  if (url) { ipcRenderer.invoke('signin', url); set(7, 'opened a typed URL'); }
+};
+$('signinNotes').addEventListener('input', () => set(7, $('signinNotes').value));
+
+// Copy results
+$('copyResults').onclick = async () => {
+  const lines = [...document.querySelectorAll('section')].map(
+    (s) => `${s.querySelector('h2').textContent}: ${s.querySelector('.status').textContent.replace(/\n/g, ' | ')}`,
+  );
+  await ipcRenderer.invoke('copy', `Workspace OS risk check ${new Date().toISOString()}\n${lines.join('\n')}`);
+  $('copyResults').textContent = 'Copied';
+};
+</script>
+</body>
+</html>
