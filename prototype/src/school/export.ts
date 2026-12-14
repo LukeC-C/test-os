@@ -1,4 +1,6 @@
 import { Document, HeadingLevel, Packer, Paragraph } from 'docx';
+import type { WosBridge } from '../host/bridge';
+import { getHost } from '../host/useHost';
 
 export const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -21,15 +23,17 @@ export async function toDocxBlob(title: string, body: string): Promise<Blob> {
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** PDF via the browser's print dialog ("Save as PDF"). */
-export function printAsPdf(title: string, body: string): void {
+const noteHtml = (title: string, body: string): string =>
+  `<!doctype html><title>${escapeHtml(title)}</title>` +
+  `<body style="font-family: Georgia, serif; max-width: 680px; margin: 48px auto; line-height: 1.5">` +
+  `<h1>${escapeHtml(title)}</h1><pre style="white-space: pre-wrap; font: inherit">${escapeHtml(body)}</pre></body>`;
+
+/** PDF: in the shell, saved straight to ~/Downloads; in a browser, through its print dialog ("Save as PDF"). */
+export function exportPdf(fileName: string, title: string, body: string, host: WosBridge | null = getHost()): void {
+  if (host) return host.downloads.savePdf(fileName, noteHtml(title, body));
   const w = window.open('', '_blank', 'width=800,height=900');
   if (!w) return;
-  w.document.write(
-    `<!doctype html><title>${escapeHtml(title)}</title>` +
-      `<body style="font-family: Georgia, serif; max-width: 680px; margin: 48px auto; line-height: 1.5">` +
-      `<h1>${escapeHtml(title)}</h1><pre style="white-space: pre-wrap; font: inherit">${escapeHtml(body)}</pre></body>`,
-  );
+  w.document.write(noteHtml(title, body));
   w.document.close();
   w.focus();
   w.print();

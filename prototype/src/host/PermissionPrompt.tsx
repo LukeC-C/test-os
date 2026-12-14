@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Permission, PermissionRequest } from './bridge';
 import { useOverlayRegion } from './regions';
 import { getHost } from './useHost';
+import { useToastStore } from '../ui/toastStore';
 import './host.css';
 
 const WHAT: Record<Permission, string> = {
@@ -20,6 +21,16 @@ export default function PermissionPrompt() {
   const [queue, setQueue] = useState<PermissionRequest[]>([]);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => host?.permissions.onRequest((r) => setQueue((q) => [...q, r])), [host]);
+  // A remembered Block refuses silently, so say so once, with a way back to being asked.
+  useEffect(
+    () =>
+      host?.permissions.onBlocked(({ workspace, origin, permission }) =>
+        useToastStore.getState().push(`Blocked ${WHAT[permission]} for ${origin}`, {
+          action: { label: 'Ask next time', run: () => host.permissions.forget(workspace, origin, permission) },
+        }),
+      ),
+    [host],
+  );
   const cur = queue[0];
   useOverlayRegion(box, cur !== undefined);
   if (!host || !cur) return null;

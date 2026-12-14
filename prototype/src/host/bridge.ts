@@ -19,6 +19,8 @@ export interface DesktopApp { id: string; name: string; icon: string | null; wmC
 export interface LockedSet { desktop: string[]; wmClass: string[] }
 export type Permission = 'media' | 'display-capture' | 'notifications' | 'geolocation';
 export interface PermissionRequest { id: number; workspace: WorkspaceId; origin: string; permission: Permission }
+/** A request a remembered Block refused without asking. */
+export interface PermissionBlocked { workspace: WorkspaceId; origin: string; permission: Permission }
 export interface WosBridge {
   config: { initial(): { local: unknown; error: string | null }; onLocal(cb: (local: unknown, error: string | null) => void): () => void };
   views: { show(spec: ViewSpec): void; hide(id: string): void; close(prefix: string): void; nav(id: string, cmd: NavCommand): void; freeze(on: boolean): void; onEvent(cb: (e: ViewEvent) => void): () => void };
@@ -26,8 +28,14 @@ export interface WosBridge {
   system: { setVolume(v: number): void; onVolume(cb: (v: number) => void): () => void; raise(): void; setUiScale(scale: number): void; setSleepAfterMin(min: number): void };
   apps: { list(): Promise<DesktopApp[]>; launch(id: string): void; openInChrome(ws: WorkspaceId, url: string): void; setLocked(set: LockedSet): void };
   overlay: { setRegions(rects: Rect[]): void; setFocusable(on: boolean): void };
-  permissions: { onRequest(cb: (r: PermissionRequest) => void): () => void; answer(id: number, allow: boolean): void };
-  downloads: { onDone(cb: (d: { name: string; path: string }) => void): () => void; show(path: string): void };
+  permissions: {
+    onRequest(cb: (r: PermissionRequest) => void): () => void;
+    answer(id: number, allow: boolean): void;
+    onBlocked(cb: (b: PermissionBlocked) => void): () => void;
+    /** Drops the remembered answer, so the site is asked again next time. */
+    forget(workspace: WorkspaceId, origin: string, permission: Permission): void;
+  };
+  downloads: { onDone(cb: (d: { name: string; path: string }) => void): () => void; show(path: string): void; savePdf(name: string, html: string): void };
 }
 
 declare global {

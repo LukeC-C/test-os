@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { download, printAsPdf, toDocxBlob, toMarkdown } from '../school/export';
+import { download, exportPdf, toDocxBlob, toMarkdown } from '../school/export';
 import { useNotesStore } from '../school/notesStore';
 import type { TabProps } from '../workspace/registry';
 import '../panes/panes.css';
@@ -23,7 +23,7 @@ export default function NoteEditorTab({ tab }: TabProps) {
   const exportAs = async (kind: 'md' | 'pdf' | 'docx') => {
     setMenu(false);
     if (kind === 'md') download(`${fileBase}.md`, new Blob([toMarkdown(docTitle, docBody)], { type: 'text/markdown' }));
-    if (kind === 'pdf') printAsPdf(docTitle, docBody);
+    if (kind === 'pdf') exportPdf(`${fileBase}.pdf`, docTitle, docBody);
     if (kind === 'docx') download(`${fileBase}.docx`, await toDocxBlob(docTitle, docBody));
   };
 

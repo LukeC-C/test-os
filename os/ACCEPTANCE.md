@@ -15,6 +15,17 @@ Work through these on the PC once the VM runs the full system (`wos-vm`; see [RE
 - [ ] **11.** The music overlay, opened over a web pane, leaves the rest of the page clickable.
 - [ ] **12.** Best effort: a Discord voice call and a meeting in a pane, with mic and camera. Anything that fails is written down.
 
+## Also check
+
+These aren't in §11, but the final review asked for them on real hardware:
+
+- [ ] **A.** Resize the VMware window (or toggle full screen). The shell, its web panes and the music overlay follow the new size with nothing cut off.
+- [ ] **B.** Press Alt+F4 on the shell. It comes back within a few seconds. After three closes inside a minute it stays down and a notice says how to open a terminal.
+- [ ] **C.** In a web pane, right-click a link, an image and some selected text: each gets a menu with the expected items.
+- [ ] **D.** Export a note as PDF from the note editor. It lands in `~/Downloads`.
+
+The music overlay's stay-on-top is checked by items 3 and 11, not by its KWin rule: the overlay is an unmanaged window, so KWin rules don't apply to it.
+
 ## Known gap
 
 Win+Ctrl+scroll over a native app may also zoom that app: the keys daemon reads the keys but can't stop the app from seeing them too.
@@ -43,5 +54,9 @@ Acceptance, <date>
 10 Broken update undone at boot: pass / fail / skipped:
 11 Overlay leaves page clickable: pass / fail / skipped:
 12 Calls (best effort):        what worked, what didn't:
+A  Window resize:              pass / fail / skipped:
+B  Alt+F4 brings it back:      pass / fail / skipped:
+C  Right-click menus:          pass / fail / skipped:
+D  PDF export:                 pass / fail / skipped:
 Anything else:
 ```

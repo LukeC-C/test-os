@@ -35,6 +35,8 @@ interface ConfigState {
   applyRaw(raw: RawConfig): void;
   /** A config problem found outside parsing (the shell could not read local.json): keep the config, show it. */
   reportError(error: string): void;
+  /** Switches to the saved last good config and shows `error`; false if none is saved or it no longer validates. */
+  restoreLastGood(error: string): boolean;
 }
 
 export const useConfigStore = create<ConfigState>((set) => ({
@@ -52,6 +54,18 @@ export const useConfigStore = create<ConfigState>((set) => ({
   },
   reportError(error) {
     set({ error });
+  },
+  restoreLastGood(error) {
+    let r: ReturnType<typeof parseConfig> | null = null;
+    try {
+      const saved = readSaved();
+      r = saved ? parseConfig(JSON.parse(saved)) : null;
+    } catch {
+      r = null;
+    }
+    if (!r?.ok) return false;
+    set({ config: r.config, error });
+    return true;
   },
 }));
 

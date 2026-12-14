@@ -1,8 +1,9 @@
 // Real web views: one WebContentsView per pane or tab, placed over the slot the UI reports for it.
-import { session, WebContentsView, type BaseWindow, type BrowserWindow, type NavigationEntry, type Session, type WebContents } from 'electron';
+import { clipboard, Menu, session, WebContentsView, type BaseWindow, type BrowserWindow, type NavigationEntry, type Session, type WebContents } from 'electron';
 import os from 'node:os';
 import type { WorkspaceId } from '../../prototype/src/config/schema';
 import type { KeyFeedEvent, NavCommand, Rect, ViewEvent, ViewSpec, ViewState } from '../../prototype/src/host/bridge';
+import { contextMenuItems } from './contextMenu';
 import { scaleRect } from './overlay';
 import { isCapturing, setCapturing } from './permissions';
 import { pickSleepers, type ViewInfo as SleepInfo } from './sleep';
@@ -293,6 +294,19 @@ export class ViewManager {
       return { action: 'deny' };
     });
     wc.on('did-create-window', (child) => this.adoptPopup(child));
+
+    // Right-click: Electron has no menu of its own.
+    wc.on('context-menu', (_ev, params) => {
+      const items = contextMenuItems(params, {
+        openInTab: (url) => this.send({ type: 'newTab', from: id, url }),
+        openHere: (url) => this.load(wc, url),
+        copyText: (text) => clipboard.writeText(text),
+        copyImage: () => wc.copyImageAt(params.x, params.y),
+        saveImage: (url) => wc.downloadURL(url),
+        nav: (cmd) => this.nav(id, cmd),
+      }, { tabs: entry.spec.tabsIn !== 'none', canGoBack: wc.navigationHistory.canGoBack(), canGoForward: wc.navigationHistory.canGoForward() });
+      Menu.buildFromTemplate(items).popup({ window: this.win });
+    });
 
     // Browser keys the pane handles itself; the page never sees them. Super combinations are the shell's.
     wc.on('before-input-event', (ev, input) => {

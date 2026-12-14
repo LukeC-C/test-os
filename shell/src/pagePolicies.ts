@@ -1,7 +1,7 @@
 // What a Workspace session lets pages do (design §7.2): site permissions asked through the shell's prompt,
 // screen share, and downloads. Installed on each persist:ws-* session the first time a view uses it.
-import { desktopCapturer, shell, webContents as contentsOf, type Session, type WebContents } from 'electron';
-import { existsSync, mkdirSync } from 'node:fs';
+import { BrowserWindow, desktopCapturer, shell, webContents as contentsOf, type Session, type WebContents } from 'electron';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { WorkspaceId } from '../../prototype/src/config/schema';
@@ -12,6 +12,7 @@ import { PermissionStore, setCapturing } from './permissions';
 const ASKED: readonly string[] = ['media', 'display-capture', 'notifications', 'geolocation'] satisfies Permission[];
 const ALWAYS: readonly string[] = ['fullscreen', 'clipboard-sanitized-write'];
 const isAsked = (p: string): p is Permission => ASKED.includes(p);
+export const isAskedPermission = (p: unknown): p is Permission => typeof p === 'string' && isAsked(p);
 
 function originOf(url: string): string {
   try {
@@ -21,6 +22,8 @@ function originOf(url: string): string {
   }
 }
 
+const homeDownloads = (): string => path.join(os.homedir(), 'Downloads');
+
 interface Pending { req: PermissionRequest; waiting: ((allow: boolean) => void)[] }
 
 export class PagePolicies {
@@ -28,6 +31,8 @@ export class PagePolicies {
   private pending = new Map<number, Pending>();
   private seq = 1;
   private reserved = new Set<string>();
+  /** Remembered Blocks already reported this run, so a page retrying in a loop toasts once. */
+  private toldBlocked = new Set<string>();
 
   constructor(
     file: string,
@@ -68,8 +73,34 @@ export class PagePolicies {
     });
 
     // Downloads go straight to ~/Downloads (Work's to ~/Downloads/Work), never over an existing file.
+    this.handleDownloads(ses, () => downloadDir(ws, os.homedir()));
+  }
+
+  /** The shell UI's own session: its exports (notes as Markdown or Word) go to ~/Downloads too. */
+  prepareUi(ses: Session): void {
+    this.handleDownloads(ses, homeDownloads);
+  }
+
+  /** A note exported as PDF: `html` printed in a hidden, script-free window, saved to ~/Downloads. */
+  async savePdf(name: string, html: string): Promise<void> {
+    const win = new BrowserWindow({ show: false, webPreferences: { partition: 'wos-print', sandbox: true, javascript: false } });
+    try {
+      await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+      const pdf = await win.webContents.printToPDF({});
+      const dir = homeDownloads();
+      mkdirSync(dir, { recursive: true });
+      const stem = path.basename(name.replace(/\\/g, '/')).replace(/\.pdf$/i, '') || 'export';
+      const file = uniquePath(dir, `${stem}.pdf`, (p) => existsSync(p) || this.reserved.has(p));
+      writeFileSync(file, pdf);
+      this.send('wos:downloads:done', { name: path.basename(file), path: file });
+    } finally {
+      win.destroy();
+    }
+  }
+
+  private handleDownloads(ses: Session, where: () => string): void {
     ses.on('will-download', (_ev, item) => {
-      const dir = downloadDir(ws, os.homedir());
+      const dir = where();
       mkdirSync(dir, { recursive: true });
       const file = uniquePath(dir, item.getFilename(), (p) => existsSync(p) || this.reserved.has(p));
       this.reserved.add(file);
@@ -91,6 +122,12 @@ export class PagePolicies {
     for (const done of p.waiting) done(allow);
   }
 
+  /** "Ask next time" from a Blocked toast: forget the answer, so the site is asked again. */
+  forget(ws: WorkspaceId, origin: string, permission: Permission): void {
+    this.store.forget(ws, origin, permission);
+    this.toldBlocked.delete(`${ws} ${origin} ${permission}`);
+  }
+
   /** The UI reloaded and lost its prompts: refuse what was waiting, without remembering it. */
   dropPending(): void {
     const waiting = [...this.pending.values()];
@@ -108,7 +145,15 @@ export class PagePolicies {
 
   private decide(ws: WorkspaceId, origin: string, permission: Permission, done: (allow: boolean) => void): void {
     const d = this.store.decide(ws, origin, permission);
-    if (d !== 'ask') return done(d === 'allow');
+    if (d === 'allow') return done(true);
+    if (d === 'deny') {
+      const key = `${ws} ${origin} ${permission}`;
+      if (!this.toldBlocked.has(key)) {
+        this.toldBlocked.add(key);
+        this.send('wos:permissions:blocked', { workspace: ws, origin, permission });
+      }
+      return done(false);
+    }
     // A page asking again while its prompt is up joins the same prompt.
     for (const p of this.pending.values()) {
       if (p.req.workspace === ws && p.req.origin === origin && p.req.permission === permission) return void p.waiting.push(done);

@@ -32,6 +32,16 @@ export class PermissionStore {
 
   remember(ws: WorkspaceId, origin: string, perm: Permission, allow: boolean): void {
     this.answers[this.key(ws, origin, perm)] = allow;
+    this.save();
+  }
+
+  /** Drops a remembered answer: the site is asked again next time. */
+  forget(ws: WorkspaceId, origin: string, perm: Permission): void {
+    delete this.answers[this.key(ws, origin, perm)];
+    this.save();
+  }
+
+  private save(): void {
     mkdirSync(dirname(this.file), { recursive: true });
     writeFileSync(this.file, JSON.stringify(this.answers, null, 2));
   }

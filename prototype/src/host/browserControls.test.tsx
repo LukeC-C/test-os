@@ -139,6 +139,15 @@ describe('prompts and downloads', () => {
     expect(bridge.calls['permissions.answer']).toEqual([[3, false]]);
   });
 
+  it('a remembered Block toasts, and Ask next time clears it', () => {
+    render(<Shell />);
+    act(() => bridge.emit.blocked({ workspace: 'school', origin: 'https://meet.test', permission: 'media' }));
+    const o = within(overlay.doc.body);
+    expect(o.getByText('Blocked your camera and microphone for https://meet.test')).toBeInTheDocument();
+    fireEvent.click(o.getByRole('button', { name: 'Ask next time' }));
+    expect(bridge.calls['permissions.forget']).toEqual([['school', 'https://meet.test', 'media']]);
+  });
+
   it('a finished download toasts with Show in folder', () => {
     render(<Shell />);
     act(() => bridge.emit.download({ name: 'notes.pdf', path: '/home/wos/Downloads/notes.pdf' }));

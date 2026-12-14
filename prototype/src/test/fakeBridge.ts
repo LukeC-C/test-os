@@ -1,6 +1,7 @@
 import type {
   DesktopApp,
   KeyFeedEvent,
+  PermissionBlocked,
   PermissionRequest,
   ViewEvent,
   WosBridge,
@@ -17,6 +18,7 @@ export interface FakeBridge extends WosBridge {
     key(e: KeyFeedEvent): void;
     volume(v: number): void;
     permission(r: PermissionRequest): void;
+    blocked(b: PermissionBlocked): void;
     download(d: { name: string; path: string }): void;
   };
 }
@@ -41,6 +43,7 @@ export function fakeBridge(opts: { local?: unknown; error?: string | null; apps?
   const keys = channel<KeyFeedEvent>();
   const volume = channel<number>();
   const permissions = channel<PermissionRequest>();
+  const blocked = channel<PermissionBlocked>();
   const downloads = channel<{ name: string; path: string }>();
 
   return {
@@ -51,6 +54,7 @@ export function fakeBridge(opts: { local?: unknown; error?: string | null; apps?
       key: keys.emit,
       volume: volume.emit,
       permission: permissions.emit,
+      blocked: blocked.emit,
       download: downloads.emit,
     },
     config: {
@@ -80,7 +84,12 @@ export function fakeBridge(opts: { local?: unknown; error?: string | null; apps?
       setLocked: record('apps.setLocked'),
     },
     overlay: { setRegions: record('overlay.setRegions'), setFocusable: record('overlay.setFocusable') },
-    permissions: { onRequest: permissions.on, answer: record('permissions.answer') },
-    downloads: { onDone: downloads.on, show: record('downloads.show') },
+    permissions: {
+      onRequest: permissions.on,
+      answer: record('permissions.answer'),
+      onBlocked: blocked.on,
+      forget: record('permissions.forget'),
+    },
+    downloads: { onDone: downloads.on, show: record('downloads.show'), savePdf: record('downloads.savePdf') },
   };
 }

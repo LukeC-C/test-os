@@ -15,6 +15,18 @@ describe('PermissionStore', () => {
     expect(new PermissionStore(join(dir, 'permissions.json')).decide('school', 'https://a.test', 'media')).toBe('ask');
   });
 
+  it('forgets an answer, so the site is asked again, across restarts', () => {
+    const file = join(dir, 'permissions.json');
+    const a = new PermissionStore(file);
+    a.remember('school', 'https://a.test', 'media', false);
+    a.remember('school', 'https://a.test', 'notifications', false);
+    a.forget('school', 'https://a.test', 'media');
+    expect(a.decide('school', 'https://a.test', 'media')).toBe('ask');
+    const b = new PermissionStore(file);
+    expect(b.decide('school', 'https://a.test', 'media')).toBe('ask');
+    expect(b.decide('school', 'https://a.test', 'notifications')).toBe('deny');
+  });
+
   it('remembers an answer per site per Workspace, across restarts', () => {
     const file = join(dir, 'permissions.json');
     const a = new PermissionStore(file);

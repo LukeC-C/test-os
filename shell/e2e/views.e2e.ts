@@ -93,6 +93,26 @@ it("places School's view over its pane, in School's own session, and hides it fo
   expect((await view(shell, 'school:browser:t1'))?.visible).toBe(false);
 });
 
+it('right-clicking a link in a web view opens a menu for it', async () => {
+  shell = await launchShell({ home: fixtureHome() });
+  await seed(shell);
+  await openFromHome(shell, 'School');
+  await shownView(shell, 'school:browser:t1');
+  const labels = await shell.app.evaluate(({ Menu }: Any, id: string) => {
+    const wc = (globalThis as Any).__wos.views.contentsOf(id);
+    let got: string[] | null = null;
+    const popup = Menu.prototype.popup;
+    Menu.prototype.popup = function (this: Any) {
+      got = this.items.map((i: Any) => i.label);
+    };
+    const editFlags = { canUndo: false, canRedo: false, canCut: false, canCopy: false, canPaste: false, canSelectAll: false };
+    wc.emit('context-menu', { preventDefault() {} }, { x: 1, y: 1, linkURL: 'https://example.com/x', srcURL: '', mediaType: 'none', selectionText: '', isEditable: false, editFlags });
+    Menu.prototype.popup = popup;
+    return got;
+  }, 'school:browser:t1');
+  expect(labels).toContain('Copy link address');
+});
+
 it('closing a browser tab leaves no view behind and keeps the session', async () => {
   shell = await launchShell({ home: fixtureHome() });
   await seed(shell);

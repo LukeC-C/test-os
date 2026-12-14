@@ -322,6 +322,14 @@ When off:
 
 ## 14. Changelog
 
+- **2026-12-14 (review):** fixes from the final review:
+  - if the shell's window closes or its UI crashes, the shell exits so the service restarts it;
+  - a `local.json` that's broken at start-up keeps the last good config instead of the demo defaults;
+  - web panes get a right-click menu (links, images, text fields, selected text, back/forward/reload);
+  - PDF export from notes saves to `~/Downloads` inside the shell; downloads from the UI land there too;
+  - a remembered Block shows a toast with "Ask next time", so a blocked site can be asked again;
+  - a link or file dropped on the shell itself (not a pane) no longer replaces the shell;
+  - extra hardware checks A–D added to `os/ACCEPTANCE.md`.
 - **2026-12-13 (build):** steps 1–2 built. Changes from the plan, found while building:
   - Plasma reads global shortcuts only from the user's own file, so they're written there at each sign-in, not in `/etc/xdg`;
   - the shell's window class comes from its package name, so the Nix wrapper launches the app folder;

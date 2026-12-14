@@ -92,6 +92,23 @@ it('camera and mic are asked in a shell prompt', async () => {
   expect(await asked).toBe('NotAllowedError');
 });
 
+it('a remembered Block says so, and Ask next time brings the prompt back', async () => {
+  shell = await school();
+  const ask = () => inView(shell!, 'school:browser:t1', 'navigator.mediaDevices.getUserMedia({ video: true }).then(() => "ok", (e) => e.name)');
+  const o = await overlayPage(shell);
+  const first = ask();
+  await o.getByText(`${fx.url} wants to use your camera and microphone`).waitFor();
+  await o.getByRole('button', { name: 'Block' }).click();
+  expect(await first).toBe('NotAllowedError');
+  expect(await ask()).toBe('NotAllowedError');
+  await o.getByText(`Blocked your camera and microphone for ${fx.url}`).waitFor();
+  await o.getByRole('button', { name: 'Ask next time' }).click();
+  const third = ask();
+  await o.getByText(`${fx.url} wants to use your camera and microphone`).waitFor();
+  await o.getByRole('button', { name: 'Allow' }).click();
+  expect(await third).toBe('ok');
+});
+
 it('screen share works once allowed for the site (best effort for calls)', async () => {
   shell = await school();
   const tracks = inView(shell, 'school:browser:t1', 'navigator.mediaDevices.getDisplayMedia({ video: true }).then((s) => s.getVideoTracks().length, (e) => e.name)');

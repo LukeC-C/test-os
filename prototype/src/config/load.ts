@@ -20,9 +20,15 @@ export function startConfig(host: WosBridge | null = getHost()): () => void {
     store.applyRaw(applyLocalOverrides(defaultRaw(), bundledLocal));
     return () => {};
   }
+  // A local.json that can't be read or doesn't validate at boot: start from the last good config, as a live
+  // edit would, and leave it saved. With none saved yet, the shell defaults.
   const first = host.config.initial();
-  store.applyRaw(withShell(first.local));
-  if (first.error) store.reportError(first.error);
+  if (!first.error) store.applyRaw(withShell(first.local));
+  const bootError = first.error ?? useConfigStore.getState().error;
+  if (bootError && !useConfigStore.getState().restoreLastGood(bootError)) {
+    store.applyRaw(withShell(null));
+    store.reportError(bootError);
+  }
   return host.config.onLocal((local, error) => {
     if (error) useConfigStore.getState().reportError(error);
     else useConfigStore.getState().applyRaw(withShell(local));

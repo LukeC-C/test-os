@@ -1,7 +1,8 @@
 // The Workspace OS shell: one full-screen window whose content is the prototype UI.
 // Start it with --ozone-platform=x11 (VMware's clipboard bridge only speaks X11).
-import { app, BaseWindow, ipcMain, screen, WebContentsView, type BrowserWindow, type WebContents } from 'electron';
-import type { KeyFeedEvent, LockedSet, NavCommand, Rect, ViewSpec } from '../../prototype/src/host/bridge';
+import { app, BaseWindow, ipcMain, screen, session, WebContentsView, type BrowserWindow, type WebContents } from 'electron';
+import type { KeyFeedEvent, LockedSet, NavCommand, Permission, Rect, ViewSpec } from '../../prototype/src/host/bridge';
+import type { WorkspaceId } from '../../prototype/src/config/schema';
 import { workspaceIds } from '../../prototype/src/config/workspaceIds';
 import { LAUNCHER_NAME, launcherWindowOptions, OVERLAY_NAME, overlayShapes, overlayWindowOptions, setRegions } from './overlay';
 import path from 'node:path';
@@ -10,10 +11,11 @@ import { launchApp, listApps } from './apps';
 import { openInChrome } from './chrome';
 import { configDir, readLocal, watchLocal } from './config';
 import { connectKeysFeed, keysSocketPath } from './keysFeed';
-import { PagePolicies } from './pagePolicies';
+import { isAskedPermission, PagePolicies } from './pagePolicies';
 import { registerAppProtocol, registerAppScheme } from './protocol';
 import { busctl, isLockedSet, lockApplier } from './kwinLocks';
 import { exposeTestHooks } from './testHooks';
+import { uiMayNavigate } from './uiNavigation';
 import { ViewManager } from './views';
 import { startVolume } from './volume';
 
@@ -54,6 +56,23 @@ function createShell(): void {
   };
   fit();
   win.on('resize', fit);
+
+  // The shell is the desktop: if its window is closed (Alt+F4) or its page dies, exit non-zero so the
+  // wos-shell service restarts it, rather than leaving a dead window or none.
+  win.on('closed', () => {
+    if (!quitting) app.exit(1);
+  });
+  ui.webContents.on('render-process-gone', (_e, details) => {
+    if (quitting) return;
+    console.log(`wos: shell UI stopped (${details.reason}); exiting so the service restarts the shell`);
+    app.exit(1);
+  });
+
+  // The UI page never goes anywhere else (a link or file dropped on it would replace the shell and get
+  // the bridge); reloads of the UI itself still work.
+  ui.webContents.on('will-navigate', (e) => {
+    if (!uiMayNavigate(e.url, uiUrl)) e.preventDefault();
+  });
 
   watchConsole(ui.webContents);
   ui.webContents.on('did-finish-load', () => console.log('wos: ui ready'));
@@ -121,7 +140,16 @@ function createShell(): void {
     if (Number.isInteger(min) && min >= 1) views.setSleepAfter(min * 60_000);
   }));
   ipcMain.on('wos:permissions:answer', fromUi((id: number, allow: boolean) => policies.answer(id, allow === true)));
+  ipcMain.on('wos:permissions:forget', fromUi((ws: WorkspaceId, origin: string, permission: Permission) => {
+    if (!workspaceIds.includes(ws) || typeof origin !== 'string' || !isAskedPermission(permission)) return;
+    policies.forget(ws, origin, permission);
+  }));
   ipcMain.on('wos:downloads:show', fromUi((file: string) => policies.showInFolder(file)));
+  policies.prepareUi(session.defaultSession);
+  ipcMain.on('wos:downloads:savePdf', fromUi((name: string, html: string) => {
+    if (typeof name !== 'string' || typeof html !== 'string') return;
+    policies.savePdf(name, html).catch((err: Error) => console.log(`wos: could not save the PDF: ${err.message}`));
+  }));
 
   // The overlay and launcher windows: the UI opens them itself (window.open, same origin) and renders
   // into them. Nothing else may open a window from the shell UI.
@@ -275,5 +303,9 @@ function createShell(): void {
   exposeTestHooks({ consoleErrors, win, ui, views, overlayShapes, get raiseCount() { return raiseCount; } });
 }
 
+let quitting = false;
+app.on('before-quit', () => {
+  quitting = true;
+});
 app.whenReady().then(createShell);
 app.on('window-all-closed', () => app.quit());

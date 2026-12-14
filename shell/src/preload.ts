@@ -67,8 +67,10 @@ const bridge: WosBridge = {
   permissions: {
     onRequest: (cb) => listen('wos:permissions:request', cb),
     answer: send('wos:permissions:answer'),
+    onBlocked: (cb) => listen('wos:permissions:blocked', cb),
+    forget: send('wos:permissions:forget'),
   },
-  downloads: { onDone: (cb) => listen('wos:downloads:done', cb), show: send('wos:downloads:show') },
+  downloads: { onDone: (cb) => listen('wos:downloads:done', cb), show: send('wos:downloads:show'), savePdf: send('wos:downloads:savePdf') },
 };
 
 contextBridge.exposeInMainWorld('wos', bridge);
