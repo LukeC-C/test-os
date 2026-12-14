@@ -608,6 +608,114 @@ function ppp(){
  [E,PE,PC].forEach(x=>x.addEventListener('input',draw));draw();
 }
 
+/* ---------- equation flashcards ---------- */
+function cards(){
+ const root=$('#fc');if(!root)return;
+ const GN={m1:'Module 1 · Basics',m6:'Module 6 · Money & banking',m7:'Module 7 · Inflation, jobs & debt',m8:'Module 8 · Markets & trade',m9:'Module 9 · Exchange & BOP',ae:'Past finals · National income & AE'};
+ const CH={all:'All',m1:'Module 1',m6:'Module 6',m7:'Module 7',m8:'Module 8',m9:'Module 9',ae:'AE & GDP'};
+ const YD='Y<sub>D</sub>',Gv=['G','Government purchases','Spending on goods and services (not transfers).'],Tn=['T<sub>n</sub>','Net tax revenue','Taxes minus program transfers.'],iD=['i·D','Debt-service payments','Interest on the debt that already exists.'];
+ const D=[
+ ['m1','Slope of a line','{0} = {1} ÷ {2}',[['Slope','Slope','How much y changes when x goes up by one. Negative = the line falls.'],['Δy','Rise','Change in the variable on the vertical axis.'],['Δx','Run','Change in the variable on the horizontal axis.']]],
+ ['m1','Percentage change','{0} = ({1} − {2}) ÷ {2} × 100',[['%Δ','Percentage change','How much something grew or shrank, as a share of where it started.'],['new','New value','The later value.'],['old','Old value','The starting value. Always divide by this one.']]],
+ ['m1','Index number','{0} = ({1} ÷ {2}) × 100',[['Index','Index number','A value shown relative to the base period, which always equals 100.'],['value','Value this period','The number for the period you care about.'],['base','Base-period value','The value in the reference period.']]],
+ ['m6','Reserve ratio','{0} = {1} ÷ {2}',[['v','Reserve ratio','Share of deposits a bank holds as reserves. The target ratio is what it wants to hold.'],['R','Reserves','Cash in the vault plus deposits at the Bank of Canada.'],['D','Deposits','What the bank owes its depositors.']]],
+ ['m6','Bank balance sheet','{0} = {1} + {2}',[['Assets','Assets','What the bank owns: reserves, loans, bonds.'],['Liabilities','Liabilities','What it owes, mainly customers’ deposits.'],['Capital','Capital','The owners’ stake: assets minus liabilities.']]],
+ ['m6','Deposit multiplier','{0} = {1} ÷ {2}',[['ΔD','Change in deposits','New deposits created across the whole banking system.'],['ΔR','New reserves','The new cash deposit that starts the process.'],['v','Target reserve ratio','Smaller v → bigger multiplier (1 ÷ v).']]],
+ ['m6','Deposit multiplier with a cash drain','{0} = {1} ÷ ({2} + {3})',[['ΔD','Change in deposits','New deposits created across the banking system.'],['ΔR','New reserves','The new cash that enters the banks.'],['v','Target reserve ratio','Share of deposits banks keep as reserves.'],['c','Cash drain ratio','Share of new money people keep as cash. Bigger c → smaller expansion.']]],
+ ['m6','Money supply measures','{0} = {1} + {2}',[['M2','M2','Broader money: M1 plus savings and notice deposits at chartered banks.'],['M1','M1','Currency in circulation + demand deposits. The narrowest measure.'],['Savings deposits','Savings and notice deposits','Near money: easy to switch into spending money, but not spendable directly.']]],
+ ['m6','Present value of one payment','{0} = {1} ÷ (1 + {2})<sup>{3}</sup>',[['PV','Present value','What a future payment is worth today.'],['R','Future payment','The amount you’ll receive.'],['i','Interest rate','The market rate. Higher i → lower PV.'],['T','Years away','How long until it’s paid.']]],
+ ['m6','Present value of a bond','{0} = R₁/(1 + {2}) + R₂/(1 + {2})² + … + {1}/(1 + {2})<sup>{3}</sup>',[['PV','Present value','The most anyone would pay for the bond today: its equilibrium price.'],['R<sub>T</sub>','Payments','Each coupon; the last payment also includes the face value.'],['i','Market interest rate','Rates up → bond prices down.'],['T','Maturity','Years until the final payment.']]],
+ ['m6','Money demand','{0} = {0}({1}, {2}, {3})',[['M<sub>D</sub>','Money demand','Wealth people want to hold as money rather than bonds (liquidity preference).'],['i','Interest rate','Higher i → hold less money, since bonds pay more.'],['Y','Real income','More transactions → hold more money.'],['P','Price level','Higher prices → need more money.']]],
+ ['m6','Money market equilibrium','{0} = {1}',[['M<sub>S</sub>','Money supply','Set by the Bank of Canada and the banks. Vertical on the graph.'],['M<sub>D</sub>','Money demand','Slopes down against the interest rate. The rate adjusts until the two are equal.']]],
+ ['m6','Real interest rate','{0} ≈ {1} − {2}',[['r','Real interest rate','The return after inflation: what borrowing really costs.'],['i','Nominal interest rate','The rate banks quote.'],['π','Inflation rate','How fast prices are rising.']]],
+ ['m7','Unemployment rate','{0} = {1} ÷ {2} × 100',[['u','Unemployment rate','Share of the labour force without a job.'],['U','Unemployed','People without a job who are looking for one.'],['LF','Labour force','Employed + unemployed.']]],
+ ['m7','Participation rate','{0} = {1} ÷ {2} × 100',[['Participation','Participation rate','Share of working-age people who are in the labour force.'],['LF','Labour force','Employed + unemployed.'],['Pop','Working-age population','Everyone 15 and older.']]],
+ ['m7','Types of unemployment','{0} = {1} + {2} + {3}',[['u','Total unemployment','All of it. At Y = Y* it equals the NAIRU.'],['Frictional','Frictional','People between jobs or still searching. There’s always some.'],['Structural','Structural','Skills or location don’t match the jobs available.'],['Cyclical','Cyclical','Caused by a recessionary gap. Zero at Y*. NAIRU = frictional + structural.']]],
+ ['m7','Wage changes','{0} = {1} + {2}',[['ΔW','Change in money wages','How fast nominal wages rise.'],['Gap effect','Output-gap effect','An inflationary gap pushes wages up; a recessionary gap pulls them down.'],['Expectations','Expectations effect','Wages rise with the inflation people expect.']]],
+ ['m7','Inflation in three parts','{0} = {1} + {2} + {3}',[['π','Actual inflation','How fast the price level is rising.'],['Gap','Output-gap inflation','Demand pressure: positive when Y > Y*.'],['Expected','Expected inflation','Built in through wage deals and price setting.'],['Shock','Supply-shock inflation','One-off cost jumps, like an oil price spike.']]],
+ ['m7','Sacrifice ratio','{0} = {1} ÷ {2}',[['Ratio','Sacrifice ratio','Output lost per point of inflation removed.'],['Lost GDP','Cumulative lost real GDP','Total output given up while bringing inflation down, as % of Y*.'],['Δπ','Drop in inflation','Percentage points inflation fell.']]],
+ ['m7','Government budget constraint','{0} + {1} = {2} + {3}',[Gv,iD,Tn,['Borrowing','Borrowing','New bonds sold to cover the gap.']]],
+ ['m7','Budget deficit','{0} = {1} = ({2} + {3}) − {4}',[['Deficit','Budget deficit','Spending minus revenue. Negative = surplus.'],['ΔD','Change in debt','Each deficit adds to the stock of debt.'],Gv,iD,Tn]],
+ ['m7','Primary deficit','{0} = {1} − {2}',[['Primary','Primary deficit','Today’s program choices, leaving out interest on past debt.'],Gv,Tn]],
+ ['m7','Debt-to-GDP dynamics','{0} = {1} + ({2} − {3}) × {4}',[['Δd','Change in debt-to-GDP','Positive = the debt burden is growing.'],['x','Primary deficit','As a share of GDP.'],['r','Real interest rate','On government bonds.'],['g','Real GDP growth','Faster growth shrinks the ratio.'],['d','Debt-to-GDP ratio','Debt ÷ GDP.']]],
+ ['m8','Market equilibrium','{0} = {1} at {2}*',[['Q<sub>D</sub>','Quantity demanded','How much buyers want at price P. Falls as P rises.'],['Q<sub>S</sub>','Quantity supplied','How much sellers offer at price P. Rises with P.'],['P','Price','At the equilibrium price P* the two match: no shortage, no surplus.']]],
+ ['m8','Opportunity cost, output method','{0} = {1} ÷ {2}',[['OC<sub>X</sub>','Opportunity cost of X','Units of Y given up to make one more X.'],['Q<sub>Y</sub>','Output of Y','How much Y the input makes (e.g. 4 fish a day).'],['Q<sub>X</sub>','Output of X','How much X the same input makes.']]],
+ ['m8','Opportunity cost, input method','{0} = {1} ÷ {2}',[['OC<sub>X</sub>','Opportunity cost of X','Units of Y given up to make one more X.'],['In<sub>X</sub>','Input per unit of X','Hours (or resources) needed to make one X.'],['In<sub>Y</sub>','Input per unit of Y','Hours needed to make one Y.']]],
+ ['m9','Balance of payments','{0} = {1} + {2} = 0',[['BOP','Balance of payments','Every payment between Canada and the world. Always sums to zero.'],['CA','Current account','Trade in goods and services, plus investment income and transfers.'],['KA','Capital account','Trade in assets: bonds, shares, firms, property.']]],
+ ['m9','Current account and saving','{0} = ({1} − {2}) + ({3} − {4})',[['CA','Current account balance','Positive = surplus. A deficit means borrowing from abroad.'],['S','Private saving','Household and business saving.'],['I','Investment','Spending on new capital.'],['T','Net tax revenue','Taxes minus transfers. T − G is public saving.'],Gv]],
+ ['m9','Purchasing power parity','{0} = {1} ÷ {2}',[['e','PPP exchange rate','C$ per unit of foreign currency that makes the same basket cost the same in both countries.'],['P<sub>C</sub>','Canadian price level','The basket’s price in Canada, in C$.'],['P<sub>E</sub>','Foreign price level','The basket’s price abroad, e.g. in euros.']]],
+ ['ae','GDP, expenditure side','{0} = {1} + {2} + {3} + ({4} − {5})',[['GDP','Gross domestic product','Market value of all final goods and services made in the country in a year.'],['C','Consumption','Household spending on goods and services.'],['I','Investment','Spending on new capital, new housing and inventories.'],Gv,['X','Exports','Domestic output bought by foreigners.'],['IM','Imports','Foreign output bought here. Subtracted because it isn’t made here.']]],
+ ['ae','GDP, income side','{0} = {1} + {2} + {3} + {4} + {5}',[['GDP','Gross domestic product','Same total as the expenditure side: every dollar spent is someone’s income.'],['W','Wages and salaries','Payments to labour.'],['Int','Interest and investment income','Payments to lenders and owners of capital.'],['Π','Business profits','What’s left for firm owners.'],['Dep','Depreciation','Capital used up in production.'],['T<sub>ind</sub>','Indirect taxes less subsidies','Sales taxes like GST, minus subsidies to firms.']]],
+ ['ae','Value added','{0} = {1} − {2}',[['VA','Value added','What a firm adds to output. GDP = the sum of everyone’s value added.'],['Revenue','Revenue','The value of the firm’s output.'],['Inputs','Intermediate goods','What it bought from other firms, like imported bananas.']]],
+ ['ae','Nominal GDP','{0} = Σ ({1} × {2})',[['GDP<sub>nom</sub>','Nominal GDP','Output valued at that same year’s prices.'],['P','Price','This year’s price of each good.'],['Q','Quantity','This year’s quantity of each good.']]],
+ ['ae','GDP deflator','{0} = ({1} ÷ {2}) × 100',[['Deflator','GDP deflator','A price index for everything in GDP. Base year = 100.'],['GDP<sub>nom</sub>','Nominal GDP','Output at current prices.'],['GDP<sub>real</sub>','Real GDP','Output at base-year prices. Changes only when quantities change.']]],
+ ['ae','Disposable income','{0} = {1} − {2}',[[YD,'Disposable income','What households have left to spend or save.'],['Y','National income','Total income (= real GDP in the simple model).'],['T','Net taxes','Taxes minus transfers.']]],
+ ['ae','Consumption function','{0} = {1} + {2} × {3}',[['C','Desired consumption','What households plan to spend.'],['a','Autonomous consumption','Spending even at zero income. Moves with wealth, interest rates and expectations.'],['MPC','Marginal propensity to consume','Share of each extra dollar of disposable income that gets spent.'],[YD,'Disposable income','Income after net taxes.']]],
+ ['ae','Saving','{0} = {1} − {2}',[['S','Desired saving','The part of disposable income not spent.'],[YD,'Disposable income','Income after net taxes.'],['C','Desired consumption','What households plan to spend.']]],
+ ['ae','MPC and MPS','{0} = {1} ÷ {2}, &nbsp;{3} = 1 − {0}',[['MPC','Marginal propensity to consume','Share of each extra dollar of disposable income spent. Slope of the consumption function.'],['ΔC','Change in consumption','How much spending moves.'],['Δ'+YD,'Change in disposable income','The extra income.'],['MPS','Marginal propensity to save','Share of each extra dollar saved. MPC + MPS = 1.']]],
+ ['ae','Average propensity to consume','{0} = {1} ÷ {2}',[['APC','Average propensity to consume','Share of total income spent. Equals 1 where C crosses the 45° line.'],['C','Consumption','Total desired consumption.'],[YD,'Disposable income','Total disposable income.']]],
+ ['ae','Net tax function','{0} = {1} × {2}',[['T','Net tax revenue','Taxes minus transfers.'],['t','Net tax rate','Share of each extra dollar of income collected (0.2 = 20¢ per $1).'],['Y','National income','Total income.']]],
+ ['ae','Import function','{0} = {1} × {2}',[['IM','Imports','Spending on foreign goods.'],['m','Marginal propensity to import','Share of each extra dollar of income spent on imports.'],['Y','National income','Higher Y → more imports.']]],
+ ['ae','Net exports','{0} = {1} − {2}',[['NX','Net exports','The trade balance. Falls as domestic income rises.'],['X','Exports','Set by foreign income and the exchange rate (autonomous).'],['IM','Imports','IM = mY, so it rises with domestic income.']]],
+ ['ae','Aggregate expenditure','{0} = {1} + {2} + {3} + {4}',[['AE','Aggregate expenditure','Total desired spending at each level of income.'],['C','Consumption','Rises with income.'],['I','Investment','Autonomous in the simple model; falls when interest rates rise.'],Gv,['NX','Net exports','X − IM.']]],
+ ['ae','Macro equilibrium','{0} = {1}',[['Y','Actual national income','What’s produced.'],['AE','Desired aggregate expenditure','What people want to buy. If AE > Y, inventories fall and output rises.']]],
+ ['ae','Marginal propensity to spend','{0} = {1}(1 − {2}) − {3}',[['z','Marginal propensity to spend','Share of each extra dollar of income spent on domestic output. Slope of AE.'],['MPC','Marginal propensity to consume','Out of disposable income.'],['t','Net tax rate','Takes a slice of every extra dollar.'],['m','Marginal propensity to import','Spending that leaks abroad.']]],
+ ['ae','Simple multiplier','{0} = {1} ÷ {2} = 1 ÷ (1 − {3})',[['Multiplier','Simple multiplier','How much equilibrium income changes per $1 change in autonomous spending.'],['ΔY','Change in equilibrium income','The total effect.'],['ΔA','Change in autonomous spending','The first push: I, G, X or autonomous C.'],['z','Marginal propensity to spend','Bigger z → bigger multiplier.']]],
+ ['ae','Output gap','{0} = {1} − {2}',[['Gap','Output gap','Positive = inflationary gap. Negative = recessionary gap.'],['Y','Actual real GDP','What the economy is producing now.'],['Y*','Potential output','Output with unemployment at the NAIRU.']]],
+ ['ae','National saving','{0} = {1} + ({2} − {3})',[['NS','National saving','Funds available for investment.'],['S<sub>p</sub>','Private saving','Household and business saving.'],['T','Net tax revenue','T − G is public (government) saving.'],Gv]],
+ ['ae','Labour productivity','{0} = {1} ÷ {2}',[['Productivity','Labour productivity','Output per unit of labour.'],['Real GDP','Real GDP','Total output.'],['Hours','Hours worked','Or the number of workers.']]],
+ ];
+ root.innerHTML=`<div class="fc-top"><div class="bar fc-g" role="group" aria-label="Topic">${Object.keys(CH).map(k=>`<button type="button" class="b sm" data-g="${k}" aria-pressed="${k==='all'}">${CH[k]}</button>`).join('')}</div><button type="button" class="b sm fc-sh">Shuffle</button></div>
+<div class="fc-vp" aria-roledescription="carousel" aria-label="Equation flashcards"><div class="fc-tr"></div></div>
+<div class="fc-nav"><button type="button" class="b fc-pv" aria-label="Previous card">‹ Prev</button><div class="fc-pg"><output class="fc-n" aria-live="polite"></output><span class="fc-bar"><i></i></span></div><button type="button" class="b fc-nx" aria-label="Next card">Next ›</button></div>`;
+ const vp=$('.fc-vp',root),tr=$('.fc-tr',root),out=$('.fc-n',root),pb=$('.fc-bar i',root);
+ let deck=D.slice(),i=0,slides=[];
+ const slide=(c,k)=>{
+  const[g,name,eq,vs]=c;
+  const e=eq.replace(/\{(\d)\}/g,(m,n)=>`<var data-i="${n}">${vs[n][0]}</var>`);
+  return`<div class="fc-s" role="group" aria-roledescription="slide" aria-label="${k+1} of ${deck.length}"><div class="fc-c">
+<div class="fc-h"><span class="fc-tag">${GN[g]}</span><button type="button" class="b sm fc-all">Flip all</button></div>
+<p class="fc-lb">Name <span>· hover or tap to reveal</span></p>
+<button type="button" class="fc-nm" title="Hover or tap to reveal"><span>${name}</span></button>
+<div class="fc-eq">${e}</div>
+<p class="fc-lb">Variables <span>· tap to flip</span></p>
+<div class="fc-vs">${vs.map((v,n)=>`<button type="button" class="fv" data-i="${n}" aria-pressed="false"><span class="fv-i"><span class="fv-f">${v[0]}</span><span class="fv-b"><b>${v[1]}</b>${v[2]}</span></span></button>`).join('')}</div>
+</div></div>`;
+ };
+ const ro=new ResizeObserver(()=>{if(slides[i])vp.style.height=slides[i].offsetHeight+'px'});
+ function fresh(s){if(!s)return;$$('.fv',s).forEach(f=>f.setAttribute('aria-pressed','false'));$('.fc-nm',s).classList.remove('on');$('.fc-all',s).textContent='Flip all'}
+ function go(n,instant){
+  if(!deck.length)return;
+  const prev=slides[i];i=(n+deck.length)%deck.length;
+  if(prev&&prev!==slides[i])setTimeout(()=>fresh(prev),350);
+  tr.classList.toggle('now',!!instant);
+  tr.style.transform=`translateX(${-100*i}%)`;
+  slides.forEach((s,k)=>{const on=k===i;s.inert=!on;s.setAttribute('aria-hidden',String(!on))});
+  out.textContent=`${i+1} / ${deck.length}`;pb.style.width=((i+1)/deck.length*100)+'%';
+  ro.disconnect();ro.observe(slides[i]);vp.style.height=slides[i].offsetHeight+'px';
+ }
+ function render(){tr.innerHTML=deck.map(slide).join('');slides=$$('.fc-s',tr);i=0;go(0,true)}
+ render();
+ $('.fc-pv',root).onclick=()=>go(i-1);$('.fc-nx',root).onclick=()=>go(i+1);
+ $('.fc-sh',root).onclick=()=>{for(let k=deck.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[deck[k],deck[j]]=[deck[j],deck[k]]}render()};
+ $('.fc-g',root).onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('.fc-g button',root).forEach(o=>o.setAttribute('aria-pressed',String(o===b)));const g=b.dataset.g;deck=D.filter(c=>g==='all'||c[0]===g);render()};
+ tr.addEventListener('click',e=>{
+  const f=e.target.closest('.fv'),nm=e.target.closest('.fc-nm'),all=e.target.closest('.fc-all');
+  if(f)f.setAttribute('aria-pressed',String(f.getAttribute('aria-pressed')!=='true'));
+  else if(nm)nm.classList.toggle('on');
+  else if(all){const s=all.closest('.fc-s'),fs=$$('.fv',s),flip=fs.some(x=>x.getAttribute('aria-pressed')!=='true');fs.forEach(x=>x.setAttribute('aria-pressed',String(flip)));all.textContent=flip?'Unflip all':'Flip all'}
+ });
+ const hi=(e,on)=>{const f=e.target.closest&&e.target.closest('.fv');if(!f)return;$$(`.fc-eq var[data-i="${f.dataset.i}"]`,f.closest('.fc-s')).forEach(x=>x.classList.toggle('hi',on))};
+ tr.addEventListener('pointerover',e=>hi(e,true));tr.addEventListener('pointerout',e=>hi(e,false));
+ tr.addEventListener('focusin',e=>hi(e,true));tr.addEventListener('focusout',e=>hi(e,false));
+ root.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(i+(e.key==='ArrowRight'?1:-1));const b=$('.fc-nm',slides[i]);if(root.contains(document.activeElement)&&document.activeElement.closest('.fc-s'))b.focus({preventScroll:true})}});
+ vp.addEventListener('scroll',()=>{if(vp.scrollLeft)vp.scrollLeft=0});
+ let sx=null,sy=0,swiped=false;
+ vp.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;sx=e.clientX;sy=e.clientY;swiped=false});
+ vp.addEventListener('pointercancel',()=>{sx=null});
+ vp.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4){swiped=true;go(i+(dx<0?1:-1))}});
+ vp.addEventListener('click',e=>{if(swiped){e.stopPropagation();e.preventDefault();swiped=false}},true);
+}
 /* ---------- page tabs & past exams ---------- */
 let tabGo=()=>{};
 function tabFor(el){const t=el&&el.closest('[data-tab]');if(t&&t.hidden)tabGo(t.dataset.tab,true)}
@@ -1183,7 +1291,7 @@ function marker(){
 
 /* ---------- boot ---------- */
 let adSet=()=>{},caLoad=()=>{},fxGo=()=>{};
-[()=>sd('sdh'),()=>sd('sd'),ppb,cflow,sorter,slope,mc,bond,mm,()=>{adSet=adas()},ib,lm,dt,bf,cr,sc,()=>{caLoad=ca()},()=>{fxGo=fxw()},bop,ppp,exams,acrF,marker].forEach(f=>{try{f()}catch(e){console.error(e)}});
+[()=>sd('sdh'),()=>sd('sd'),ppb,cflow,sorter,slope,mc,bond,mm,()=>{adSet=adas()},ib,lm,dt,bf,cr,sc,()=>{caLoad=ca()},()=>{fxGo=fxw()},bop,ppp,cards,exams,acrF,marker].forEach(f=>{try{f()}catch(e){console.error(e)}});
 $$('[data-go-ad]').forEach(b=>b.onclick=()=>{adSet(b.dataset.goAd);$('#ad').scrollIntoView({block:'center'})});
 $$('[data-ca]').forEach(b=>b.onclick=()=>{caLoad(b.dataset.ca);$('#ca-o').scrollIntoView({block:'center'})});
 $$('[data-fx]').forEach(b=>b.onclick=()=>fxGo(b.dataset.fx));

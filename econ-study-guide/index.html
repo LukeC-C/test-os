@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Econ modules study guide</title>
-<meta name="claude:search" content="An interactive study guide for an introductory economics course, covering scarcity and the PPB, money and banking, interest rates, inflation, unemployment, government debt, supply and demand, comparative advantage, exchange rates and the balance of payments. Readers drag and slide live graphs, tap dotted terms for plain-English definitions, reveal practice answers, take three past final exams (Fall 2023, 2024 and 2025) with hidden answers and a score on submit, look up acronyms in a bank, draw on the page with a freehand marker, and highlight text with notes attached. Near-black pages with sky-blue and pink curves, like an illustrated textbook or revision notes.">
+<meta name="claude:search" content="An interactive study guide for an introductory economics course, covering scarcity and the PPB, money and banking, interest rates, inflation, unemployment, government debt, supply and demand, comparative advantage, exchange rates and the balance of payments. Readers drag and slide live graphs, tap dotted terms for plain-English definitions, reveal practice answers, take three past final exams (Fall 2023, 2024 and 2025) with hidden answers and a score on submit, drill every equation with flip-card flashcards, look up acronyms in a bank, draw on the page with a freehand marker, and highlight text with notes attached. Near-black pages with sky-blue and pink curves, like an illustrated textbook or revision notes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -259,6 +259,47 @@ html{scroll-padding-top:76px}
 .xend output{color:var(--mut);font-size:15px}
 @media print{.tabs,.xbar{display:none}}
 
+/* equation flashcards */
+.fc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.fc-g{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}
+.fc-g .b,.fc-sh{flex:none}
+@media(max-width:700px){.fc-g{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:20px}}
+.fc-vp{overflow:hidden;overflow:clip;touch-action:pan-y;transition:height .3s;border-radius:16px}
+.fc-tr{display:flex;align-items:flex-start;transition:transform .4s cubic-bezier(.3,.7,.2,1)}
+.fc-tr.now{transition:none}
+.fc-s{flex:0 0 100%;padding:2px}
+.fc-c{background:var(--p);border:1px solid var(--ln);border-radius:16px;padding:clamp(16px,3vw,28px)}
+.fc-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.fc-tag{color:var(--pink);font-size:13.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.fc-lb{margin:0 0 4px;color:var(--mut);font-size:13.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.fc-lb span{font-weight:400;letter-spacing:0;text-transform:none}
+.fc-nm{display:block;max-width:100%;background:none;border:0;padding:2px 0 6px;font:inherit;font-size:clamp(24px,3.2vw,32px);font-weight:400;line-height:1.2;color:#fff;cursor:help;text-align:left}
+.fc-nm span{display:inline-block;filter:blur(10px);opacity:.85;transition:filter .25s,opacity .25s;user-select:none;-webkit-user-select:none}
+.fc-nm.on span{filter:none;opacity:1;user-select:auto;-webkit-user-select:auto}
+.fc-nm:focus-visible span{filter:none;opacity:1}
+@media(hover:hover){.fc-nm:hover span{filter:none;opacity:1}}
+.fc-eq{margin:14px 0 22px;padding:18px 20px;background:var(--deep);border-radius:12px;font-size:clamp(22px,4.2vw,34px);font-weight:500;color:#fff;line-height:1.35;overflow-wrap:anywhere}
+.fc-eq var{font-style:normal;color:var(--sky);border-radius:5px;padding:0 2px;transition:background .15s,color .15s}
+.fc-eq var.hi{background:var(--sky);color:var(--bg)}
+.fc-eq sup var{padding:0}
+.fc-vs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+@media(max-width:560px){.fc-vs{grid-template-columns:repeat(2,minmax(0,1fr))}.fv-b{padding:12px;font-size:14px}.fv-b b{font-size:14.5px}}
+.fv{display:grid;width:100%;padding:0;margin:0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;perspective:900px;border-radius:12px}
+.fv-i{display:grid;height:100%;min-height:118px;transition:transform .5s;transform-style:preserve-3d}
+.fv[aria-pressed=true] .fv-i{transform:rotateY(180deg)}
+.fv-f,.fv-b{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;padding:14px 16px;border-radius:12px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.fv-f{align-items:center;text-align:center;background:var(--p2);border:1px solid var(--ln);font-size:clamp(22px,3vw,30px);font-weight:600;color:#fff;line-height:1.15;overflow-wrap:anywhere}
+.fv:hover .fv-f{border-color:var(--sky)}
+.fv-b{transform:rotateY(180deg);background:var(--deep);border:1px solid var(--sky);font-size:14.5px;line-height:1.45;color:var(--ink)}
+.fv-b b{display:block;color:var(--sky);font-size:15.5px;margin-bottom:4px}
+.fc-nav{display:flex;align-items:center;gap:12px;margin-top:14px}
+.fc-nav .b{flex:none}
+.fc-pg{flex:1;display:grid;gap:6px;justify-items:center}
+.fc-n{color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
+.fc-bar{display:block;width:100%;max-width:320px;height:4px;background:var(--p2);border-radius:2px;overflow:hidden}
+.fc-bar i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+@media (prefers-reduced-motion:reduce){.fc-tr,.fv-i,.fc-vp,.fc-nm span{transition:none}}
+
 /* marker, highlighter & notes */
 mark.hl{color:#0a0f16;border-radius:3px;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
 mark.hl[data-c=y]{background:#ffe066}mark.hl[data-c=g]{background:#93eba9}mark.hl[data-c=p]{background:#ffa3c4}mark.hl[data-c=b]{background:#a6dcff}mark.hl[data-c=o]{background:#ffbf7a}mark.hl[data-c=r]{background:#ff6b6b}mark.hl[data-c=v]{background:#c9a2ff}mark.hl[data-c=w]{background:#ffffff}
@@ -314,11 +355,11 @@ body.mk-on article.ch ::selection,body.mk-on section.exam ::selection{background
 </style>
 </head>
 <body>
-<nav class="tabs" id="tabs" aria-label="Pages"><a href="#guide" data-t="guide" aria-current="page"><span class="tl">Study guide</span><span class="tsh">Guide</span></a><a href="#exam-f23" data-t="f23"><span class="tl">Final · </span>F23</a><a href="#exam-f24" data-t="f24"><span class="tl">Final · </span>F24</a><a href="#exam-f25" data-t="f25"><span class="tl">Final · </span>F25</a></nav>
+<nav class="tabs" id="tabs" aria-label="Pages"><a href="#guide" data-t="guide" aria-current="page"><span class="tl">Study guide</span><span class="tsh">Guide</span></a><a href="#exam-f23" data-t="f23"><span class="tl">Final ·&nbsp;</span>F23</a><a href="#exam-f24" data-t="f24"><span class="tl">Final ·&nbsp;</span>F24</a><a href="#exam-f25" data-t="f25"><span class="tl">Final ·&nbsp;</span>F25</a></nav>
 <header class="hero band" data-tab="guide"><div class="wrap hg">
 <div>
 <h1>Econ study guide</h1>
-<p class="lede">Your notes for Modules 1, 6, 7, 8 and 9, cut down to what matters and said plainly. Dotted words explain themselves on hover or tap. Graphs move: drag, slide and step through them. The tabs up top hold three past finals to try, and the acronym bank sits at the bottom.</p>
+<p class="lede">Your notes for Modules 1, 6, 7, 8 and 9, cut down to what matters and said plainly. Dotted words explain themselves on hover or tap. Graphs move: drag, slide and step through them. The tabs up top hold three past finals to try. Equation flashcards and the acronym bank sit at the bottom.</p>
 <ol class="mlist">
 <li><a href="#m1"><b>Module 1</b><span>Scarcity, the PPB, markets, positive vs normative</span><em>Ch 1–2</em></a></li>
 <li><a href="#m6"><b>Module 6</b><span>Money, banks, bonds and interest rates</span><em>Ch 11–12</em></a></li>
@@ -343,7 +384,7 @@ body.mk-on article.ch ::selection,body.mk-on section.exam ::selection{background
 <a class="m" href="#m7">Module 7</a><a href="#ch14">Ch 14</a><a href="#ch15">Ch 15</a><a href="#ch16">Ch 16</a>
 <a class="m" href="#m8">Module 8</a><a href="#ch3">Ch 3</a><a href="#ch17">Ch 17</a>
 <a class="m" href="#m9">Module 9</a><a href="#ch19">Ch 19</a>
-<a class="m" href="#acr">Acronyms</a>
+<a class="m" href="#eqs">Flashcards</a><a class="m" href="#acr">Acronyms</a>
 </nav>
 <main data-tab="guide">
 <section id="m1">
@@ -1294,6 +1335,15 @@ body.mk-on article.ch ::selection,body.mk-on section.exam ::selection{background
 
 <aside class="skip"><h5>Skipped terms that could be on the test <span class="ex">· hover or tap for a quick definition</span></h5><p class="chips"><span>nominal vs. real exchange rate</span><span>foreign-exchange reserves</span><span>balance of trade</span><span>currency union</span><span>dollarization</span><span>speculative capital flows</span></p></aside>
 </article>
+</div></div>
+</section>
+<section id="eqs">
+<div class="mh band"><div class="wrap">
+<h2>Equation flashcards</h2>
+<p class="sum">Every equation from the guide and the past finals, one card at a time. The name is blurred: hover (or tap) it to check yourself. Tap a variable to flip it for its name and meaning. Swipe or use the arrow keys to move.</p>
+</div></div>
+<div class="band"><div class="wrap">
+<div class="fc nx" id="fc"></div>
 </div></div>
 </section>
 <section id="acr">
