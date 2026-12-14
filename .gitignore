@@ -8,3 +8,4 @@ prototype/src/config/local.json
 prototype/smoke-out/
 shell/dist/
 shell/node_modules/
+shell/test-results/
