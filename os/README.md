@@ -19,7 +19,13 @@ Two configurations:
    & "C:\Program Files (x86)\VMware\VMware Workstation\vmware-vdiskmanager.exe" -c -s 100GB -a lsilogic -t 0 workspace-os.vmdk
    ```
 
-   (The `&` runs a quoted program path in PowerShell; in Command Prompt, leave it out.)
+   (The `&` runs a quoted program path in PowerShell; in Command Prompt, leave it out.) Newer VMware versions install to `C:\Program Files\VMware\VMware Workstation` instead; this finds the tool either way:
+
+   ```
+   $vdm = (Get-ChildItem "C:\Program Files*\VMware" -Recurse -Filter vmware-vdiskmanager.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName; & $vdm -c -s 100GB -a lsilogic -t 0 workspace-os.vmdk
+   ```
+
+   No tool found? Make it in VMware after step 5: **VM > Settings**, remove the Hard Disk, then **Add > Hard Disk > NVMe > Create a new virtual disk**, 100 GB, not preallocated, single file, named `workspace-os.vmdk`.
 
    (`-t 0` makes it growable: it only uses the space it needs.)
 5. In VMware: **File > Open**, pick `workspace-os.vmx`.
