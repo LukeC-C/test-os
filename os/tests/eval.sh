@@ -54,11 +54,16 @@ checkApply wos-riskcheck systemd.tmpfiles.rules 'rules: builtins.elem "Z /home/w
 checkApply wos-vm systemd.tmpfiles.rules 'rules: builtins.elem "Z /home/wos/workspace-os - wos users - -" rules' true
 check wos-riskcheck services.displayManager.sddm.wayland.enable true
 check wos-riskcheck virtualisation.vmware.guest.enable true
-# VMware's user agent (clipboard both ways) runs in the Wayland session through Xwayland.
-check wos-riskcheck 'security.wrappers."vmware-user-suid-wrapper".setuid' true
-checkContains wos-riskcheck systemd.user.services.vmware-user.serviceConfig.ExecStart vmware-user-suid-wrapper
-check wos-riskcheck systemd.user.services.vmware-user.wantedBy '["graphical-session.target"]'
-check wos-riskcheck systemd.user.services.vmware-user.environment.GDK_BACKEND '"x11"'
+# Clipboard both ways (§6.5): open-vm-tools carries clipway's Wayland backend, and one agent runs in the
+# Wayland session with only its clipboard plugin. The stock agent (Xwayland, every plugin) stays off.
+checkApply wos-riskcheck virtualisation.vmware.guest.package 'p: map baseNameOf p.patches' '["open-vm-tools-wayland-clipboard.patch"]'
+checkContains wos-riskcheck systemd.user.services.wos-clipboard.serviceConfig.ExecStart 'vmtoolsd -n vmusr --plugin-path'
+check wos-riskcheck systemd.user.services.wos-clipboard.wantedBy '["graphical-session.target"]'
+check wos-riskcheck systemd.user.services.wos-clipboard.unitConfig.ConditionEnvironment '"WAYLAND_DISPLAY"'
+check wos-riskcheck systemd.user.services.wos-clipboard.serviceConfig.UnsetEnvironment '"DISPLAY"'
+checkApply wos-riskcheck systemd.user.services.wos-clipboard.path 'ps: builtins.any (p: (p.pname or "") == "wl-clipboard") ps' true
+checkApply wos-riskcheck systemd.user.services 's: s ? vmware-user' false
+checkContains wos-riskcheck 'environment.etc."xdg/autostart/vmware-user.desktop".text' 'Hidden=true'
 # The shared folder is mounted by running vmhgfs-fuse directly: there's no mount.fuse helper for an fstab entry.
 checkContains wos-riskcheck systemd.services.wos-windows-share.serviceConfig.ExecStart 'vmhgfs-fuse .host:/Windows /home/wos/Windows'
 check wos-riskcheck systemd.services.wos-windows-share.wantedBy '["multi-user.target"]'
