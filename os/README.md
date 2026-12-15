@@ -13,11 +13,13 @@ Two configurations:
    - [`vmware/workspace-os.vmx`](vmware/workspace-os.vmx);
    - the ISO, renamed to `nixos-minimal.iso`.
 3. Edit `workspace-os.vmx` in Notepad: set `sharedFolder0.hostPath` to your Windows user folder (replace `YOUR_NAME`).
-4. Create the 100 GB disk. In a terminal in that folder:
+4. Create the 100 GB disk. In PowerShell in that folder:
 
    ```
-   "C:\Program Files (x86)\VMware\VMware Workstation\vmware-vdiskmanager.exe" -c -s 100GB -a lsilogic -t 0 workspace-os.vmdk
+   & "C:\Program Files (x86)\VMware\VMware Workstation\vmware-vdiskmanager.exe" -c -s 100GB -a lsilogic -t 0 workspace-os.vmdk
    ```
+
+   (The `&` runs a quoted program path in PowerShell; in Command Prompt, leave it out.)
 
    (`-t 0` makes it growable: it only uses the space it needs.)
 5. In VMware: **File > Open**, pick `workspace-os.vmx`.
