@@ -12,6 +12,9 @@
     uid = 1000;
     extraGroups = [ "wheel" "video" "audio" "networkmanager" ];
   };
+  # The installer clones the repo as root; if it stopped before handing it over (or a sudo command made
+  # files there), git refuses to pull as wos. Give it back to wos at every boot.
+  systemd.tmpfiles.rules = [ "Z /home/wos/workspace-os - wos users - -" ];
 
   networking.networkmanager.enable = true;
 

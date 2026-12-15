@@ -49,6 +49,9 @@ checkApply() {
 
 check wos-riskcheck services.displayManager.autoLogin.user '"wos"'
 check wos-riskcheck services.desktopManager.plasma6.enable true
+# The repo stays the wos user's at every boot, so git pull and wos-update work without sudo.
+checkApply wos-riskcheck systemd.tmpfiles.rules 'rules: builtins.elem "Z /home/wos/workspace-os - wos users - -" rules' true
+checkApply wos-vm systemd.tmpfiles.rules 'rules: builtins.elem "Z /home/wos/workspace-os - wos users - -" rules' true
 check wos-riskcheck services.displayManager.sddm.wayland.enable true
 check wos-riskcheck virtualisation.vmware.guest.enable true
 # VMware's user agent (clipboard both ways) runs in the Wayland session through Xwayland.
@@ -82,6 +85,7 @@ checkContains wos-vm 'environment.etc."xdg/kdeglobals".text' 'LookAndFeelPackage
 sc='environment.etc."xdg/plasma-workspace/env/wos-shortcuts.sh".text'
 checkContains wos-vm "$sc" '--group org.kde.krunner.desktop --key _launch none'
 checkContains wos-vm "$sc" '--group org.kde.kscreen.desktop --key ShowOSD none'
+# shellcheck disable=SC2016 # the literal $(printf ...) text the script must contain
 checkContains wos-vm "$sc" '--group ksmserver --key "Lock Session" "$(printf '"'"'none,'
 checkContains wos-vm "$sc" '--group org.kde.konsole.desktop --key _launch Ctrl+Alt+T'
 
