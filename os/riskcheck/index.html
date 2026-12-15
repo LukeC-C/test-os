@@ -55,6 +55,7 @@
 
 <section><h2>7. Sign-in</h2>
   <button data-url="https://accounts.google.com">Google</button>
+  <button data-url="https://accounts.google.com" data-as="firefox">Google (as Firefox)</button>
   <button data-url="https://login.microsoftonline.com">Microsoft</button>
   <input id="url" placeholder="https://… (any other sign-in page)">
   <button id="openUrl">Open</button>
@@ -156,7 +157,7 @@ $('gpuDetails').onclick = () => ipcRenderer.invoke('gpuDetails');
 
 // 7. Sign-in
 document.querySelectorAll('button[data-url]').forEach((b) => {
-  b.onclick = () => { ipcRenderer.invoke('signin', b.dataset.url); set(7, `opened ${b.textContent}`); };
+  b.onclick = () => { ipcRenderer.invoke('signin', b.dataset.url, b.dataset.as); set(7, `opened ${b.textContent}`); };
 });
 $('openUrl').onclick = () => {
   const url = $('url').value.trim();

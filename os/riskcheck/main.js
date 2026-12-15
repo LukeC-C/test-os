@@ -11,6 +11,10 @@ function chromeUserAgent(ua) {
     .replace(/\(KHTML, like Gecko\) .*?Chrome\//, '(KHTML, like Gecko) Chrome/');
 }
 
+// Google refuses sign-in from embedded Chromium even with a Chrome user agent; the second Google
+// button tries presenting as Firefox, which many desktop web-app shells do for Google accounts.
+const FIREFOX_UA = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0';
+
 // Chromium drew in software on VMware's SVGA3D driver (first risk check); its GPU blocklist is the
 // usual reason. "GPU details" opens chrome://gpu to show what's left if this isn't enough.
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
@@ -46,10 +50,10 @@ ipcMain.handle('gpuDetails', () => {
   return true;
 });
 
-ipcMain.handle('signin', (_e, url) => {
-  const partition = 'persist:riskcheck';
+ipcMain.handle('signin', (_e, url, as) => {
+  const partition = as === 'firefox' ? 'persist:riskcheck-firefox' : 'persist:riskcheck';
   const ses = session.fromPartition(partition);
-  ses.setUserAgent(chromeUserAgent(ses.getUserAgent()));
+  ses.setUserAgent(as === 'firefox' ? FIREFOX_UA : chromeUserAgent(ses.getUserAgent()));
   const win = new BrowserWindow({
     width: 1000,
     height: 800,
