@@ -1,4 +1,5 @@
-// A local HTTP server for e2e pages. /a sets a persistent cookie; any other path is a plain page.
+// A local HTTP server for e2e pages. /a sets a persistent cookie, /redirect?to=URL answers 302 to URL;
+// any other path is a plain page.
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 
@@ -12,6 +13,11 @@ const page = (title: string, body = '') => `<!doctype html><title>${title}</titl
 export async function startFixture(): Promise<Fixture> {
   const server = http.createServer((req, res) => {
     const path = (req.url ?? '/').split('?')[0];
+    if (path === '/redirect') {
+      const to = new URL(req.url ?? '/', 'http://x').searchParams.get('to') ?? '/';
+      res.writeHead(302, { location: to });
+      return void res.end();
+    }
     const headers: Record<string, string> = { 'content-type': 'text/html; charset=utf-8' };
     if (path === '/a') headers['set-cookie'] = 'k=1; Max-Age=86400; Path=/';
     if (path === '/file.txt') {

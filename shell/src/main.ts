@@ -123,6 +123,7 @@ function createShell(): void {
       if (e.kind === 'down' && e.token === 'Super') ui.webContents.focus();
     },
     winHeld: () => winHeld,
+    openInChrome: (ws, url) => void openInChrome(ws, url),
     // Tests drive the sleep check themselves (__wos.views.tick), with their own clock.
     ...(process.env.WOS_TEST === '1' ? { every: () => {} } : {}),
   });
@@ -141,6 +142,9 @@ function createShell(): void {
   ipcMain.on('wos:views:freeze', fromUi((on: boolean) => void views.freeze(on)));
   ipcMain.on('wos:system:setSleepAfterMin', fromUi((min: number) => {
     if (Number.isInteger(min) && min >= 1) views.setSleepAfter(min * 60_000);
+  }));
+  ipcMain.on('wos:system:setChromeOnly', fromUi((hosts: string[]) => {
+    if (Array.isArray(hosts) && hosts.length <= 200 && hosts.every((h) => typeof h === 'string' && h.length <= 253)) views.setChromeOnly(hosts);
   }));
   ipcMain.on('wos:permissions:answer', fromUi((id: number, allow: boolean) => policies.answer(id, allow === true)));
   ipcMain.on('wos:permissions:forget', fromUi((ws: WorkspaceId, origin: string, permission: Permission) => {

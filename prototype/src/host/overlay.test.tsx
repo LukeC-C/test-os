@@ -213,6 +213,13 @@ describe('with a host', () => {
     expect(bridge.calls['system.setSleepAfterMin']).toEqual([[3]]);
   });
 
+  it('sends the Chrome-only hosts to the shell', () => {
+    const raw = defaultRaw();
+    useConfigStore.getState().applyRaw({ ...raw, system: { ...(raw.system as object), chromeOnly: ['login.example.test'] } });
+    render(<App />);
+    expect(bridge.calls['system.setChromeOnly']).toEqual([[['login.example.test']]]);
+  });
+
   it("keeps up with views whose pane isn't on screen", () => {
     render(<App />);
     const state = { id: 'school:browser:t1', url: 'https://bg.test/', title: 'Background', favicon: null, loading: false, canGoBack: false, canGoForward: false };

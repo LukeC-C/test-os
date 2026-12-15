@@ -20,6 +20,9 @@ export default function App() {
   useEffect(() => getHost()?.system.setUiScale(uiScale), [uiScale]);
   const sleepAfterMin = useConfigStore((s) => s.config.system.sleepAfterMin);
   useEffect(() => getHost()?.system.setSleepAfterMin(sleepAfterMin), [sleepAfterMin]);
+  // Services that refuse sign-in in panes open in the Workspace's Chrome (design §7.2).
+  const chromeOnly = useConfigStore((s) => s.config.system.chromeOnly);
+  useEffect(() => getHost()?.system.setChromeOnly(chromeOnly), [chromeOnly]);
   // Titles, last pages and sleep follow every view, also those whose pane isn't on screen.
   useEffect(() => getHost()?.views.onEvent((e) => e.type === 'state' && useWebStore.getState().applyState(e.state)), []);
   // Locks reach native apps: the shell hides the windows of locked Workspaces (design §6.8).

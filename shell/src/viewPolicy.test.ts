@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chromeUserAgent, isShellUrl, newWindowAction, paneKey, partitionFor, viewIdFor } from './viewPolicy';
+import { chromeOnlyHost, chromeUserAgent, isShellUrl, newWindowAction, paneKey, partitionFor, viewIdFor } from './viewPolicy';
 
 describe('viewPolicy', () => {
   it('gives each Workspace its own persistent session', () => {
@@ -25,6 +25,34 @@ describe('viewPolicy', () => {
     expect(isShellUrl('app://shell/index.html')).toBe(true);
     expect(isShellUrl('APP://shell/')).toBe(true);
     expect(isShellUrl('https://example.com/app://shell')).toBe(false);
+  });
+});
+
+describe('chromeOnlyHost', () => {
+  const list = ['accounts.google.com'];
+
+  it('matches a listed host and its subdomains, in any case', () => {
+    expect(chromeOnlyHost('https://accounts.google.com/v3/signin?continue=x', list)).toBe(true);
+    expect(chromeOnlyHost('https://ACCOUNTS.google.com/', list)).toBe(true);
+    expect(chromeOnlyHost('https://eu.accounts.google.com/', list)).toBe(true);
+    expect(chromeOnlyHost('http://accounts.google.com:8080/', list)).toBe(true);
+  });
+
+  it('leaves other hosts, look-alikes and non-web URLs alone', () => {
+    expect(chromeOnlyHost('https://mail.google.com/', list)).toBe(false);
+    expect(chromeOnlyHost('https://notaccounts.google.com/', list)).toBe(false);
+    expect(chromeOnlyHost('https://accounts.google.com.evil.test/', list)).toBe(false);
+    expect(chromeOnlyHost('https://evil.test/?u=accounts.google.com', list)).toBe(false);
+    expect(chromeOnlyHost('about:blank', list)).toBe(false);
+    expect(chromeOnlyHost('file:///accounts.google.com', list)).toBe(false);
+    expect(chromeOnlyHost('not a url', list)).toBe(false);
+  });
+
+  it('takes entries written with a leading dot or *., and ignores blank ones', () => {
+    expect(chromeOnlyHost('https://login.example.test/', ['*.example.test'])).toBe(true);
+    expect(chromeOnlyHost('https://example.test/', ['.example.test'])).toBe(true);
+    expect(chromeOnlyHost('https://example.test/', ['', '  '])).toBe(false);
+    expect(chromeOnlyHost('https://example.test/', [])).toBe(false);
   });
 });
 

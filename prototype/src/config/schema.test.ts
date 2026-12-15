@@ -15,6 +15,17 @@ it('accepts the default config', () => {
   }
 });
 
+it('sends Google sign-in to Chrome by default, since Google refuses it in panes (risk check #7)', () => {
+  const r = parseConfig(defaultRaw());
+  expect(r.ok && r.config.system.chromeOnly).toEqual(['accounts.google.com']);
+});
+
+it('rejects a Chrome-only entry that is not a host name', () => {
+  const raw = defaultRaw();
+  (raw.system as any).chromeOnly = ['https://accounts.google.com/'];
+  expect(parseConfig(raw).ok).toBe(false);
+});
+
 it('rejects a bubble over 8 words', () => {
   const raw = defaultRaw();
   (raw.workspaces[0] as any).agents[0].mock.bubbles = ['one two three four five six seven eight nine'];

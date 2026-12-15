@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { startFixture, type Fixture } from './fixtures/server';
-import { launchShell, openSeeded, tempHome, until, type Shell } from './launch';
+import { inView, launchShell, openSeeded, tempHome, until, type Shell } from './launch';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -57,15 +57,16 @@ const logOf = (file: string) => async () => {
   }
 };
 
-async function start(): Promise<{ s: Shell; bin: ReturnType<typeof stubBin>; runtime: string }> {
+async function start(opts: { url?: string; system?: object } = {}): Promise<{ s: Shell; bin: ReturnType<typeof stubBin>; runtime: string }> {
   const home = tempHome();
   const data = path.join(home, '.local/share');
   write(path.join(data, 'applications/vlc.desktop'), '[Desktop Entry]\nType=Application\nName=VLC media player\nIcon=vlc\nExec=vlc %U\n');
   write(path.join(data, 'applications/org.kde.konsole.desktop'), '[Desktop Entry]\nType=Application\nName=Konsole\nExec=konsole\n');
   write(path.join(data, 'icons/hicolor/64x64/apps/vlc.png'), PNG);
   const local = {
+    ...(opts.system ? { system: opts.system } : {}),
     workspaces: {
-      school: { layout: { children: [{ id: 'main', children: [{ id: 'work', children: [{ id: 'browser', url: `${fx.url}/a` }] }] }] } },
+      school: { layout: { children: [{ id: 'main', children: [{ id: 'work', children: [{ id: 'browser', url: opts.url ?? `${fx.url}/a` }] }] }] } },
     },
   };
   writeFileSync(path.join(home, '.config', 'workspace-os', 'local.json'), JSON.stringify(local));
@@ -149,6 +150,28 @@ it("Open in Chrome runs Chrome in the Workspace's own profile and window class",
   expect(line.trim()).toBe(
     `--ozone-platform=x11 --class=wos-chrome-school --user-data-dir=${s.home}/.local/share/workspace-os/chrome/school ${fx.url}/a`,
   );
+});
+
+// Risk check #7 (design §7.2): a service that refuses sign-in in panes opens in the Workspace's Chrome.
+it("a pane sent to a Chrome-only host opens it in the Workspace's Chrome instead, by redirect or pop-up", async () => {
+  const signin = `${fx.url.replace('127.0.0.1', 'localhost')}/signin`;
+  const chromeLine = (url: string) => `--ozone-platform=x11 --class=wos-chrome-school --user-data-dir=${shell!.home}/.local/share/workspace-os/chrome/school ${url}`;
+  const { s, bin } = await start({ system: { chromeOnly: ['localhost'] }, url: `${fx.url}/redirect?to=${encodeURIComponent(signin)}` });
+  shell = s;
+  await openSeeded(s, 'school', ['school']);
+  const first = await until(logOf(bin.chrome), (l) => l.length > 0, 'chrome after redirect');
+  expect(first).toBe(`${chromeLine(signin)}\n`);
+  const paneUrl = (): Promise<string> => s.app.evaluate(() => (globalThis as Any).__wos.views.contentsOf('school:browser:t1')?.getURL() ?? '');
+  expect(await paneUrl()).not.toContain('localhost');
+
+  await s.app.evaluate((_e: Any, url: string) => (globalThis as Any).__wos.views.contentsOf('school:browser:t1').loadURL(url), `${fx.url}/b`);
+  await until(paneUrl, (u) => u.endsWith('/b'), 'pane on /b');
+  await inView(s, 'school:browser:t1', `window.open(${JSON.stringify(`${signin}?popup=1`)}, 'x', 'width=400,height=500'); 1`);
+  const both = await until(logOf(bin.chrome), (l) => l.split('\n').length > 2, 'chrome after pop-up');
+  expect(both).toBe(`${chromeLine(signin)}\n${chromeLine(`${signin}?popup=1`)}\n`);
+  const popups = await s.app.evaluate(({ BrowserWindow }: Any) => BrowserWindow.getAllWindows().filter((w: Any) => w.webContents.getURL().includes('signin')).length);
+  expect(popups).toBe(0);
+  expect(await paneUrl()).toMatch(/\/b$/);
 });
 
 it("a running lock hides other Workspaces' apps through KWin, and they won't launch", async () => {

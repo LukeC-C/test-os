@@ -7,7 +7,7 @@ import { contextMenuItems } from './contextMenu';
 import { scaleRect } from './overlay';
 import { isCapturing, setCapturing } from './permissions';
 import { pickSleepers, type ViewInfo as SleepInfo } from './sleep';
-import { chromeUserAgent, isShellUrl, matchesPrefix, newWindowAction, paneKey, partitionFor } from './viewPolicy';
+import { chromeOnlyHost, chromeUserAgent, isShellUrl, matchesPrefix, newWindowAction, paneKey, partitionFor } from './viewPolicy';
 import { viewKeyToken } from './viewKeys';
 
 interface Entry {
@@ -37,6 +37,8 @@ export interface ViewHooks {
   /** A shortcut key pressed in a page (Win, Ctrl, Alt, or anything while Win is held): main passes it to
    *  the UI while the keys daemon is down. */
   viewKey?(e: KeyFeedEvent): void;
+  /** Opens a URL in the Workspace's own Chrome (chrome.ts): where Chrome-only hosts go. */
+  openInChrome?(ws: WorkspaceId, url: string): void;
   /** Whether Win is held (from the keys feed): Ctrl+wheel is then the volume, not page zoom. */
   winHeld?(): boolean;
   /** The sleep check's clock, memory test and timer; tests replace them. */
@@ -64,6 +66,7 @@ export class ViewManager {
   private freezeGen = 0;
   private scale = 1;
   private sleepAfterMs = 10 * 60_000;
+  private chromeOnly: string[] = [];
   private now: () => number;
   private memoryLow: () => boolean;
 
@@ -97,6 +100,29 @@ export class ViewManager {
   /** The configured system.sleepAfterMin, from the UI. */
   setSleepAfter(ms: number): void {
     this.sleepAfterMs = ms;
+  }
+
+  /** The configured system.chromeOnly, from the UI. */
+  setChromeOnly(hosts: string[]): void {
+    this.chromeOnly = hosts;
+  }
+
+  /** Sends a Chrome-only URL to the Workspace's Chrome instead (design §7.2). True if it went there. */
+  private toChrome(ws: WorkspaceId, url: string): boolean {
+    if (!chromeOnlyHost(url, this.chromeOnly)) return false;
+    this.hooks.openInChrome?.(ws, url);
+    return true;
+  }
+
+  /** Top-level navigations and redirects to a Chrome-only host go to Chrome; the page stays where it was. */
+  private guardChromeOnly(wc: WebContents, ws: WorkspaceId, onSent?: () => void): void {
+    const guard = (ev: { url: string; isMainFrame: boolean; preventDefault(): void }) => {
+      if (!ev.isMainFrame || !this.toChrome(ws, ev.url)) return;
+      ev.preventDefault();
+      onSent?.();
+    };
+    wc.on('will-navigate', guard);
+    wc.on('will-redirect', guard);
   }
 
   /** The sleep check (design §7.4), every 30 s: puts the views pickSleepers names to sleep. */
@@ -191,7 +217,7 @@ export class ViewManager {
     if (!wc) return;
     switch (cmd.type) {
       case 'go':
-        this.load(wc, cmd.url);
+        this.load(wc, cmd.url, this.views.get(id)!.spec.workspace);
         return;
       case 'back':
         if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack();
@@ -281,25 +307,27 @@ export class ViewManager {
     wc.setUserAgent(chromeUserAgent(wc.getUserAgent()));
 
     const id = spec.id;
+    const ws = spec.workspace;
     guardShellOrigin(wc);
+    this.guardChromeOnly(wc, ws);
 
     // New windows (design §7.2): sign-in pop-ups are real windows in this session; new-tab links become
     // tabs where the pane has them, else open in place.
     wc.setWindowOpenHandler((d) => {
-      if (isShellUrl(d.url)) return { action: 'deny' };
+      if (isShellUrl(d.url) || this.toChrome(ws, d.url)) return { action: 'deny' };
       const action = newWindowAction(d, entry.spec.tabsIn);
       if (action === 'popup') return { action: 'allow', overrideBrowserWindowOptions: this.popupOptions() };
       if (action === 'tab') this.send({ type: 'newTab', from: id, url: d.url });
-      else this.load(wc, d.url);
+      else this.load(wc, d.url, ws);
       return { action: 'deny' };
     });
-    wc.on('did-create-window', (child) => this.adoptPopup(child));
+    wc.on('did-create-window', (child) => this.adoptPopup(child, ws));
 
     // Right-click: Electron has no menu of its own.
     wc.on('context-menu', (_ev, params) => {
       const items = contextMenuItems(params, {
         openInTab: (url) => this.send({ type: 'newTab', from: id, url }),
-        openHere: (url) => this.load(wc, url),
+        openHere: (url) => this.load(wc, url, ws),
         copyText: (text) => clipboard.writeText(text),
         copyImage: () => wc.copyImageAt(params.x, params.y),
         saveImage: (url) => wc.downloadURL(url),
@@ -353,9 +381,9 @@ export class ViewManager {
     const saved = entry.saved;
     entry.saved = null;
     if (saved && saved.entries.length > 0 && !saved.entries.some((n) => isShellUrl(n.url))) {
-      wc.navigationHistory.restore({ entries: saved.entries, index: saved.index }).catch(() => this.load(wc, saved.url));
+      wc.navigationHistory.restore({ entries: saved.entries, index: saved.index }).catch(() => this.load(wc, saved.url, ws));
     } else {
-      this.load(wc, saved?.url ?? spec.url);
+      this.load(wc, saved?.url ?? spec.url, ws);
     }
   }
 
@@ -367,18 +395,22 @@ export class ViewManager {
     };
   }
 
-  /** A pop-up keeps the page rules: no shell origin, and its own pop-ups are pop-ups, links open in place. */
-  private adoptPopup(child: BrowserWindow): void {
+  /**
+   * A pop-up keeps the page rules: no shell origin, and its own pop-ups are pop-ups, links open in place.
+   * One that heads for a Chrome-only host goes there and closes.
+   */
+  private adoptPopup(child: BrowserWindow, ws: WorkspaceId): void {
     const wc = child.webContents;
     wc.setUserAgent(chromeUserAgent(wc.getUserAgent()));
     guardShellOrigin(wc);
+    this.guardChromeOnly(wc, ws, () => child.close());
     wc.setWindowOpenHandler((d) => {
-      if (isShellUrl(d.url)) return { action: 'deny' };
+      if (isShellUrl(d.url) || this.toChrome(ws, d.url)) return { action: 'deny' };
       if (newWindowAction(d, 'none') === 'popup') return { action: 'allow', overrideBrowserWindowOptions: this.popupOptions() };
-      this.load(wc, d.url);
+      this.load(wc, d.url, ws);
       return { action: 'deny' };
     });
-    wc.on('did-create-window', (c) => this.adoptPopup(c));
+    wc.on('did-create-window', (c) => this.adoptPopup(c, ws));
   }
 
   private draw(e: Entry, on: boolean): void {
@@ -395,8 +427,9 @@ export class ViewManager {
     e.drawn = on;
   }
 
-  private load(wc: WebContents, url: string): void {
-    if (isShellUrl(url)) return;
+  /** Loads a URL the shell chose (a pane's own, the address bar, a link): Chrome-only ones go to Chrome. */
+  private load(wc: WebContents, url: string, ws: WorkspaceId): void {
+    if (isShellUrl(url) || this.toChrome(ws, url)) return;
     wc.loadURL(url || 'about:blank').catch(() => {
       /* a failed load shows Chromium's error page; the state event reports it */
     });

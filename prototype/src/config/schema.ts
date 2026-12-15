@@ -118,6 +118,9 @@ const systemSchema = z.object({
   uiScale: z.number().min(0.5).max(3),
   /** Native app id (desktop file name) to the workspace it opens in. */
   defaultAppTags: z.record(z.string(), z.enum(workspaceIds)),
+  /** Hosts (and their subdomains) that open in the Workspace's Chrome instead of a pane: services that refuse
+   *  sign-in there (design §7.2). Plain host names; a leading "*." or "." is allowed. */
+  chromeOnly: z.array(z.string().regex(/^(\*\.|\.)?[a-z0-9-]+(\.[a-z0-9-]+)*$/i, 'a host name, like accounts.google.com')),
   /** Sites that open as apps from the launcher. */
   webApps: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), url: z.string().min(1), workspace: z.enum(workspaceIds) })),
 });

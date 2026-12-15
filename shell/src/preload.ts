@@ -56,6 +56,7 @@ const bridge: WosBridge = {
     raise: send('wos:system:raise'),
     setUiScale: send('wos:system:setUiScale'),
     setSleepAfterMin: send('wos:system:setSleepAfterMin'),
+    setChromeOnly: send('wos:system:setChromeOnly'),
   },
   apps: {
     list: () => ipcRenderer.invoke('wos:apps:list'),

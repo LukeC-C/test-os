@@ -23,6 +23,25 @@ export function isShellUrl(url: string): boolean {
   return /^app:/i.test(url.trim());
 }
 
+/**
+ * Whether `url` is on a host listed in system.chromeOnly (or under one): services that refuse sign-in
+ * in panes, which open in the Workspace's Chrome instead (design §7.2, risk check #7).
+ */
+export function chromeOnlyHost(url: string, list: readonly string[]): boolean {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+  const host = u.hostname.toLowerCase();
+  return list.some((entry) => {
+    const h = entry.trim().toLowerCase().replace(/^\*?\./, '');
+    return h !== '' && (host === h || host.endsWith(`.${h}`));
+  });
+}
+
 /** Whether a view id falls under a close prefix: the id itself, its children, or everything after a trailing colon. */
 export function matchesPrefix(id: string, prefix: string): boolean {
   if (prefix.endsWith(':')) return id.startsWith(prefix);
