@@ -25,6 +25,9 @@ const uiUrl = process.env.WOS_UI_URL ?? 'app://shell/index.html';
 registerAppScheme();
 // Screen share through Plasma's portal (PipeWire) when the session is Wayland; X11 capture otherwise.
 app.commandLine.appendSwitch('enable-features', 'WebRTCPipeWireCapturer');
+// Risk check 1: Chromium drew in software on VMware's SVGA3D driver, though KWin uses it fine. Its GPU
+// blocklist is the usual reason; chrome://gpu in the risk check shows what's left if this isn't enough.
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
 
 const consoleErrors: string[] = [];
 

@@ -11,6 +11,10 @@ function chromeUserAgent(ua) {
     .replace(/\(KHTML, like Gecko\) .*?Chrome\//, '(KHTML, like Gecko) Chrome/');
 }
 
+// Chromium drew in software on VMware's SVGA3D driver (first risk check); its GPU blocklist is the
+// usual reason. "GPU details" opens chrome://gpu to show what's left if this isn't enough.
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+
 function kwinRenderer() {
   return new Promise((resolve) => {
     execFile(
@@ -37,18 +41,24 @@ ipcMain.handle('copy', (_e, text) => {
   return true;
 });
 
+ipcMain.handle('gpuDetails', () => {
+  new BrowserWindow({ width: 1000, height: 800, title: 'GPU details' }).loadURL('chrome://gpu');
+  return true;
+});
+
 ipcMain.handle('signin', (_e, url) => {
-  const ses = session.fromPartition('persist:riskcheck');
+  const partition = 'persist:riskcheck';
+  const ses = session.fromPartition(partition);
   ses.setUserAgent(chromeUserAgent(ses.getUserAgent()));
   const win = new BrowserWindow({
     width: 1000,
     height: 800,
     title: 'Risk check sign-in',
-    webPreferences: { partition: 'persist:riskcheck', sandbox: true, contextIsolation: true },
+    webPreferences: { partition, sandbox: true, contextIsolation: true },
   });
   win.webContents.setWindowOpenHandler(() => ({
     action: 'allow',
-    overrideBrowserWindowOptions: { webPreferences: { partition: 'persist:riskcheck', sandbox: true } },
+    overrideBrowserWindowOptions: { webPreferences: { partition, sandbox: true } },
   }));
   win.loadURL(String(url));
   return true;

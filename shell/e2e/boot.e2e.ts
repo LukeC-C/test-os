@@ -42,3 +42,8 @@ it('gives the shell UI the wos bridge', async () => {
 it('logs no console errors', async () => {
   expect(await consoleErrors(shell)).toEqual([]);
 });
+
+it('asks Chromium to use the VM GPU despite its blocklist (risk check 1: VMware SVGA3D drew in software)', async () => {
+  const on = await shell.app.evaluate(({ app }: any) => app.commandLine.hasSwitch('ignore-gpu-blocklist'));
+  expect(on).toBe(true);
+});

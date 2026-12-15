@@ -22,6 +22,7 @@
 <section><h2>1. Graphics</h2>
   <div class="status" id="s1">checking…</div>
   <p>Also note whether window animations look smooth.</p>
+  <button id="gpuDetails">GPU details</button> (screenshot that page if the Electron line still says software)
 </section>
 
 <section><h2>2. Win key</h2>
@@ -150,6 +151,8 @@ $('cam').onclick = async () => {
     set(6, `camera failed: ${err.name}`);
   }
 };
+
+$('gpuDetails').onclick = () => ipcRenderer.invoke('gpuDetails');
 
 // 7. Sign-in
 document.querySelectorAll('button[data-url]').forEach((b) => {
