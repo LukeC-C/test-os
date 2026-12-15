@@ -38,6 +38,11 @@ check wos-riskcheck services.displayManager.autoLogin.user '"wos"'
 check wos-riskcheck services.desktopManager.plasma6.enable true
 check wos-riskcheck services.displayManager.sddm.wayland.enable true
 check wos-riskcheck virtualisation.vmware.guest.enable true
+# VMware's user agent (clipboard both ways) runs in the Wayland session through Xwayland.
+check wos-riskcheck 'security.wrappers."vmware-user-suid-wrapper".setuid' true
+checkContains wos-riskcheck systemd.user.services.vmware-user.serviceConfig.ExecStart vmware-user-suid-wrapper
+check wos-riskcheck systemd.user.services.vmware-user.wantedBy '["graphical-session.target"]'
+check wos-riskcheck systemd.user.services.vmware-user.environment.GDK_BACKEND '"x11"'
 check wos-riskcheck 'fileSystems."/home/wos/Windows".device' '".host:/Windows"'
 check wos-riskcheck 'fileSystems."/".device' '"/dev/disk/by-label/nixos"'
 check wos-riskcheck services.pipewire.enable true
