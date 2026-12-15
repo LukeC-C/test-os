@@ -51,7 +51,7 @@ The VM signs in by itself and opens the risk-check window.
 
 ## 3. Run the risk check
 
-Use VMware's full screen (Ctrl+Alt+Enter) so the Win key goes to the VM. Work through the seven sections of the risk-check window, then press **Copy results** and paste the text back into the chat. If the window was closed, run `wos-riskcheck` from a terminal (Ctrl+Alt+T).
+Use VMware's full screen (Ctrl+Alt+Enter) so the Win key goes to the VM. VMware keeps Ctrl+Alt combos for itself, so Ctrl+Alt+T (terminal) needs Ctrl+Alt+Space first: hold Ctrl+Alt, tap Space, then press T. Or set **Edit > Preferences > Hot Keys** to Ctrl+Alt+Shift and Ctrl+Alt+T works directly. Work through the seven sections of the risk-check window, then press **Copy results** and paste the text back into the chat. If the window was closed, run `wos-riskcheck` from a terminal (Ctrl+Alt+T).
 
 ## 4. Update and undo
 
