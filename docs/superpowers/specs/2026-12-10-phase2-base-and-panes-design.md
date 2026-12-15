@@ -122,9 +122,10 @@ The parent spec's reasons still drive every choice: nothing lost compared with W
 
 ### 6.5 Windows integration
 - **open-vm-tools** in the guest.
-- **Shared folder:** the owner's Windows user folder is mounted at `~/Windows`. **[call]**
+- **Shared folder:** the owner's Windows user folder is mounted at `~/Windows` by a service running `vmhgfs-fuse`. **[call]**
 - **Clipboard** (must work both ways for text):
   - The shell runs in X11 compatibility mode (`--ozone-platform=x11`), because VMware's agent bridges the X11 clipboard. **[call]**
+  - That agent (`vmware-user`) runs as a user service in the Wayland session; NixOS would only start it in X11 sessions.
   - Copies from native Wayland apps reach Windows through KWin's sync between Wayland and X11; the risk check (§6.7) verifies this.
   - Fallback: the patched guest tools that add Wayland clipboard support ("clipway").
 - **Display:** the VM's resolution follows the VMware window; the scale factor is in config.
@@ -162,7 +163,19 @@ Before the rest is built, the owner installs a minimal version of the flake: Pla
 
 The results decide the fallbacks and are written into this doc.
 
-**Results (2026-12-13): pending.** The owner hasn't run the risk check yet, so no fallback is applied. The full system (`wos-vm`) is built so the checks can run on it too: each check that fails gets its fallback from the table, one commit each. Until then every check is treated as passing.
+**Results (2026-12-15), first run on the owner's PC:**
+
+| # | Result | What changed |
+|---|---|---|
+| 1 | KWin composites on VMware's SVGA3D driver: pass. But Electron drew in software (`gpu_compositing=disabled_software`, WebGL off), and the owner found the UI slow and rough. | Chromium's GPU blocklist is turned off in the shell and the risk check; the risk check gained a GPU details button. Re-check. |
+| 2 | Pass. | — |
+| 3 | Fail both ways. Cause: NixOS only installs and starts VMware's user agent (`vmware-user`) for X11 sessions, and Plasma 6 here is Wayland-only, so it never ran. | The agent is installed anyway and runs as a user service in the graphical session, through Xwayland. Re-check; the patched guest tools stay the fallback. |
+| 4 | Fail (`ENODEV`). Cause: the fstab entry needed a `mount.fuse` helper the system doesn't have (only `mount.fuse3`). | A service runs `vmhgfs-fuse` directly and retries until VMware's tools are up. Re-check. |
+| 5 | Pass. | — |
+| 6 | Pass. | — |
+| 7 | Google refused sign-in ("this browser or app may not be secure"), even with Electron's tokens dropped from the user agent. The other sign-ins passed. | The risk check gained a "Google (as Firefox)" button. If that works, the shell uses it for Google sign-in; if not, Google falls back to Chrome (§7.2). |
+
+Checks 1, 3, 4 and 7 are re-run after updating the risk-check build.
 
 ### 6.8 Locks on native apps and the launcher [owner + call]
 - **Lock In** (School, Work, Design): windows of apps tagged to any other Workspace hide and can't be launched until the timer ends. Admin-tagged apps stay available.
@@ -322,6 +335,7 @@ When off:
 
 ## 14. Changelog
 
+- **2026-12-15 (risk check):** first results recorded in §6.7. Fixes: VMware's clipboard agent now starts in the Wayland session, the shared folder mounts through a service, and Chromium's GPU blocklist is off. Google sign-in is re-tested presenting as Firefox before falling back to Chrome. The VM template gained PCIe slots, without which VMware wouldn't start it.
 - **2026-12-14 (review):** fixes from the final review:
   - if the shell's window closes or its UI crashes, the shell exits so the service restarts it;
   - a `local.json` that's broken at start-up keeps the last good config instead of the demo defaults;
