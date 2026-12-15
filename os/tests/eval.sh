@@ -34,6 +34,19 @@ checkContains() {
   fi
 }
 
+# checkApply HOST PATH FN JSON: FN applied to the option's value must give JSON.
+checkApply() {
+  local host=$1 path=$2 fn=$3 want=$4 got
+  got=$(nix eval --json ".#nixosConfigurations.$host.config.$path" --apply "$fn" 2>"$errlog")
+  if [ "$got" = "$want" ]; then
+    echo "ok   $host $path ($fn)"
+  else
+    echo "FAIL $host $path ($fn): want $want, got ${got:-nothing}"
+    grep -v "is dirty" "$errlog" | tail -3
+    failures=$((failures + 1))
+  fi
+}
+
 check wos-riskcheck services.displayManager.autoLogin.user '"wos"'
 check wos-riskcheck services.desktopManager.plasma6.enable true
 check wos-riskcheck services.displayManager.sddm.wayland.enable true
@@ -43,7 +56,10 @@ check wos-riskcheck 'security.wrappers."vmware-user-suid-wrapper".setuid' true
 checkContains wos-riskcheck systemd.user.services.vmware-user.serviceConfig.ExecStart vmware-user-suid-wrapper
 check wos-riskcheck systemd.user.services.vmware-user.wantedBy '["graphical-session.target"]'
 check wos-riskcheck systemd.user.services.vmware-user.environment.GDK_BACKEND '"x11"'
-check wos-riskcheck 'fileSystems."/home/wos/Windows".device' '".host:/Windows"'
+# The shared folder is mounted by running vmhgfs-fuse directly: there's no mount.fuse helper for an fstab entry.
+checkContains wos-riskcheck systemd.services.wos-windows-share.serviceConfig.ExecStart 'vmhgfs-fuse .host:/Windows /home/wos/Windows'
+check wos-riskcheck systemd.services.wos-windows-share.wantedBy '["multi-user.target"]'
+checkApply wos-riskcheck fileSystems 'fs: fs ? "/home/wos/Windows"' false
 check wos-riskcheck 'fileSystems."/".device' '"/dev/disk/by-label/nixos"'
 check wos-riskcheck services.pipewire.enable true
 
