@@ -124,10 +124,9 @@ The parent spec's reasons still drive every choice: nothing lost compared with W
 - **open-vm-tools** in the guest.
 - **Shared folder:** the owner's Windows user folder is mounted at `~/Windows` by a service running `vmhgfs-fuse`. **[call]**
 - **Clipboard** (must work both ways for text):
-  - The shell runs in X11 compatibility mode (`--ozone-platform=x11`), because VMware's agent bridges the X11 clipboard. **[call]**
-  - That agent (`vmware-user`) runs as a user service in the Wayland session; NixOS would only start it in X11 sessions.
-  - Copies from native Wayland apps reach Windows through KWin's sync between Wayland and X11; the risk check (§6.7) verifies this.
-  - Fallback: the patched guest tools that add Wayland clipboard support ("clipway").
+  - The shell runs in X11 compatibility mode (`--ozone-platform=x11`). **[call]** It was picked for VMware's X11-only agent; KWin syncs X11 and Wayland copies, so it also works with the agent below.
+  - VMware's tools carry the Wayland clipboard patch from [clipway](https://github.com/krisztianfekete/clipway), vendored in `os/patches/` (the risk check's fallback, §6.7). One agent runs as a user service in the Wayland session, loading only its clipboard plugin.
+  - open-vm-tools' own autostart entry is hidden, so Plasma doesn't start a second, stock agent next to it.
 - **Display:** the VM's resolution follows the VMware window; the scale factor is in config.
 - **Audio:**
   - VMware's virtual sound card plays through Windows' default output and records from its default mic, so the headset stays managed by Windows.
@@ -177,6 +176,16 @@ The results decide the fallbacks and are written into this doc.
 
 Checks 1, 3, 4 and 7 are re-run after updating the risk-check build.
 
+**Second run (2026-12-15), after those fixes:**
+
+| # | Result | What changed |
+|---|---|---|
+| 1 | Better, but the frame rate is still poor. | Waiting on the GPU details page and the host's GPU setup. Reduced effects stays the fallback. |
+| 3 | Copying from the VM to Windows works; pasting from Windows into the VM doesn't. Also found: open-vm-tools ships an autostart entry that Plasma runs as a second, stock agent. | Fallback applied: the clipway Wayland clipboard patch, one agent with only its clipboard plugin, the stock autostart entry hidden (§6.5). Re-check. |
+| 4 | Still `ENODEV`. `vmhgfs-fuse` never returns that, and the built system mounts nothing else on `~/Windows`, so the VM likely still runs the old automount, or VMware isn't sharing the folder. | Diagnosing on the VM: the service's status, what's mounted on `~/Windows`, and VMware's shared-folder settings. |
+| 6 | No camera found (the first run counted it as a pass). | Deferred by the owner; calls stay on Windows for now. |
+| 7 | Refused presenting as Firefox too. | Fallback applied: Google sign-in opens in the Workspace's Chrome (`system.chromeOnly`, §7.2). |
+
 ### 6.8 Locks on native apps and the launcher [owner + call]
 - **Lock In** (School, Work, Design): windows of apps tagged to any other Workspace hide and can't be launched until the timer ends. Admin-tagged apps stay available.
 - **Lock Out** (Personal, Shopping): windows of apps tagged to that Workspace hide and can't be launched until the timer ends.
@@ -206,6 +215,8 @@ Checks 1, 3, 4 and 7 are re-run after updating the risk-check build.
 - **Sign-in:**
   - Panes identify themselves as ordinary Chrome, so services that block embedded browsers let them sign in. **[call]**
   - A service that still refuses (risk check #7) opens in Chrome instead, with **one Chrome profile per Workspace**, so sign-ins stay separate there too. **[owner + call]**
+    - `system.chromeOnly` lists those hosts; it starts with `accounts.google.com`, since Google refused (§6.7).
+    - A pane that navigates, redirects or pops up to a listed host (or a subdomain) opens it in the Workspace's Chrome instead, and stays where it was. So Google services sign in, and are used, in Chrome. **[call]**
   - The owner types passwords and approves second factors on their phone; nothing stores passwords.
 - **Links that open new windows:**
   - Ordinary new-tab links open a new tab in the pane (panes with a tab strip), or a new Workspace tab where `allowNewTabs` is on. Otherwise they navigate in place.
@@ -335,6 +346,7 @@ When off:
 
 ## 14. Changelog
 
+- **2026-12-15 (risk check, second run):** results recorded in §6.7. Google sign-in now opens in the Workspace's Chrome (`system.chromeOnly`, §7.2). VMware's tools carry clipway's Wayland clipboard patch, with one agent in the Wayland session and the stock autostart entry hidden (§6.5). The shared folder and the frame rate are still being diagnosed; the webcam is deferred.
 - **2026-12-15 (risk check):** first results recorded in §6.7. Fixes: VMware's clipboard agent now starts in the Wayland session, the shared folder mounts through a service, and Chromium's GPU blocklist is off. Google sign-in is re-tested presenting as Firefox before falling back to Chrome. The VM template gained PCIe slots, without which VMware wouldn't start it.
 - **2026-12-14 (review):** fixes from the final review:
   - if the shell's window closes or its UI crashes, the shell exits so the service restarts it;
