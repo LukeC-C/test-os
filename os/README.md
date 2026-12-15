@@ -58,6 +58,20 @@ Use VMware's full screen (Ctrl+Alt+Enter) so the Win key goes to the VM. VMware 
 - **Update:** `cd ~/workspace-os && git pull && sudo nixos-rebuild switch --flake .#wos-riskcheck`. Once the full system is in, `wos-update` does all of this.
 - **Undo:** every update adds a boot menu entry. Pick the previous one at boot, or run `sudo nixos-rebuild switch --rollback`.
 
+## Forgot the password
+
+`passwd` changes it if you know the current one. Otherwise, from the installer ISO:
+1. Shut down. **VM > Settings > CD/DVD**: tick "Connect at power on". **VM > Power > Power On to Firmware** and pick the CD-ROM.
+2. At the installer prompt:
+
+   ```
+   sudo mount /dev/disk/by-label/nixos /mnt
+   sudo nixos-enter --root /mnt -c 'passwd wos'
+   sudo chown -R 1000:100 /mnt/home/wos/workspace-os
+   sudo umount /mnt && sudo poweroff
+   ```
+3. Untick "Connect at power on" and start the VM normally.
+
 ## Switch to the full system
 
 From the risk-check build, in a terminal (Ctrl+Alt+T):
